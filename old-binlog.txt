@@ -1,0 +1,315 @@
+# The proper term is pseudo_replica_mode, but we use this compatibility alias
+# to make the statement usable on server versions 8.0.24 and older.
+/*!50530 SET @@SESSION.PSEUDO_SLAVE_MODE=1*/;
+/*!50003 SET @OLD_COMPLETION_TYPE=@@COMPLETION_TYPE,COMPLETION_TYPE=0*/;
+DELIMITER /*!*/;
+# at 4
+#260903 21:44:33 server id 1  end_log_pos 126 CRC32 0x33c02bed 	Start: binlog v 4, server v 8.0.30 created 260903 21:44:33 at startup
+ROLLBACK/*!*/;
+# at 126
+#260903 21:44:33 server id 1  end_log_pos 157 CRC32 0x3c5a4823 	Previous-GTIDs
+# [empty]
+# at 157
+#260903 21:44:36 server id 1  end_log_pos 180 CRC32 0x71bc8604 	Stop
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+# at 4
+#260903 22:03:44 server id 1  end_log_pos 126 CRC32 0x7bdf455b 	Start: binlog v 4, server v 8.0.30 created 260903 22:03:44 at startup
+ROLLBACK/*!*/;
+# at 126
+#260903 22:03:44 server id 1  end_log_pos 157 CRC32 0x6b9ec34d 	Previous-GTIDs
+# [empty]
+# at 157
+#260903 22:14:19 server id 1  end_log_pos 180 CRC32 0xd962332d 	Stop
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+# at 4
+#260903 22:24:29 server id 1  end_log_pos 126 CRC32 0xe6ca9fcc 	Start: binlog v 4, server v 8.0.30 created 260903 22:24:29 at startup
+ROLLBACK/*!*/;
+# at 126
+#260903 22:24:29 server id 1  end_log_pos 157 CRC32 0xd41d75a4 	Previous-GTIDs
+# [empty]
+# at 157
+#260903 22:46:45 server id 1  end_log_pos 180 CRC32 0xc87879eb 	Stop
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+# at 4
+#260903 22:47:11 server id 1  end_log_pos 126 CRC32 0x15861b82 	Start: binlog v 4, server v 8.0.30 created 260903 22:47:11 at startup
+ROLLBACK/*!*/;
+# at 126
+#260903 22:47:11 server id 1  end_log_pos 157 CRC32 0x2d113840 	Previous-GTIDs
+# [empty]
+# at 157
+#260903 22:56:11 server id 1  end_log_pos 180 CRC32 0xa7f70492 	Stop
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+# at 4
+#260903 22:57:10 server id 1  end_log_pos 126 CRC32 0x71c0c8d9 	Start: binlog v 4, server v 8.0.30 created 260903 22:57:10 at startup
+ROLLBACK/*!*/;
+# at 126
+#260903 22:57:10 server id 1  end_log_pos 157 CRC32 0xc9370347 	Previous-GTIDs
+# [empty]
+# at 157
+#260903 22:57:41 server id 1  end_log_pos 180 CRC32 0x58068838 	Stop
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+# at 4
+#260903 22:57:44 server id 1  end_log_pos 126 CRC32 0x7f57038c 	Start: binlog v 4, server v 8.0.30 created 260903 22:57:44 at startup
+ROLLBACK/*!*/;
+# at 126
+#260903 22:57:44 server id 1  end_log_pos 157 CRC32 0x0b05dea0 	Previous-GTIDs
+# [empty]
+# at 157
+#260903 23:00:13 server id 1  end_log_pos 180 CRC32 0xc63b826a 	Stop
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+# at 4
+#260903 23:00:18 server id 1  end_log_pos 126 CRC32 0xb8b4e228 	Start: binlog v 4, server v 8.0.30 created 260903 23:00:18 at startup
+ROLLBACK/*!*/;
+# at 126
+#260903 23:00:18 server id 1  end_log_pos 157 CRC32 0xedc86580 	Previous-GTIDs
+# [empty]
+# at 157
+#260903 23:11:48 server id 1  end_log_pos 180 CRC32 0x2b9b4a28 	Stop
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+# at 4
+#260903 23:11:52 server id 1  end_log_pos 126 CRC32 0x026135c5 	Start: binlog v 4, server v 8.0.30 created 260903 23:11:52 at startup
+ROLLBACK/*!*/;
+# at 126
+#260903 23:11:52 server id 1  end_log_pos 157 CRC32 0x5d3ae5ea 	Previous-GTIDs
+# [empty]
+# at 157
+#260903 23:14:57 server id 1  end_log_pos 180 CRC32 0xb74b9d5b 	Stop
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+# at 4
+#260903 23:15:09 server id 1  end_log_pos 126 CRC32 0x901aa840 	Start: binlog v 4, server v 8.0.30 created 260903 23:15:09 at startup
+ROLLBACK/*!*/;
+# at 126
+#260903 23:15:09 server id 1  end_log_pos 157 CRC32 0x1749986c 	Previous-GTIDs
+# [empty]
+# at 157
+#260903 23:28:38 server id 1  end_log_pos 180 CRC32 0x48fd70cd 	Stop
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+# at 4
+#260903 23:28:54 server id 1  end_log_pos 126 CRC32 0xff232692 	Start: binlog v 4, server v 8.0.30 created 260903 23:28:54 at startup
+ROLLBACK/*!*/;
+# at 126
+#260903 23:28:54 server id 1  end_log_pos 157 CRC32 0x79db3e0c 	Previous-GTIDs
+# [empty]
+# at 157
+#260904  0:00:40 server id 1  end_log_pos 236 CRC32 0x737f16c1 	Anonymous_GTID	last_committed=0	sequence_number=1	rbr_only=yes	original_committed_timestamp=1788454840088107	immediate_commit_timestamp=1788454840088107	transaction_length=380
+/*!50718 SET TRANSACTION ISOLATION LEVEL READ COMMITTED*//*!*/;
+# original_commit_timestamp=1788454840088107 (2026-09-04 00:00:40.088107 SE Asia Standard Time)
+# immediate_commit_timestamp=1788454840088107 (2026-09-04 00:00:40.088107 SE Asia Standard Time)
+/*!80001 SET @@session.original_commit_timestamp=1788454840088107*//*!*/;
+/*!80014 SET @@session.original_server_version=80030*//*!*/;
+/*!80014 SET @@session.immediate_server_version=80030*//*!*/;
+SET @@SESSION.GTID_NEXT= 'ANONYMOUS'/*!*/;
+# at 236
+#260904  0:00:40 server id 1  end_log_pos 326 CRC32 0x8fad2484 	Query	thread_id=18	exec_time=0	error_code=0
+SET TIMESTAMP=1788454840/*!*/;
+SET @@session.pseudo_thread_id=18/*!*/;
+SET @@session.foreign_key_checks=1, @@session.sql_auto_is_null=0, @@session.unique_checks=1, @@session.autocommit=1/*!*/;
+SET @@session.sql_mode=1168113696/*!*/;
+SET @@session.auto_increment_increment=1, @@session.auto_increment_offset=1/*!*/;
+/*!\C utf8mb4 *//*!*/;
+SET @@session.character_set_client=224,@@session.collation_connection=224,@@session.collation_server=255/*!*/;
+SET @@session.time_zone='SYSTEM'/*!*/;
+SET @@session.lc_time_names=0/*!*/;
+SET @@session.collation_database=DEFAULT/*!*/;
+/*!80011 SET @@session.default_collation_for_utf8mb4=255*//*!*/;
+BEGIN
+/*!*/;
+# at 326
+#260904  0:00:40 server id 1  end_log_pos 411 CRC32 0xa79f927e 	Table_map: `absen_wajah`.`attendances` mapped to number 92
+# at 411
+#260904  0:00:40 server id 1  end_log_pos 506 CRC32 0x6cdfdff3 	Write_rows: table id 92 flags: STMT_END_F
+### INSERT INTO `absen_wajah`.`attendances`
+### SET
+###   @1=30
+###   @2=1
+###   @3='2026:09:04'
+###   @4='00:00:40'
+###   @5=NULL
+###   @6=1788454840
+###   @7=1788454840
+###   @8='1788454840.jpg'
+###   @9='HADIR'
+###   @10=0
+# at 506
+#260904  0:00:40 server id 1  end_log_pos 537 CRC32 0x0ed840ae 	Xid = 161
+COMMIT/*!*/;
+# at 537
+#260904  0:00:43 server id 1  end_log_pos 616 CRC32 0xff94c116 	Anonymous_GTID	last_committed=1	sequence_number=2	rbr_only=yes	original_committed_timestamp=1788454843600402	immediate_commit_timestamp=1788454843600402	transaction_length=453
+/*!50718 SET TRANSACTION ISOLATION LEVEL READ COMMITTED*//*!*/;
+# original_commit_timestamp=1788454843600402 (2026-09-04 00:00:43.600402 SE Asia Standard Time)
+# immediate_commit_timestamp=1788454843600402 (2026-09-04 00:00:43.600402 SE Asia Standard Time)
+/*!80001 SET @@session.original_commit_timestamp=1788454843600402*//*!*/;
+/*!80014 SET @@session.original_server_version=80030*//*!*/;
+/*!80014 SET @@session.immediate_server_version=80030*//*!*/;
+SET @@SESSION.GTID_NEXT= 'ANONYMOUS'/*!*/;
+# at 616
+#260904  0:00:43 server id 1  end_log_pos 715 CRC32 0x98c036eb 	Query	thread_id=19	exec_time=0	error_code=0
+SET TIMESTAMP=1788454843/*!*/;
+BEGIN
+/*!*/;
+# at 715
+#260904  0:00:43 server id 1  end_log_pos 800 CRC32 0x52032f2c 	Table_map: `absen_wajah`.`attendances` mapped to number 92
+# at 800
+#260904  0:00:43 server id 1  end_log_pos 959 CRC32 0x3df3db35 	Update_rows: table id 92 flags: STMT_END_F
+### UPDATE `absen_wajah`.`attendances`
+### WHERE
+###   @1=30
+###   @2=1
+###   @3='2026:09:04'
+###   @4='00:00:40'
+###   @5=NULL
+###   @6=1788454840
+###   @7=1788454840
+###   @8='1788454840.jpg'
+###   @9='HADIR'
+###   @10=0
+### SET
+###   @1=30
+###   @2=1
+###   @3='2026:09:04'
+###   @4='00:00:40'
+###   @5='00:00:43'
+###   @6=1788454840
+###   @7=1788454843
+###   @8='1788454840.jpg'
+###   @9='HADIR'
+###   @10=0
+# at 959
+#260904  0:00:43 server id 1  end_log_pos 990 CRC32 0x90721374 	Xid = 173
+COMMIT/*!*/;
+# at 990
+#260904  0:03:03 server id 1  end_log_pos 1069 CRC32 0xe33d500b 	Anonymous_GTID	last_committed=2	sequence_number=3	rbr_only=yes	original_committed_timestamp=1788454983948064	immediate_commit_timestamp=1788454983948064	transaction_length=678
+/*!50718 SET TRANSACTION ISOLATION LEVEL READ COMMITTED*//*!*/;
+# original_commit_timestamp=1788454983948064 (2026-09-04 00:03:03.948064 SE Asia Standard Time)
+# immediate_commit_timestamp=1788454983948064 (2026-09-04 00:03:03.948064 SE Asia Standard Time)
+/*!80001 SET @@session.original_commit_timestamp=1788454983948064*//*!*/;
+/*!80014 SET @@session.original_server_version=80030*//*!*/;
+/*!80014 SET @@session.immediate_server_version=80030*//*!*/;
+SET @@SESSION.GTID_NEXT= 'ANONYMOUS'/*!*/;
+# at 1069
+#260904  0:03:03 server id 1  end_log_pos 1162 CRC32 0x4047d75b 	Query	thread_id=24	exec_time=0	error_code=0
+SET TIMESTAMP=1788454983/*!*/;
+BEGIN
+/*!*/;
+# at 1162
+#260904  0:03:03 server id 1  end_log_pos 1245 CRC32 0xecf42e3c 	Table_map: `absen_wajah`.`users` mapped to number 90
+# at 1245
+#260904  0:03:03 server id 1  end_log_pos 1637 CRC32 0x924eb180 	Update_rows: table id 90 flags: STMT_END_F
+### UPDATE `absen_wajah`.`users`
+### WHERE
+###   @1=1
+###   @2='admin'
+###   @3='admin1234@gmail.com'
+###   @4=NULL
+###   @5='$2y$12$QSFnAYQc8tOxyuxRZfM5teuvWlK/U2e/ix37otHJEZpnBdxFXe1iy'
+###   @6='ygvUHL4peStMjEl7USX21TQ1OidYduSZcxNj1d57rHp8dpOMdOmuGPxYfPQI'
+###   @7=1782245663
+###   @8=1782245663
+###   @9='admin'
+### SET
+###   @1=1
+###   @2='admin'
+###   @3='admin1234@gmail.com'
+###   @4=NULL
+###   @5='$2y$12$QSFnAYQc8tOxyuxRZfM5teuvWlK/U2e/ix37otHJEZpnBdxFXe1iy'
+###   @6='JkUx2gfyVZOZijEl961EdPjFT3sNhO0U2iS1G6JLY1lsKamzpm60N0F6Nbm6'
+###   @7=1782245663
+###   @8=1782245663
+###   @9='admin'
+# at 1637
+#260904  0:03:03 server id 1  end_log_pos 1668 CRC32 0x0446bddf 	Xid = 242
+COMMIT/*!*/;
+# at 1668
+#260904  0:04:42 server id 1  end_log_pos 1747 CRC32 0x67815232 	Anonymous_GTID	last_committed=3	sequence_number=4	rbr_only=yes	original_committed_timestamp=1788455082440674	immediate_commit_timestamp=1788455082440674	transaction_length=678
+/*!50718 SET TRANSACTION ISOLATION LEVEL READ COMMITTED*//*!*/;
+# original_commit_timestamp=1788455082440674 (2026-09-04 00:04:42.440674 SE Asia Standard Time)
+# immediate_commit_timestamp=1788455082440674 (2026-09-04 00:04:42.440674 SE Asia Standard Time)
+/*!80001 SET @@session.original_commit_timestamp=1788455082440674*//*!*/;
+/*!80014 SET @@session.original_server_version=80030*//*!*/;
+/*!80014 SET @@session.immediate_server_version=80030*//*!*/;
+SET @@SESSION.GTID_NEXT= 'ANONYMOUS'/*!*/;
+# at 1747
+#260904  0:04:42 server id 1  end_log_pos 1840 CRC32 0x2e936b31 	Query	thread_id=37	exec_time=0	error_code=0
+SET TIMESTAMP=1788455082/*!*/;
+BEGIN
+/*!*/;
+# at 1840
+#260904  0:04:42 server id 1  end_log_pos 1923 CRC32 0xedd5d798 	Table_map: `absen_wajah`.`users` mapped to number 90
+# at 1923
+#260904  0:04:42 server id 1  end_log_pos 2315 CRC32 0x0062efd6 	Update_rows: table id 90 flags: STMT_END_F
+### UPDATE `absen_wajah`.`users`
+### WHERE
+###   @1=1
+###   @2='admin'
+###   @3='admin1234@gmail.com'
+###   @4=NULL
+###   @5='$2y$12$QSFnAYQc8tOxyuxRZfM5teuvWlK/U2e/ix37otHJEZpnBdxFXe1iy'
+###   @6='JkUx2gfyVZOZijEl961EdPjFT3sNhO0U2iS1G6JLY1lsKamzpm60N0F6Nbm6'
+###   @7=1782245663
+###   @8=1782245663
+###   @9='admin'
+### SET
+###   @1=1
+###   @2='admin'
+###   @3='admin1234@gmail.com'
+###   @4=NULL
+###   @5='$2y$12$QSFnAYQc8tOxyuxRZfM5teuvWlK/U2e/ix37otHJEZpnBdxFXe1iy'
+###   @6='9ng33MOcc3mHHu0OUiYU6IozPy5fAESSXSajvkwbArUg94vBRBCnibmm2jAY'
+###   @7=1782245663
+###   @8=1782245663
+###   @9='admin'
+# at 2315
+#260904  0:04:42 server id 1  end_log_pos 2346 CRC32 0x0e5cf044 	Xid = 452
+COMMIT/*!*/;
+# at 2346
+#260904  0:14:48 server id 1  end_log_pos 2369 CRC32 0x5cdeb2f0 	Stop
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+# at 4
+#260904  0:14:57 server id 1  end_log_pos 126 CRC32 0x2cd636fa 	Start: binlog v 4, server v 8.0.30 created 260904  0:14:57 at startup
+ROLLBACK/*!*/;
+# at 126
+#260904  0:14:57 server id 1  end_log_pos 157 CRC32 0xf0a7b88e 	Previous-GTIDs
+# [empty]
+# at 157
+#260904  0:16:41 server id 1  end_log_pos 180 CRC32 0xbbbd7945 	Stop
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+# at 4
+#260904  0:16:49 server id 1  end_log_pos 126 CRC32 0x194e6582 	Start: binlog v 4, server v 8.0.30 created 260904  0:16:49 at startup
+ROLLBACK/*!*/;
+# at 126
+#260904  0:16:49 server id 1  end_log_pos 157 CRC32 0x30e543b0 	Previous-GTIDs
+# [empty]
+# at 157
+#260904  0:31:11 server id 1  end_log_pos 180 CRC32 0x7e0ebdf5 	Stop
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+# at 4
+#260904  0:31:20 server id 1  end_log_pos 126 CRC32 0xc13af7c4 	Start: binlog v 4, server v 8.0.30 created 260904  0:31:20 at startup
+ROLLBACK/*!*/;
+# at 126
+#260904  0:31:20 server id 1  end_log_pos 157 CRC32 0x4f28438d 	Previous-GTIDs
+# [empty]
+# at 157
+#260904  0:31:48 server id 1  end_log_pos 180 CRC32 0xfff09f4a 	Stop
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+# at 4
+#260904  0:31:56 server id 1  end_log_pos 126 CRC32 0x37532585 	Start: binlog v 4, server v 8.0.30 created 260904  0:31:56 at startup
+ROLLBACK/*!*/;
+# at 126
+#260904  0:31:56 server id 1  end_log_pos 157 CRC32 0x4908238b 	Previous-GTIDs
+# [empty]
+# at 157
+#260904  0:33:01 server id 1  end_log_pos 180 CRC32 0x6cbbeebf 	Stop
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+# at 4
+#260904  0:33:13 server id 1  end_log_pos 126 CRC32 0xc49db538 	Start: binlog v 4, server v 8.0.30 created 260904  0:33:13 at startup
+ROLLBACK/*!*/;
+# at 126
+#260904  0:33:13 server id 1  end_log_pos 157 CRC32 0xba1253cf 	Previous-GTIDs
+# [empty]
+# at 157
+#260904  0:36:11 server id 1  end_log_pos 180 CRC32 0x64b3f1f4 	Stop
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+DELIMITER ;
+# End of log file
+/*!50003 SET COMPLETION_TYPE=@OLD_COMPLETION_TYPE*/;
+/*!50530 SET @@SESSION.PSEUDO_SLAVE_MODE=0*/;
