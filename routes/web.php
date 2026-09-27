@@ -22,7 +22,7 @@ use App\Http\Controllers\OvertimeRuleController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\EmployeePayrollController;
-
+use App\Http\Controllers\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -47,6 +47,7 @@ Route::get('/', function () {
 | admin    -> admin.dashboard
 | hr       -> hr.dashboard
 | owner    -> owner.dashboard
+| manager  -> manager.dashboard
 | employee -> employee.dashboard
 |
 */
@@ -62,6 +63,8 @@ Route::get('/dashboard', function () {
         'hr' => redirect()->route('hr.dashboard'),
 
         'owner' => redirect()->route('owner.dashboard'),
+
+        'manager' => redirect()->route('manager.dashboard'),
 
         'employee' => redirect()->route('employee.dashboard'),
 
@@ -80,7 +83,8 @@ Route::get('/dashboard', function () {
 | NOTIFICATION
 |--------------------------------------------------------------------------
 |
-| Semua role yang sudah login boleh membaca notifikasi miliknya sendiri.
+| Semua role yang sudah login boleh membaca
+| notifikasi miliknya sendiri.
 |
 */
 
@@ -140,26 +144,26 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| ADMIN / HR / OWNER
+| ADMIN / HR / OWNER / MANAGER
 |--------------------------------------------------------------------------
 |
-| Bagian ini berisi halaman yang bersifat:
+| Fitur monitoring dan informasi.
 |
-| - monitoring
-| - melihat data
-| - profil akun sendiri
-| - pengaturan akun sendiri
-| - keamanan akun sendiri
+| Role:
 |
-| Owner boleh melihat.
-| Admin dan HR juga boleh melihat.
+| Admin
+| HR
+| Owner
+| Manager
+|
+| Manager hanya mendapatkan akses yang memang diperlukan.
 |
 */
 
 
 Route::middleware([
     'auth',
-    'role:admin,hr,owner',
+    'role:admin,hr,owner,manager',
 ])->group(function () {
 
 
@@ -221,6 +225,9 @@ Route::middleware([
     |--------------------------------------------------------------------------
     | MONITORING ABSENSI
     |--------------------------------------------------------------------------
+    |
+    | Admin, HR, Owner, Manager boleh melihat monitoring absensi.
+    |
     */
 
     Route::get(
@@ -231,10 +238,18 @@ Route::middleware([
 
     /*
     |--------------------------------------------------------------------------
-    | DETAIL PAYROLL
+    | PAYROLL - LIHAT
     |--------------------------------------------------------------------------
     |
-    | Admin, HR, Owner boleh melihat payroll.
+    | Admin, HR, Owner, Manager boleh melihat payroll.
+    |
+    | Manager:
+    | - boleh melihat
+    | - boleh membuka detail
+    | - boleh melihat slip
+    |
+    | Manager TIDAK otomatis mendapatkan hak calculate,
+    | edit deduction, atau mark as paid.
     |
     */
 
@@ -255,16 +270,6 @@ Route::middleware([
         [PayrollController::class, 'slip']
     )->name('admin.payroll.slip');
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | LAPORAN
-    |--------------------------------------------------------------------------
-    |
-    | Admin, HR, Owner boleh melihat dan export laporan.
-    |
-    */
-
 });
 
 
@@ -273,10 +278,21 @@ Route::middleware([
 | ADMIN + HR
 |--------------------------------------------------------------------------
 |
-| Role yang boleh melakukan pekerjaan operasional:
+| Operasional HR dan administrasi.
 |
-| Admin
-| HR
+| Manager TIDAK masuk group ini.
+|
+| Karena group ini mempunyai akses:
+|
+| - CRUD karyawan
+| - departemen
+| - shift
+| - jadwal
+| - registrasi wajah
+| - lokasi
+| - gaji
+| - calculate payroll
+| - deduction payroll
 |
 */
 
@@ -286,16 +302,6 @@ Route::middleware([
     'role:admin,hr',
 ])->group(function () {
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | DASHBOARD OPERASIONAL
-    |--------------------------------------------------------------------------
-    |
-    | Dashboard admin utama.
-    | HR juga boleh membuka dashboard admin jika diperlukan.
-    |
-    */
 
     /*
     |--------------------------------------------------------------------------
@@ -319,6 +325,7 @@ Route::middleware([
         '/admin/departemen',
         DepartmentController::class
     )->names('admin.departments');
+
 
     /*
     |--------------------------------------------------------------------------
@@ -394,6 +401,10 @@ Route::middleware([
     |--------------------------------------------------------------------------
     | ABSENSI WAJAH ADMIN / HR
     |--------------------------------------------------------------------------
+    |
+    | Hanya Admin dan HR yang dapat menggunakan
+    | halaman absensi wajah operasional ini.
+    |
     */
 
     Route::get(
@@ -444,71 +455,14 @@ Route::middleware([
 
     /*
     |--------------------------------------------------------------------------
-    | CUTI
-    |--------------------------------------------------------------------------
-    |
-    | Admin dan HR boleh melihat, approve, reject.
-    |
-    */
-
-    Route::get(
-        '/admin/cuti',
-        [AdminLeaveController::class, 'index']
-    )->name('admin.leave.index');
-
-
-    Route::get(
-        '/admin/cuti/{leaveRequest}',
-        [AdminLeaveController::class, 'show']
-    )->name('admin.leave.show');
-
-
-    Route::post(
-        '/admin/cuti/{leaveRequest}/approve',
-        [AdminLeaveController::class, 'approve']
-    )->name('admin.leave.approve');
-
-
-    Route::post(
-        '/admin/cuti/{leaveRequest}/reject',
-        [AdminLeaveController::class, 'reject']
-    )->name('admin.leave.reject');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | LEMBUR
-    |--------------------------------------------------------------------------
-    */
-
-    Route::get(
-        '/admin/lembur',
-        [OvertimeController::class, 'index']
-    )->name('admin.overtime.index');
-
-
-    Route::get(
-        '/admin/lembur/{overtime}',
-        [OvertimeController::class, 'show']
-    )->name('admin.overtime.show');
-
-
-    Route::post(
-        '/admin/lembur/{overtime}/approve',
-        [OvertimeController::class, 'approve']
-    )->name('admin.overtime.approve');
-
-
-    Route::post(
-        '/admin/lembur/{overtime}/reject',
-        [OvertimeController::class, 'reject']
-    )->name('admin.overtime.reject');
-
-
-    /*
-    |--------------------------------------------------------------------------
     | GAJI KARYAWAN
     |--------------------------------------------------------------------------
+    |
+    | Hanya Admin dan HR.
+    |
+    | Manager hanya boleh melihat payroll hasil perhitungan,
+    | bukan mengubah master gaji.
+    |
     */
 
     Route::get(
@@ -552,6 +506,9 @@ Route::middleware([
     |--------------------------------------------------------------------------
     | PAYROLL - BUAT PERIODE
     |--------------------------------------------------------------------------
+    |
+    | Hanya Admin dan HR.
+    |
     */
 
     Route::post(
@@ -564,12 +521,194 @@ Route::middleware([
     |--------------------------------------------------------------------------
     | PAYROLL - HITUNG
     |--------------------------------------------------------------------------
+    |
+    | Hanya Admin dan HR.
+    |
     */
 
     Route::post(
         '/admin/payroll/hitung',
         [PayrollController::class, 'calculate']
     )->name('admin.payroll.calculate');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | PAYROLL - POTONGAN
+    |--------------------------------------------------------------------------
+    |
+    | Hanya Admin dan HR.
+    |
+    */
+
+    Route::put(
+        '/admin/payroll/{payroll}/potongan',
+        [PayrollController::class, 'updateDeduction']
+    )->name('admin.payroll.deduction.update');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| APPROVAL CUTI
+|--------------------------------------------------------------------------
+|
+| Admin, HR, Manager boleh melakukan approval cuti.
+|
+| Manager TIDAK mendapatkan CRUD karyawan.
+|
+*/
+
+
+Route::middleware([
+    'auth',
+    'role:admin,hr,manager',
+])->group(function () {
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CUTI - DAFTAR
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/admin/cuti',
+        [AdminLeaveController::class, 'index']
+    )->name('admin.leave.index');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CUTI - DETAIL
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/admin/cuti/{leaveRequest}',
+        [AdminLeaveController::class, 'show']
+    )->name('admin.leave.show');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CUTI - APPROVE
+    |--------------------------------------------------------------------------
+    */
+
+    Route::post(
+        '/admin/cuti/{leaveRequest}/approve',
+        [AdminLeaveController::class, 'approve']
+    )->name('admin.leave.approve');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CUTI - REJECT
+    |--------------------------------------------------------------------------
+    */
+
+    Route::post(
+        '/admin/cuti/{leaveRequest}/reject',
+        [AdminLeaveController::class, 'reject']
+    )->name('admin.leave.reject');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| APPROVAL LEMBUR
+|--------------------------------------------------------------------------
+|
+| Admin, HR, Manager boleh melakukan approval lembur.
+|
+*/
+
+
+Route::middleware([
+    'auth',
+    'role:admin,hr,manager',
+])->group(function () {
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | LEMBUR - DAFTAR
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/admin/lembur',
+        [OvertimeController::class, 'index']
+    )->name('admin.overtime.index');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | LEMBUR - DETAIL
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/admin/lembur/{overtime}',
+        [OvertimeController::class, 'show']
+    )->name('admin.overtime.show');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | LEMBUR - APPROVE
+    |--------------------------------------------------------------------------
+    */
+
+    Route::post(
+        '/admin/lembur/{overtime}/approve',
+        [OvertimeController::class, 'approve']
+    )->name('admin.overtime.approve');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | LEMBUR - REJECT
+    |--------------------------------------------------------------------------
+    */
+
+    Route::post(
+        '/admin/lembur/{overtime}/reject',
+        [OvertimeController::class, 'reject']
+    )->name('admin.overtime.reject');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| PAYROLL - APPROVAL
+|--------------------------------------------------------------------------
+|
+| Admin, HR, Manager boleh approve payroll.
+|
+| INI BAGIAN PENTING UNTUK MANAGER.
+|
+| Manager:
+| - boleh melihat payroll
+| - boleh approve payroll
+|
+| Manager TIDAK:
+| - calculate payroll
+| - membuat periode payroll
+| - mengubah deduction
+| - mark as paid
+|
+*/
+
+
+Route::middleware([
+    'auth',
+    'role:admin,hr,manager',
+])->group(function () {
 
 
     /*
@@ -582,18 +721,6 @@ Route::middleware([
         '/admin/payroll/approve',
         [PayrollController::class, 'approve']
     )->name('admin.payroll.approve');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | PAYROLL - POTONGAN
-    |--------------------------------------------------------------------------
-    */
-
-    Route::put(
-        '/admin/payroll/{payroll}/potongan',
-        [PayrollController::class, 'updateDeduction']
-    )->name('admin.payroll.deduction.update');
 
 });
 
@@ -625,13 +752,34 @@ Route::middleware([
         [DashboardController::class, 'index']
     )->name('admin.dashboard');
 
+    /*
+|--------------------------------------------------------------------------
+| MANAJEMEN PENGGUNA
+|--------------------------------------------------------------------------
+|
+| Hanya Admin yang boleh:
+| - melihat akun
+| - membuat akun
+| - mengedit akun
+| - menghapus akun
+|
+*/
+
+Route::resource(
+    '/admin/pengguna',
+    UserController::class
+)
+    ->names('admin.users')
+    ->except([
+        'show',
+    ]);
 
     /*
     |--------------------------------------------------------------------------
     | TANDAI PAYROLL SUDAH DIBAYAR
     |--------------------------------------------------------------------------
     |
-    | Untuk saat ini hanya Admin.
+    | Hanya Admin.
     |
     */
 
@@ -645,10 +793,19 @@ Route::middleware([
 
 /*
 |--------------------------------------------------------------------------
-| LAPORAN ADMIN / HR / OWNER
+| LAPORAN ADMIN / HR / OWNER / MANAGER
 |--------------------------------------------------------------------------
 |
-| Ketiga role boleh melihat dan export laporan.
+| Semua role pengelola boleh melihat dan export laporan.
+|
+| Admin
+| HR
+| Owner
+| Manager
+|
+| Catatan:
+| Manager boleh melihat laporan payroll karena sebelumnya
+| sudah disepakati Manager boleh melihat payroll.
 |
 */
 
@@ -657,7 +814,7 @@ Route::prefix('/admin/laporan')
     ->name('admin.reports.')
     ->middleware([
         'auth',
-        'role:admin,hr,owner',
+        'role:admin,hr,owner,manager',
     ])
     ->group(function () {
 
@@ -840,6 +997,33 @@ Route::middleware([
 
 /*
 |--------------------------------------------------------------------------
+| MANAGER / GM
+|--------------------------------------------------------------------------
+|
+| Dashboard khusus Manager / GM.
+|
+*/
+
+
+Route::middleware([
+    'auth',
+    'role:manager',
+])->group(function () {
+
+    Route::get(
+        '/manager',
+        function () {
+
+            return view('manager.dashboard');
+
+        }
+    )->name('manager.dashboard');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
 | EMPLOYEE / KARYAWAN
 |--------------------------------------------------------------------------
 |
@@ -995,18 +1179,6 @@ Route::middleware([
         |--------------------------------------------------------------------------
         | SLIP GAJI SAYA
         |--------------------------------------------------------------------------
-        |
-        | Catatan:
-        | Sebelumnya ada route:
-        |
-        | /employee/payroll/{payroll}/slip
-        |
-        | di dalam prefix employee sehingga menjadi:
-        |
-        | /employee/employee/payroll/...
-        |
-        | Route tersebut dihapus.
-        |
         */
 
         Route::get('/payroll/{payroll}/slip', [

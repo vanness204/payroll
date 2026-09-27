@@ -8,10 +8,39 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class EmployeeController extends Controller
 {
+    /**
+     * Role yang tersedia di sistem.
+     */
+    private const ROLES = [
+        'admin',
+        'hr',
+        'owner',
+        'manager',
+        'employee',
+    ];
+
+    /**
+     * Role yang tidak membutuhkan departemen tertentu.
+     */
+    private const GLOBAL_ROLES = [
+        'admin',
+        'owner',
+        'manager',
+    ];
+
+    /**
+     * Role yang harus memiliki departemen.
+     */
+    private const DEPARTMENT_ROLES = [
+        'hr',
+        'employee',
+    ];
+
+
     /**
      * Display a listing of the resource.
      */
@@ -53,10 +82,6 @@ class EmployeeController extends Controller
      */
     public function create()
     {
-        /*
-         * Sekarang sistem karyawan hanya menggunakan Departemen.
-         *
-         */
         $departments = Department::where(
             'status',
             'active'
@@ -64,9 +89,14 @@ class EmployeeController extends Controller
             ->orderBy('name')
             ->get();
 
+        $roles = self::ROLES;
+
         return view(
             'admin.employees.create',
-            compact('departments')
+            compact(
+                'departments',
+                'roles'
+            )
         );
     }
 
@@ -76,8 +106,22 @@ class EmployeeController extends Controller
      */
     public function store(Request $request)
     {
+        /*
+         * Apakah akun login akan dibuat?
+         */
+        $createAccount = $request->boolean(
+            'create_account'
+        );
+
+
+        /*
+         * Role yang dipilih.
+         */
+        $role = $request->input('role');
+
+
         // =========================================================
-        // VALIDASI DATA KARYAWAN
+        // VALIDASI DASAR
         // =========================================================
 
         $validator = Validator::make(
@@ -100,7 +144,10 @@ class EmployeeController extends Controller
                     'nullable',
                     'email',
                     'max:255',
-                    'unique:employees,email',
+                    Rule::unique(
+                        'employees',
+                        'email'
+                    ),
                 ],
 
                 'phone' => [
@@ -110,7 +157,7 @@ class EmployeeController extends Controller
                 ],
 
                 'department_id' => [
-                    'required',
+                    'nullable',
                     'exists:departments,id',
                 ],
 
@@ -124,13 +171,16 @@ class EmployeeController extends Controller
                     'in:active,inactive',
                 ],
 
-                // =================================================
-                // AKUN LOGIN
-                // =================================================
-
                 'create_account' => [
                     'nullable',
                     'boolean',
+                ],
+
+                'role' => [
+                    'nullable',
+                    Rule::in(
+                        self::ROLES
+                    ),
                 ],
 
                 'password' => [
@@ -154,13 +204,16 @@ class EmployeeController extends Controller
                     'Format email tidak valid.',
 
                 'email.unique' =>
-                    'Email sudah digunakan.',
-
-                'department_id.required' =>
-                    'Departemen wajib dipilih.',
+                    'Email karyawan sudah digunakan.',
 
                 'department_id.exists' =>
                     'Departemen yang dipilih tidak valid.',
+
+                'status.required' =>
+                    'Status karyawan wajib dipilih.',
+
+                'role.in' =>
+                    'Role yang dipilih tidak valid.',
 
                 'password.min' =>
                     'Password minimal 8 karakter.',
@@ -172,49 +225,110 @@ class EmployeeController extends Controller
 
 
         // =========================================================
-        // VALIDASI TAMBAHAN UNTUK AKUN LOGIN
+        // JIKA MEMBUAT AKUN LOGIN
         // =========================================================
 
-        /*
-         * Jika admin mencentang "Buat akun login",
-         * maka email wajib diisi dan harus unik di tabel users.
-         */
-        $validator->sometimes(
-            'email',
-            [
-                'required',
+        if ($createAccount) {
+
+            /*
+             * Role wajib dipilih.
+             */
+            $validator->sometimes(
+                'role',
+                [
+                    'required',
+                    Rule::in(
+                        self::ROLES
+                    ),
+                ],
+                function () {
+                    return true;
+                }
+            );
+
+
+            /*
+             * Email wajib untuk akun login
+             * dan harus unik di tabel users.
+             */
+            $validator->sometimes(
                 'email',
-                'max:255',
-                'unique:users,email',
-            ],
-            function ($input) {
-                return filter_var(
-                    $input->create_account ?? false,
-                    FILTER_VALIDATE_BOOLEAN
-                );
-            }
-        );
+                [
+                    'required',
+                    'email',
+                    'max:255',
+                    Rule::unique(
+                        'users',
+                        'email'
+                    ),
+                ],
+                function () {
+                    return true;
+                }
+            );
 
 
-        /*
-         * Jika admin mencentang "Buat akun login",
-         * password wajib diisi.
-         */
-        $validator->sometimes(
-            'password',
-            [
-                'required',
-                'string',
-                'min:8',
-                'confirmed',
-            ],
-            function ($input) {
-                return filter_var(
-                    $input->create_account ?? false,
-                    FILTER_VALIDATE_BOOLEAN
+            /*
+             * Password wajib ketika membuat
+             * akun baru.
+             */
+            $validator->sometimes(
+                'password',
+                [
+                    'required',
+                    'string',
+                    'min:8',
+                    'confirmed',
+                ],
+                function () {
+                    return true;
+                }
+            );
+
+
+            /*
+             * HR dan Employee wajib mempunyai
+             * departemen.
+             *
+             * Manager, Owner, Admin tidak wajib.
+             */
+            if (
+                in_array(
+                    $role,
+                    self::DEPARTMENT_ROLES,
+                    true
+                )
+            ) {
+
+                $validator->sometimes(
+                    'department_id',
+                    [
+                        'required',
+                        'exists:departments,id',
+                    ],
+                    function () {
+                        return true;
+                    }
                 );
             }
-        );
+        } else {
+
+            /*
+             * Jika tidak membuat akun login,
+             * data karyawan biasa tetap harus
+             * memiliki departemen.
+             */
+            $validator->sometimes(
+                'department_id',
+                [
+                    'required',
+                    'exists:departments,id',
+                ],
+                function () {
+                    return true;
+                }
+            );
+        }
 
 
         // =========================================================
@@ -222,6 +336,7 @@ class EmployeeController extends Controller
         // =========================================================
 
         if ($validator->fails()) {
+
             return back()
                 ->withErrors($validator)
                 ->withInput();
@@ -229,172 +344,164 @@ class EmployeeController extends Controller
 
 
         // =========================================================
-        // AMBIL DATA DEPARTEMEN
+        // TENTUKAN DEPARTEMEN
         // =========================================================
 
-        $department = Department::find(
-            $request->department_id
-        );
-
-
-        if (!$department) {
-            return back()
-                ->withErrors([
-                    'department_id' =>
-                        'Departemen yang dipilih tidak ditemukan.'
-                ])
-                ->withInput();
-        }
-
-
-        // =========================================================
-        // CEK CHECKBOX AKUN LOGIN
-        // =========================================================
-
-        $createAccount = $request->boolean(
-            'create_account'
-        );
+        /*
+         * Untuk Admin, Owner, dan Manager,
+         * department_id otomatis NULL.
+         */
+        $departmentId =
+            in_array(
+                $role,
+                self::GLOBAL_ROLES,
+                true
+            )
+                ? null
+                : $request->input('department_id');
 
 
         /*
-         * Pengaman tambahan.
+         * Ambil object department hanya
+         * jika memang mempunyai department.
          */
-        if (
-            $createAccount &&
-            empty($request->email)
-        ) {
-            return back()
-                ->withErrors([
-                    'email' =>
-                        'Email wajib diisi jika akun login dibuat.'
-                ])
-                ->withInput();
+        $department = null;
+
+        if ($departmentId) {
+
+            $department = Department::find(
+                $departmentId
+            );
+
+            if (!$department) {
+
+                return back()
+                    ->withErrors([
+                        'department_id' =>
+                            'Departemen yang dipilih tidak ditemukan.',
+                    ])
+                    ->withInput();
+            }
         }
 
 
         // =========================================================
         // SIMPAN EMPLOYEE + USER
-        // DALAM SATU TRANSACTION
         // =========================================================
 
         try {
 
-            $result = DB::transaction(function () use (
-                $request,
-                $department,
-                $createAccount
-            ) {
+            $result = DB::transaction(
+                function () use (
+                    $request,
+                    $createAccount,
+                    $role,
+                    $departmentId,
+                    $department
+                ) {
 
-                // =================================================
-                // 1. BUAT DATA KARYAWAN
-                // =================================================
+                    // =============================================
+                    // 1. BUAT EMPLOYEE
+                    // =============================================
 
-                $employee = Employee::create([
+                    $employee = Employee::create([
 
-                    'nik' =>
-                        $request->nik,
+                        'nik' =>
+                            $request->input('nik'),
 
-                    'name' =>
-                        $request->name,
-
-                    'email' =>
-                        $request->email,
-
-                    'phone' =>
-                        $request->phone,
-
-                    /*
-                     * Kolom lama department tetap diisi
-                     * untuk kompatibilitas sementara.
-                     */
-                    'department' =>
-                        $department->name,
-
-                    /*
-                     * Departemen utama.
-                     */
-                    'department_id' =>
-                        $request->department_id,
-
-                    /*
-                     *
-                     * Kolom lama tidak disentuh dari alur
-                     * aplikasi baru.
-                     */
-                    'join_date' =>
-                        $request->join_date,
-
-                    'status' =>
-                        $request->status,
-
-                    /*
-                     * Foto tidak dibuat dari halaman ini.
-                     *
-                     * Registrasi wajah akan mengisi
-                     * employees.photo_data.
-                     */
-                    'photo' =>
-                        null,
-
-                    'photo_data' =>
-                        null,
-                ]);
-
-
-                // =================================================
-                // 2. BUAT AKUN LOGIN JIKA DIPILIH
-                // =================================================
-
-                $user = null;
-
-                if ($createAccount) {
-
-                    $user = User::create([
-
-                        /*
-                         * Hubungkan User dengan Employee.
-                         */
-                        'employee_id' =>
-                            $employee->id,
-
-                        /*
-                         * Nama mengikuti nama karyawan.
-                         */
                         'name' =>
-                            $employee->name,
+                            $request->input('name'),
 
-                        /*
-                         * Email login menggunakan email karyawan.
-                         */
                         'email' =>
-                            $employee->email,
+                            $request->input('email'),
+
+                        'phone' =>
+                            $request->input('phone'),
 
                         /*
-                         * Password di-hash secara eksplisit.
+                         * Kolom department lama.
+                         *
+                         * Untuk Manager / Owner / Admin
+                         * nilainya NULL.
                          */
-                        'password' =>
-                            Hash::make(
-                                $request->password
-                            ),
+                        'department' =>
+                            $department?->name,
 
                         /*
-                         * Akun yang dibuat dari menu
-                         * karyawan otomatis menjadi employee.
+                         * Relasi department utama.
                          */
-                        'role' =>
-                            'employee',
+                        'department_id' =>
+                            $departmentId,
+
+                        'join_date' =>
+                            $request->input('join_date'),
+
+                        'status' =>
+                            $request->input('status'),
+
+                        /*
+                         * Foto akan diatur oleh
+                         * fitur registrasi wajah.
+                         */
+                        'photo' =>
+                            null,
+
+                        'photo_data' =>
+                            null,
                     ]);
+
+
+                    // =============================================
+                    // 2. BUAT USER JIKA DIMINTA
+                    // =============================================
+
+                    $user = null;
+
+                    if ($createAccount) {
+
+                        $user = User::create([
+
+                            'employee_id' =>
+                                $employee->id,
+
+                            'name' =>
+                                $employee->name,
+
+                            'email' =>
+                                $employee->email,
+
+                            /*
+                             * User model kamu sudah mempunyai:
+                             *
+                             * 'password' => 'hashed'
+                             *
+                             * sehingga password akan otomatis
+                             * di-hash oleh Laravel.
+                             */
+                            'password' =>
+                                $request->input(
+                                    'password'
+                                ),
+
+                            /*
+                             * Role dipilih langsung
+                             * dari form karyawan.
+                             */
+                            'role' =>
+                                $role,
+                        ]);
+                    }
+
+
+                    return [
+                        'employee' =>
+                            $employee,
+
+                        'user' =>
+                            $user,
+                    ];
                 }
-
-
-                return [
-                    'employee' =>
-                        $employee,
-
-                    'user' =>
-                        $user,
-                ];
-            });
+            );
 
 
             // =====================================================
@@ -404,7 +511,9 @@ class EmployeeController extends Controller
             if ($result['user']) {
 
                 return redirect()
-                    ->route('admin.employees.index')
+                    ->route(
+                        'admin.employees.index'
+                    )
                     ->with(
                         'success',
                         'Data karyawan dan akun login berhasil dibuat.'
@@ -413,23 +522,22 @@ class EmployeeController extends Controller
 
 
             return redirect()
-                ->route('admin.employees.index')
+                ->route(
+                    'admin.employees.index'
+                )
                 ->with(
                     'success',
-                    'Data karyawan berhasil ditambahkan. Akun login belum dibuat.'
+                    'Data karyawan berhasil ditambahkan.'
                 );
 
         } catch (\Throwable $e) {
 
-            /*
-             * Simpan error ke Laravel log.
-             */
             report($e);
 
             return back()
                 ->withErrors([
                     'error' =>
-                        'Gagal menyimpan data karyawan. Silakan periksa data dan coba lagi.'
+                        'Gagal menyimpan data karyawan. Silakan periksa data dan coba lagi.',
                 ])
                 ->withInput();
         }
@@ -462,12 +570,10 @@ class EmployeeController extends Controller
     {
         $employee = Employee::with([
             'user',
+            'departmentRelation',
         ])
             ->findOrFail($id);
 
-        /*
-         * Hanya Departemen yang digunakan.
-         */
         $departments = Department::where(
             'status',
             'active'
@@ -475,11 +581,14 @@ class EmployeeController extends Controller
             ->orderBy('name')
             ->get();
 
+        $roles = self::ROLES;
+
         return view(
             'admin.employees.edit',
             compact(
                 'employee',
-                'departments'
+                'departments',
+                'roles'
             )
         );
     }
@@ -492,21 +601,57 @@ class EmployeeController extends Controller
         Request $request,
         string $id
     ) {
-        $employee = Employee::with('user')
-            ->findOrFail($id);
+        $employee = Employee::with(
+            'user'
+        )->findOrFail($id);
+
+
+        /*
+         * Apakah employee sudah mempunyai
+         * akun login?
+         */
+        $hasUser =
+            $employee->user !== null;
+
+
+        /*
+         * Jika user sudah ada, role harus
+         * tetap tersedia dari form.
+         *
+         * Jika belum ada, role hanya diperlukan
+         * ketika membuat akun baru.
+         */
+        $createAccount =
+            $request->boolean(
+                'create_account'
+            );
+
+
+        $requiresAccount =
+            $hasUser ||
+            $createAccount;
+
+
+        $role = $request->input('role');
 
 
         // =========================================================
-        // VALIDASI
+        // VALIDASI DASAR
         // =========================================================
 
-        $validated = $request->validate(
+        $validator = Validator::make(
+            $request->all(),
             [
                 'nik' => [
                     'required',
                     'string',
                     'max:50',
-                    'unique:employees,nik,' . $employee->id,
+                    Rule::unique(
+                        'employees',
+                        'nik'
+                    )->ignore(
+                        $employee->id
+                    ),
                 ],
 
                 'name' => [
@@ -519,7 +664,12 @@ class EmployeeController extends Controller
                     'nullable',
                     'email',
                     'max:255',
-                    'unique:employees,email,' . $employee->id,
+                    Rule::unique(
+                        'employees',
+                        'email'
+                    )->ignore(
+                        $employee->id
+                    ),
                 ],
 
                 'phone' => [
@@ -529,7 +679,7 @@ class EmployeeController extends Controller
                 ],
 
                 'department_id' => [
-                    'required',
+                    'nullable',
                     'exists:departments,id',
                 ],
 
@@ -546,6 +696,13 @@ class EmployeeController extends Controller
                 'create_account' => [
                     'nullable',
                     'boolean',
+                ],
+
+                'role' => [
+                    'nullable',
+                    Rule::in(
+                        self::ROLES
+                    ),
                 ],
 
                 'password' => [
@@ -571,14 +728,14 @@ class EmployeeController extends Controller
                 'email.unique' =>
                     'Email karyawan sudah digunakan.',
 
-                'department_id.required' =>
-                    'Departemen wajib dipilih.',
-
                 'department_id.exists' =>
                     'Departemen yang dipilih tidak valid.',
 
                 'status.required' =>
                     'Status karyawan wajib dipilih.',
+
+                'role.in' =>
+                    'Role yang dipilih tidak valid.',
 
                 'password.min' =>
                     'Password minimal 8 karakter.',
@@ -590,103 +747,161 @@ class EmployeeController extends Controller
 
 
         // =========================================================
-        // AMBIL DATA DEPARTEMEN
+        // AKUN LOGIN
         // =========================================================
 
-        $department = Department::find(
-            $validated['department_id']
-        );
+        if ($requiresAccount) {
+
+            /*
+             * Role wajib ada jika mempunyai
+             * akun login.
+             */
+            $validator->sometimes(
+                'role',
+                [
+                    'required',
+                    Rule::in(
+                        self::ROLES
+                    ),
+                ],
+                function () {
+                    return true;
+                }
+            );
 
 
-        if (!$department) {
+            /*
+             * Email wajib jika mempunyai
+             * akun login.
+             */
+            $validator->sometimes(
+                'email',
+                [
+                    'required',
+                    'email',
+                    'max:255',
+                    Rule::unique(
+                        'users',
+                        'email'
+                    )->ignore(
+                        $employee->user?->id
+                    ),
+                ],
+                function () {
+                    return true;
+                }
+            );
+
+
+            /*
+             * Password hanya wajib jika
+             * membuat akun baru.
+             *
+             * Jika akun sudah ada, password
+             * boleh dikosongkan.
+             */
+            if (!$hasUser && $createAccount) {
+
+                $validator->sometimes(
+                    'password',
+                    [
+                        'required',
+                        'string',
+                        'min:8',
+                        'confirmed',
+                    ],
+                    function () {
+                        return true;
+                    }
+                );
+            }
+
+
+            /*
+             * HR dan Employee wajib memiliki
+             * departemen.
+             *
+             * Admin, Owner, Manager tidak.
+             */
+            if (
+                in_array(
+                    $role,
+                    self::DEPARTMENT_ROLES,
+                    true
+                )
+            ) {
+
+                $validator->sometimes(
+                    'department_id',
+                    [
+                        'required',
+                        'exists:departments,id',
+                    ],
+                    function () {
+                        return true;
+                    }
+                );
+            }
+        } else {
+
+            /*
+             * Karyawan tanpa akun login
+             * dianggap karyawan biasa sehingga
+             * departemen tetap wajib.
+             */
+            $validator->sometimes(
+                'department_id',
+                [
+                    'required',
+                    'exists:departments,id',
+                ],
+                function () {
+                    return true;
+                }
+            );
+        }
+
+
+        // =========================================================
+        // JALANKAN VALIDASI
+        // =========================================================
+
+        if ($validator->fails()) {
 
             return back()
-                ->withErrors([
-                    'department_id' =>
-                        'Departemen yang dipilih tidak ditemukan.'
-                ])
+                ->withErrors($validator)
                 ->withInput();
         }
 
 
         // =========================================================
-        // CEK AKUN LOGIN
+        // TENTUKAN DEPARTEMEN
         // =========================================================
 
-        $createAccount = $request->boolean(
-            'create_account'
-        );
+        $departmentId =
+            in_array(
+                $role,
+                self::GLOBAL_ROLES,
+                true
+            )
+                ? null
+                : $request->input('department_id');
 
 
-        /*
-         * Jika employee belum memiliki akun
-         * dan admin ingin membuat akun baru.
-         */
-        if (
-            !$employee->user &&
-            $createAccount
-        ) {
+        $department = null;
 
-            if (
-                empty($validated['email'])
-            ) {
+        if ($departmentId) {
+
+            $department = Department::find(
+                $departmentId
+            );
+
+            if (!$department) {
 
                 return back()
                     ->withErrors([
-                        'email' =>
-                            'Email wajib diisi jika akun login dibuat.'
-                    ])
-                    ->withInput();
-            }
-
-
-            if (
-                empty($request->password)
-            ) {
-
-                return back()
-                    ->withErrors([
-                        'password' =>
-                            'Password wajib diisi untuk membuat akun login.'
-                    ])
-                    ->withInput();
-            }
-        }
-
-
-        // =========================================================
-        // CEK EMAIL USER
-        // =========================================================
-
-        if (
-            !empty($validated['email'])
-        ) {
-
-            $emailUsedByOtherUser =
-                User::where(
-                    'email',
-                    $validated['email']
-                )
-                ->when(
-                    $employee->user,
-                    function ($query) use ($employee) {
-
-                        $query->where(
-                            'id',
-                            '!=',
-                            $employee->user->id
-                        );
-                    }
-                )
-                ->exists();
-
-
-            if ($emailUsedByOtherUser) {
-
-                return back()
-                    ->withErrors([
-                        'email' =>
-                            'Email tersebut sudah digunakan oleh akun login lain.'
+                        'department_id' =>
+                            'Departemen yang dipilih tidak ditemukan.',
                     ])
                     ->withInput();
             }
@@ -702,51 +917,54 @@ class EmployeeController extends Controller
             DB::transaction(
                 function () use (
                     $employee,
-                    $validated,
-                    $department,
                     $request,
-                    $createAccount
+                    $createAccount,
+                    $hasUser,
+                    $role,
+                    $departmentId,
+                    $department
                 ) {
 
                     // =============================================
-                    // UPDATE DATA EMPLOYEE
+                    // 1. UPDATE EMPLOYEE
                     // =============================================
 
                     $employee->update([
 
                         'nik' =>
-                            $validated['nik'],
+                            $request->input('nik'),
 
                         'name' =>
-                            $validated['name'],
+                            $request->input('name'),
 
                         'email' =>
-                            $validated['email'] ?? null,
+                            $request->input('email'),
 
                         'phone' =>
-                            $validated['phone'] ?? null,
+                            $request->input('phone'),
 
                         /*
-                         * Kolom department lama tetap diperbarui
-                         * untuk kompatibilitas sementara.
+                         * Manager / Owner / Admin
+                         * tidak mempunyai departemen khusus.
                          */
                         'department' =>
-                            $department->name,
+                            $department?->name,
 
-                        /*
-                         * Departemen utama.
-                         */
                         'department_id' =>
-                            $validated['department_id'],
+                            $departmentId,
 
                         'join_date' =>
-                            $validated['join_date'] ?? null,
+                            $request->input(
+                                'join_date'
+                            ),
 
                         'status' =>
-                            $validated['status'],
+                            $request->input(
+                                'status'
+                            ),
 
                         /*
-                         * Pertahankan foto yang sudah ada.
+                         * Foto tetap dipertahankan.
                          */
                         'photo' =>
                             $employee->photo,
@@ -757,10 +975,10 @@ class EmployeeController extends Controller
 
 
                     // =============================================
-                    // USER SUDAH ADA
+                    // 2. USER SUDAH ADA
                     // =============================================
 
-                    if ($employee->user) {
+                    if ($hasUser) {
 
                         $userData = [
 
@@ -770,31 +988,36 @@ class EmployeeController extends Controller
                             'email' =>
                                 $employee->email,
 
-                            /*
-                             * Akun dari menu karyawan
-                             * tetap role employee.
-                             */
-                            'role' =>
-                                'employee',
-
                             'employee_id' =>
                                 $employee->id,
+
+                            /*
+                             * Role sekarang bisa diubah
+                             * langsung dari halaman Employee.
+                             */
+                            'role' =>
+                                $role,
                         ];
 
 
                         /*
                          * Password hanya diubah jika
-                         * admin mengisinya.
-                         *
-                         * User model menggunakan cast
-                         * password => hashed.
+                         * administrator mengisinya.
                          */
                         if (
-                            !empty($request->password)
+                            $request->filled(
+                                'password'
+                            )
                         ) {
 
+                            /*
+                             * User model sudah mempunyai
+                             * cast hashed.
+                             */
                             $userData['password'] =
-                                $request->password;
+                                $request->input(
+                                    'password'
+                                );
                         }
 
 
@@ -805,8 +1028,10 @@ class EmployeeController extends Controller
 
 
                     // =============================================
-                    // BELUM ADA USER
+                    // 3. BELUM ADA USER
+                    //    TAPI MEMBUAT AKUN BARU
                     // =============================================
+
                     elseif ($createAccount) {
 
                         User::create([
@@ -821,10 +1046,12 @@ class EmployeeController extends Controller
                                 $employee->email,
 
                             'password' =>
-                                $request->password,
+                                $request->input(
+                                    'password'
+                                ),
 
                             'role' =>
-                                'employee',
+                                $role,
                         ]);
                     }
                 }
@@ -832,7 +1059,9 @@ class EmployeeController extends Controller
 
 
             return redirect()
-                ->route('admin.employees.index')
+                ->route(
+                    'admin.employees.index'
+                )
                 ->with(
                     'success',
                     'Data karyawan dan akun login berhasil diperbarui.'
@@ -845,7 +1074,7 @@ class EmployeeController extends Controller
             return back()
                 ->withErrors([
                     'error' =>
-                        'Gagal memperbarui data karyawan. Silakan periksa data dan coba lagi.'
+                        'Gagal memperbarui data karyawan. Silakan periksa data dan coba lagi.',
                 ])
                 ->withInput();
         }
@@ -860,26 +1089,20 @@ class EmployeeController extends Controller
         $employee = Employee::findOrFail($id);
 
 
-        // =========================================================
-        // HAPUS DATA KARYAWAN
-        // =========================================================
-        //
-        // Untuk saat ini masih menggunakan delete.
-        //
-        // Namun untuk sistem produksi/payroll,
-        // lebih aman menggunakan status "inactive"
-        // agar histori absensi dan payroll tetap terjaga.
-        // =========================================================
-
+        /*
+         * Untuk sementara tetap menggunakan delete().
+         *
+         * Nanti untuk produksi sebaiknya kita ubah
+         * menjadi nonaktif agar histori absensi/payroll
+         * tidak hilang.
+         */
         $employee->delete();
 
 
-        // =========================================================
-        // KEMBALI KE DAFTAR
-        // =========================================================
-
         return redirect()
-            ->route('admin.employees.index')
+            ->route(
+                'admin.employees.index'
+            )
             ->with(
                 'success',
                 'Data karyawan berhasil dihapus.'

@@ -26,27 +26,42 @@
     {{-- ========================================================= --}}
 
     @if ($errors->any())
+
         <div class="rounded-xl border border-red-200 bg-red-50 p-4">
+
             <div class="flex gap-3">
 
                 <div class="text-red-500 flex-shrink-0">
-                    <i data-lucide="circle-alert" class="w-5 h-5"></i>
+                    <i
+                        data-lucide="circle-alert"
+                        class="w-5 h-5"
+                    ></i>
                 </div>
 
                 <div>
+
                     <h3 class="font-semibold text-red-800">
                         Terdapat kesalahan
                     </h3>
 
                     <ul class="mt-2 list-disc list-inside text-sm text-red-700 space-y-1">
+
                         @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
+
+                            <li>
+                                {{ $error }}
+                            </li>
+
                         @endforeach
+
                     </ul>
+
                 </div>
 
             </div>
+
         </div>
+
     @endif
 
 
@@ -70,19 +85,22 @@
 
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
 
-            {{-- Header Card --}}
+            {{-- HEADER CARD --}}
             <div class="px-6 py-5 border-b border-gray-200">
 
                 <div class="flex items-center gap-3">
 
                     <div class="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center">
+
                         <i
                             data-lucide="user-round"
                             class="w-5 h-5 text-indigo-600"
                         ></i>
+
                     </div>
 
                     <div>
+
                         <h2 class="text-lg font-semibold text-gray-900">
                             Data Karyawan
                         </h2>
@@ -90,6 +108,7 @@
                         <p class="text-sm text-gray-500">
                             Informasi dasar karyawan.
                         </p>
+
                     </div>
 
                 </div>
@@ -97,7 +116,7 @@
             </div>
 
 
-            {{-- Form Fields --}}
+            {{-- FORM FIELDS --}}
             <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
 
 
@@ -128,9 +147,11 @@
                     >
 
                     @error('nik')
+
                         <p class="mt-1 text-sm text-red-600">
                             {{ $message }}
                         </p>
+
                     @enderror
 
                 </div>
@@ -163,9 +184,11 @@
                     >
 
                     @error('name')
+
                         <p class="mt-1 text-sm text-red-600">
                             {{ $message }}
                         </p>
+
                     @enderror
 
                 </div>
@@ -182,10 +205,14 @@
                         class="block text-sm font-medium text-gray-700 mb-2"
                     >
                         Email
+
                         <span
                             class="text-red-500"
                             x-show="createAccount"
-                        >*</span>
+                        >
+                            *
+                        </span>
+
                     </label>
 
                     <input
@@ -205,9 +232,11 @@
                     </p>
 
                     @error('email')
+
                         <p class="mt-1 text-sm text-red-600">
                             {{ $message }}
                         </p>
+
                     @enderror
 
                 </div>
@@ -238,16 +267,18 @@
                     >
 
                     @error('phone')
+
                         <p class="mt-1 text-sm text-red-600">
                             {{ $message }}
                         </p>
+
                     @enderror
 
                 </div>
 
 
                 {{-- ================================================= --}}
-                {{-- DEPARTEMEN / BAGIAN --}}
+                {{-- DEPARTEMEN --}}
                 {{-- ================================================= --}}
 
                 <div>
@@ -256,15 +287,25 @@
                         for="department_id"
                         class="block text-sm font-medium text-gray-700 mb-2"
                     >
+
                         Departemen / Bagian
-                        <span class="text-red-500">*</span>
+
+                        <span
+                            class="text-red-500"
+                            x-show="departmentRequired"
+                        >
+                            *
+                        </span>
+
                     </label>
+
 
                     <select
                         id="department_id"
                         name="department_id"
-                        required
-                        class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+                        :required="departmentRequired"
+                        :disabled="isGlobalRole"
+                        class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 disabled:bg-gray-100 disabled:text-gray-500"
                     >
 
                         <option value="">
@@ -284,14 +325,41 @@
 
                     </select>
 
-                    <p class="mt-1 text-xs text-gray-500">
+
+                    {{-- KETERANGAN GLOBAL ROLE --}}
+
+                    <p
+                        x-show="isGlobalRole"
+                        x-cloak
+                        class="mt-2 text-xs text-blue-600"
+                    >
+                        <i
+                            data-lucide="info"
+                            class="inline w-3.5 h-3.5"
+                        ></i>
+
+                        Role
+                        <strong x-text="roleLabel"></strong>
+                        memiliki cakupan seluruh perusahaan sehingga tidak memerlukan departemen khusus.
+                    </p>
+
+
+                    {{-- KETERANGAN ROLE BIASA --}}
+
+                    <p
+                        x-show="!isGlobalRole"
+                        class="mt-1 text-xs text-gray-500"
+                    >
                         Tentukan bagian atau departemen tempat karyawan bekerja.
                     </p>
 
+
                     @error('department_id')
+
                         <p class="mt-1 text-sm text-red-600">
                             {{ $message }}
                         </p>
+
                     @enderror
 
                 </div>
@@ -319,9 +387,11 @@
                     >
 
                     @error('join_date')
+
                         <p class="mt-1 text-sm text-red-600">
                             {{ $message }}
                         </p>
+
                     @enderror
 
                 </div>
@@ -365,9 +435,11 @@
                     </select>
 
                     @error('status')
+
                         <p class="mt-1 text-sm text-red-600">
                             {{ $message }}
                         </p>
+
                     @enderror
 
                 </div>
@@ -383,19 +455,23 @@
 
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
 
-            {{-- Header --}}
+            {{-- HEADER --}}
+
             <div class="px-6 py-5 border-b border-gray-200">
 
                 <div class="flex items-center gap-3">
 
                     <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
+
                         <i
                             data-lucide="key-round"
                             class="w-5 h-5 text-emerald-600"
                         ></i>
+
                     </div>
 
                     <div>
+
                         <h2 class="text-lg font-semibold text-gray-900">
                             Akun Login
                         </h2>
@@ -403,6 +479,7 @@
                         <p class="text-sm text-gray-500">
                             Opsional. Aktifkan jika karyawan membutuhkan akses ke sistem.
                         </p>
+
                     </div>
 
                 </div>
@@ -411,6 +488,7 @@
 
 
             <div class="p-6">
+
 
                 {{-- ================================================= --}}
                 {{-- CHECKBOX AKUN --}}
@@ -451,22 +529,243 @@
 
                 <div
                     x-show="createAccount"
+                    x-cloak
                     x-transition
-                    class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-5"
+                    class="mt-5 space-y-5"
                 >
 
-                    {{-- Email Login --}}
-                    <div class="md:col-span-2">
 
-                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                    {{-- ================================================= --}}
+                    {{-- ROLE --}}
+                    {{-- ================================================= --}}
+
+                    <div>
+
+                        <label
+                            for="role"
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                        >
+
+                            Role / Hak Akses
+
+                            <span class="text-red-500">
+                                *
+                            </span>
+
+                        </label>
+
+
+                        <select
+                            id="role"
+                            name="role"
+                            x-model="role"
+                            required
+                            class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+                        >
+
+                            <option value="">
+                                -- Pilih Role --
+                            </option>
+
+
+                            @foreach ($roles as $availableRole)
+
+                                <option
+                                    value="{{ $availableRole }}"
+                                    {{ old('role') === $availableRole ? 'selected' : '' }}
+                                >
+
+                                    @switch($availableRole)
+
+                                        @case('admin')
+                                            Admin
+                                            @break
+
+                                        @case('hr')
+                                            HR
+                                            @break
+
+                                        @case('owner')
+                                            Owner
+                                            @break
+
+                                        @case('manager')
+                                            Manager / GM
+                                            @break
+
+                                        @case('employee')
+                                            Employee
+                                            @break
+
+                                        @default
+                                            {{ ucfirst($availableRole) }}
+
+                                    @endswitch
+
+                                </option>
+
+                            @endforeach
+
+                        </select>
+
+
+                        <p class="mt-2 text-xs text-gray-500">
+
+                            Role menentukan halaman dan hak akses setelah login.
+
+                        </p>
+
+
+                        @error('role')
+
+                            <p class="mt-1 text-sm text-red-600">
+                                {{ $message }}
+                            </p>
+
+                        @enderror
+
+                    </div>
+
+
+                    {{-- ================================================= --}}
+                    {{-- ROLE INFORMATION --}}
+                    {{-- ================================================= --}}
+
+                    <div
+                        x-show="role"
+                        x-cloak
+                        class="rounded-xl border p-4"
+                        :class="{
+                            'bg-purple-50 border-purple-200 text-purple-800': role === 'admin',
+                            'bg-blue-50 border-blue-200 text-blue-800': role === 'hr',
+                            'bg-amber-50 border-amber-200 text-amber-800': role === 'owner',
+                            'bg-indigo-50 border-indigo-200 text-indigo-800': role === 'manager',
+                            'bg-emerald-50 border-emerald-200 text-emerald-800': role === 'employee'
+                        }"
+                    >
+
+                        <div class="flex gap-3">
+
+                            <i
+                                data-lucide="shield-check"
+                                class="w-5 h-5 flex-shrink-0"
+                            ></i>
+
+                            <div class="text-sm">
+
+                                <p class="font-semibold">
+                                    <span x-text="roleLabel"></span>
+                                </p>
+
+                                <p
+                                    class="mt-1"
+                                    x-text="roleDescription"
+                                ></p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    {{-- ================================================= --}}
+                    {{-- PASSWORD --}}
+                    {{-- ================================================= --}}
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+
+                        {{-- PASSWORD --}}
+
+                        <div>
+
+                            <label
+                                for="password"
+                                class="block text-sm font-medium text-gray-700 mb-2"
+                            >
+
+                                Password Awal
+
+                                <span class="text-red-500">
+                                    *
+                                </span>
+
+                            </label>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                x-bind:required="createAccount"
+                                minlength="8"
+                                autocomplete="new-password"
+                                class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+                                placeholder="Minimal 8 karakter"
+                            >
+
+                            @error('password')
+
+                                <p class="mt-1 text-sm text-red-600">
+                                    {{ $message }}
+                                </p>
+
+                            @enderror
+
+                        </div>
+
+
+                        {{-- CONFIRM PASSWORD --}}
+
+                        <div>
+
+                            <label
+                                for="password_confirmation"
+                                class="block text-sm font-medium text-gray-700 mb-2"
+                            >
+
+                                Konfirmasi Password
+
+                                <span class="text-red-500">
+                                    *
+                                </span>
+
+                            </label>
+
+                            <input
+                                type="password"
+                                id="password_confirmation"
+                                name="password_confirmation"
+                                x-bind:required="createAccount"
+                                minlength="8"
+                                autocomplete="new-password"
+                                class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+                                placeholder="Ulangi password"
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    {{-- ================================================= --}}
+                    {{-- EMAIL LOGIN --}}
+                    {{-- ================================================= --}}
+
+                    <div>
+
+                        <label
+                            for="login_email_preview"
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                        >
                             Email Login
-                            <span class="text-red-500">*</span>
                         </label>
 
                         <input
-                            type="email"
-                            x-bind:value="document.querySelector('input[name=email]')?.value"
+                            type="text"
+                            id="login_email_preview"
                             readonly
+                            :value="loginEmail"
                             class="w-full rounded-xl border-gray-300 bg-gray-50 text-gray-700"
                         >
 
@@ -477,84 +776,27 @@
                     </div>
 
 
-                    {{-- Password --}}
-                    <div>
+                    {{-- ================================================= --}}
+                    {{-- INFO --}}
+                    {{-- ================================================= --}}
 
-                        <label
-                            for="password"
-                            class="block text-sm font-medium text-gray-700 mb-2"
-                        >
-                            Password Awal
-                            <span class="text-red-500">*</span>
-                        </label>
+                    <div class="flex gap-3 rounded-xl bg-blue-50 border border-blue-200 p-4">
 
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            x-bind:required="createAccount"
-                            minlength="8"
-                            autocomplete="new-password"
-                            class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
-                            placeholder="Minimal 8 karakter"
-                        >
+                        <i
+                            data-lucide="info"
+                            class="w-5 h-5 text-blue-600 flex-shrink-0"
+                        ></i>
 
-                        @error('password')
-                            <p class="mt-1 text-sm text-red-600">
-                                {{ $message }}
+                        <div class="text-sm text-blue-800">
+
+                            <p class="font-semibold">
+                                Pengaturan akses
                             </p>
-                        @enderror
 
-                    </div>
-
-
-                    {{-- Confirm Password --}}
-                    <div>
-
-                        <label
-                            for="password_confirmation"
-                            class="block text-sm font-medium text-gray-700 mb-2"
-                        >
-                            Konfirmasi Password
-                            <span class="text-red-500">*</span>
-                        </label>
-
-                        <input
-                            type="password"
-                            id="password_confirmation"
-                            name="password_confirmation"
-                            x-bind:required="createAccount"
-                            minlength="8"
-                            autocomplete="new-password"
-                            class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
-                            placeholder="Ulangi password"
-                        >
-
-                    </div>
-
-
-                    {{-- Information --}}
-                    <div class="md:col-span-2">
-
-                        <div class="flex gap-3 rounded-xl bg-blue-50 border border-blue-200 p-4">
-
-                            <i
-                                data-lucide="info"
-                                class="w-5 h-5 text-blue-600 flex-shrink-0"
-                            ></i>
-
-                            <div class="text-sm text-blue-800">
-
-                                <p class="font-semibold">
-                                    Informasi akun
-                                </p>
-
-                                <p class="mt-1">
-                                    Akun yang dibuat akan otomatis menggunakan role
-                                    <strong>employee</strong>.
-                                </p>
-
-                            </div>
+                            <p class="mt-1">
+                                Setelah login, sistem akan otomatis mengarahkan pengguna
+                                ke dashboard sesuai role yang dipilih.
+                            </p>
 
                         </div>
 
@@ -577,16 +819,29 @@
                 href="{{ route('admin.employees.index') }}"
                 class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-gray-300 bg-white text-gray-700 font-medium hover:bg-gray-50 transition"
             >
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+
+                <i
+                    data-lucide="arrow-left"
+                    class="w-4 h-4"
+                ></i>
+
                 Batal
+
             </a>
+
 
             <button
                 type="submit"
                 class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition shadow-sm"
             >
-                <i data-lucide="save" class="w-4 h-4"></i>
+
+                <i
+                    data-lucide="save"
+                    class="w-4 h-4"
+                ></i>
+
                 Simpan Karyawan
+
             </button>
 
         </div>
@@ -601,15 +856,130 @@
 {{-- =============================================================== --}}
 
 <script>
+
 function employeeForm() {
 
     return {
 
         createAccount: {{ old('create_account') ? 'true' : 'false' }},
 
+        role: @json(old('role', 'employee')),
+
+        get isGlobalRole() {
+
+            return [
+                'admin',
+                'owner',
+                'manager'
+            ].includes(this.role);
+
+        },
+
+
+        get departmentRequired() {
+
+            /*
+             * Kalau belum membuat akun,
+             * karyawan biasa wajib punya departemen.
+             */
+
+            if (!this.createAccount) {
+
+                return true;
+
+            }
+
+
+            /*
+             * Admin / Owner / Manager
+             * tidak membutuhkan departemen.
+             */
+
+            if (this.isGlobalRole) {
+
+                return false;
+
+            }
+
+
+            /*
+             * HR / Employee wajib departemen.
+             */
+
+            return true;
+
+        },
+
+
+        get roleLabel() {
+
+            const labels = {
+
+                admin: 'Admin',
+
+                hr: 'HR',
+
+                owner: 'Owner',
+
+                manager: 'Manager / GM',
+
+                employee: 'Employee',
+
+            };
+
+            return labels[this.role] || 'Role';
+
+        },
+
+
+        get roleDescription() {
+
+            const descriptions = {
+
+                admin:
+                    'Memiliki akses administrasi sistem sesuai hak akses Admin.',
+
+                hr:
+                    'Mengelola data HR, karyawan, absensi, cuti, lembur, dan proses payroll sesuai hak akses HR.',
+
+                owner:
+                    'Memiliki akses pemantauan dan laporan perusahaan sesuai hak akses Owner.',
+
+                manager:
+                    'Manager / GM dapat memantau dan menangani kebutuhan operasional seluruh bagian perusahaan.',
+
+                employee:
+                    'Karyawan dapat mengakses absensi, riwayat, jadwal, pengajuan, dan informasi payroll miliknya sendiri.',
+
+            };
+
+            return descriptions[this.role] || '';
+
+        },
+
+
+        get loginEmail() {
+
+            const emailInput =
+                document.getElementById('email');
+
+            return emailInput
+                ? emailInput.value
+                : '';
+
+        }
+
     }
 
 }
+
 </script>
+
+
+<style>
+[x-cloak] {
+    display: none !important;
+}
+</style>
 
 @endsection
