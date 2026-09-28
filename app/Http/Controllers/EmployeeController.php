@@ -25,6 +25,8 @@ class EmployeeController extends Controller
 
     /**
      * Role yang tidak membutuhkan departemen tertentu.
+     *
+     * Admin, Owner, dan Manager bersifat global.
      */
     private const GLOBAL_ROLES = [
         'admin',
@@ -39,6 +41,26 @@ class EmployeeController extends Controller
         'hr',
         'employee',
     ];
+
+    /**
+     * Menentukan route index berdasarkan route
+     * yang sedang digunakan.
+     *
+     * Jika halaman diakses dari HR:
+     *     hr.employees.index
+     *
+     * Jika halaman diakses dari Admin:
+     *     admin.employees.index
+     *
+     * Dengan cara ini satu controller dapat
+     * digunakan oleh Admin dan HR.
+     */
+    private function employeeIndexRoute(): string
+    {
+        return request()->routeIs('hr.employees.*')
+            ? 'hr.employees.index'
+            : 'admin.employees.index';
+    }
 
 
     /**
@@ -112,7 +134,6 @@ class EmployeeController extends Controller
         $createAccount = $request->boolean(
             'create_account'
         );
-
 
         /*
          * Role yang dipilih.
@@ -290,7 +311,7 @@ class EmployeeController extends Controller
              * HR dan Employee wajib mempunyai
              * departemen.
              *
-             * Manager, Owner, Admin tidak wajib.
+             * Manager, Owner, dan Admin tidak wajib.
              */
             if (
                 in_array(
@@ -471,11 +492,10 @@ class EmployeeController extends Controller
                                 $employee->email,
 
                             /*
-                             * User model kamu sudah mempunyai:
+                             * User model sudah mempunyai
+                             * cast password => hashed.
                              *
-                             * 'password' => 'hashed'
-                             *
-                             * sehingga password akan otomatis
+                             * Password akan otomatis
                              * di-hash oleh Laravel.
                              */
                             'password' =>
@@ -512,7 +532,7 @@ class EmployeeController extends Controller
 
                 return redirect()
                     ->route(
-                        'admin.employees.index'
+                        $this->employeeIndexRoute()
                     )
                     ->with(
                         'success',
@@ -523,7 +543,7 @@ class EmployeeController extends Controller
 
             return redirect()
                 ->route(
-                    'admin.employees.index'
+                    $this->employeeIndexRoute()
                 )
                 ->with(
                     'success',
@@ -878,6 +898,10 @@ class EmployeeController extends Controller
         // TENTUKAN DEPARTEMEN
         // =========================================================
 
+        /*
+         * Untuk Admin, Owner, dan Manager,
+         * department_id otomatis NULL.
+         */
         $departmentId =
             in_array(
                 $role,
@@ -954,14 +978,10 @@ class EmployeeController extends Controller
                             $departmentId,
 
                         'join_date' =>
-                            $request->input(
-                                'join_date'
-                            ),
+                            $request->input('join_date'),
 
                         'status' =>
-                            $request->input(
-                                'status'
-                            ),
+                            $request->input('status'),
 
                         /*
                          * Foto tetap dipertahankan.
@@ -1060,7 +1080,7 @@ class EmployeeController extends Controller
 
             return redirect()
                 ->route(
-                    'admin.employees.index'
+                    $this->employeeIndexRoute()
                 )
                 ->with(
                     'success',
@@ -1101,7 +1121,7 @@ class EmployeeController extends Controller
 
         return redirect()
             ->route(
-                'admin.employees.index'
+                $this->employeeIndexRoute()
             )
             ->with(
                 'success',

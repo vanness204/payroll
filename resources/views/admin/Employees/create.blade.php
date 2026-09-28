@@ -69,12 +69,13 @@
     {{-- FORM --}}
     {{-- ========================================================= --}}
 
-    <form
-        action="{{ route('admin.employees.store') }}"
-        method="POST"
-        x-data="employeeForm()"
-        class="space-y-6"
-    >
+   <form
+    action="{{ request()->routeIs('hr.employees.*')
+        ? route('hr.employees.store')
+        : route('admin.employees.store') }}"
+    method="POST"
+>
+    @csrf
 
         @csrf
 

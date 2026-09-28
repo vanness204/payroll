@@ -2,10 +2,46 @@
 
 @section('content')
 
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | ROUTE BERDASARKAN ROLE
+    |--------------------------------------------------------------------------
+    |
+    | View ini dipakai bersama oleh:
+    |
+    | Admin -> admin.employees.*
+    | HR    -> hr.employees.*
+    |
+    */
+
+    $isHr = auth()->user()->role === 'hr';
+
+    $employeeIndexRoute   = $isHr ? 'hr.employees.index' : 'admin.employees.index';
+    $employeeCreateRoute  = $isHr ? 'hr.employees.create' : 'admin.employees.create';
+    $employeeEditRoute    = $isHr ? 'hr.employees.edit' : 'admin.employees.edit';
+    $employeeDestroyRoute = $isHr ? 'hr.employees.destroy' : 'admin.employees.destroy';
+
+    /*
+    |--------------------------------------------------------------------------
+    | ROUTE WAJAH
+    |--------------------------------------------------------------------------
+    |
+    | Untuk sementara route registrasi wajah masih menggunakan route Admin,
+    | karena route HR employee-faces belum dibuat.
+    |
+    */
+
+    $employeePhotoRoute = 'admin.employee.photo';
+    $employeeFaceRoute  = 'admin.employee-faces.index';
+@endphp
+
+
 <div class="space-y-6">
 
     {{-- NOTIFIKASI --}}
     @if (session('success'))
+
         <div
             class="flex items-center gap-3 p-4 rounded-xl bg-green-50 border border-green-200 text-green-700"
         >
@@ -18,6 +54,7 @@
                 {{ session('success') }}
             </p>
         </div>
+
     @endif
 
 
@@ -25,6 +62,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 
         <div>
+
             <h2 class="text-2xl font-bold text-slate-900">
                 Karyawan
             </h2>
@@ -32,20 +70,23 @@
             <p class="text-sm text-slate-500 mt-1">
                 Kelola data karyawan perusahaan.
             </p>
+
         </div>
 
 
         {{-- TAMBAH KARYAWAN --}}
         <a
-            href="{{ route('admin.employees.create') }}"
+            href="{{ route($employeeCreateRoute) }}"
             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 transition shadow-sm"
         >
+
             <i
                 data-lucide="user-plus"
                 class="w-4 h-4"
             ></i>
 
             Tambah Karyawan
+
         </a>
 
     </div>
@@ -58,9 +99,11 @@
         <div
             class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition"
         >
+
             <div class="flex items-start justify-between">
 
                 <div>
+
                     <p class="text-sm font-medium text-slate-500">
                         Total Karyawan
                     </p>
@@ -72,18 +115,23 @@
                     <p class="text-xs text-slate-400 mt-2">
                         Seluruh karyawan
                     </p>
+
                 </div>
+
 
                 <div
                     class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"
                 >
+
                     <i
                         data-lucide="users"
                         class="w-6 h-6"
                     ></i>
+
                 </div>
 
             </div>
+
         </div>
 
 
@@ -91,9 +139,11 @@
         <div
             class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition"
         >
+
             <div class="flex items-start justify-between">
 
                 <div>
+
                     <p class="text-sm font-medium text-slate-500">
                         Karyawan Aktif
                     </p>
@@ -105,18 +155,23 @@
                     <p class="text-xs text-slate-400 mt-2">
                         Sedang bekerja
                     </p>
+
                 </div>
+
 
                 <div
                     class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"
                 >
+
                     <i
                         data-lucide="user-check"
                         class="w-6 h-6"
                     ></i>
+
                 </div>
 
             </div>
+
         </div>
 
 
@@ -124,9 +179,11 @@
         <div
             class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition"
         >
+
             <div class="flex items-start justify-between">
 
                 <div>
+
                     <p class="text-sm font-medium text-slate-500">
                         Karyawan Nonaktif
                     </p>
@@ -138,18 +195,23 @@
                     <p class="text-xs text-slate-400 mt-2">
                         Tidak aktif
                     </p>
+
                 </div>
+
 
                 <div
                     class="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center"
                 >
+
                     <i
                         data-lucide="user-x"
                         class="w-6 h-6"
                     ></i>
+
                 </div>
 
             </div>
+
         </div>
 
     </div>
@@ -170,6 +232,7 @@
 
                 {{-- JUDUL --}}
                 <div>
+
                     <h3 class="font-semibold text-slate-900">
                         Daftar Karyawan
                     </h3>
@@ -177,6 +240,7 @@
                     <p class="text-sm text-slate-500 mt-1">
                         Data karyawan yang terdaftar dalam sistem.
                     </p>
+
                 </div>
 
 
@@ -331,7 +395,7 @@
                                         @if ($employee->photo_data)
 
                                             <img
-                                                src="{{ route('admin.employee.photo', $employee->id) }}"
+                                                src="{{ route($employeePhotoRoute, $employee->id) }}"
                                                 alt="{{ $employee->name }}"
                                                 class="w-full h-full object-cover"
                                             >
@@ -374,7 +438,9 @@
 
                             {{-- DEPARTEMEN --}}
                             <td class="px-6 py-4 text-sm text-slate-600">
+
                                 {{ $employee->departmentRelation?->name ?? $employee->department ?? '-' }}
+
                             </td>
 
 
@@ -409,33 +475,37 @@
 
                                     {{-- EDIT --}}
                                     <a
-                                        href="{{ route('admin.employees.edit', $employee->id) }}"
+                                        href="{{ route($employeeEditRoute, $employee->id) }}"
                                         class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-blue-600 hover:bg-blue-50 transition"
                                         title="Edit Karyawan"
                                     >
+
                                         <i
                                             data-lucide="pencil"
                                             class="w-4 h-4"
                                         ></i>
+
                                     </a>
 
 
                                     {{-- WAJAH --}}
                                     <a
-                                        href="{{ route('admin.employee-faces.index', ['employee_id' => $employee->id]) }}"
+                                        href="{{ route($employeeFaceRoute, ['employee_id' => $employee->id]) }}"
                                         class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-emerald-600 hover:bg-emerald-50 transition"
                                         title="Registrasi / Ganti Wajah"
                                     >
+
                                         <i
                                             data-lucide="scan-face"
                                             class="w-4 h-4"
                                         ></i>
+
                                     </a>
 
 
                                     {{-- HAPUS --}}
                                     <form
-                                        action="{{ route('admin.employees.destroy', $employee->id) }}"
+                                        action="{{ route($employeeDestroyRoute, $employee->id) }}"
                                         method="POST"
                                         onsubmit="return confirm('Yakin ingin menghapus karyawan {{ $employee->name }}? Data karyawan dan foto akan dihapus secara permanen.')"
                                         class="inline"
@@ -449,10 +519,12 @@
                                             class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-red-600 hover:bg-red-50 transition"
                                             title="Hapus Karyawan"
                                         >
+
                                             <i
                                                 data-lucide="trash-2"
                                                 class="w-4 h-4"
                                             ></i>
+
                                         </button>
 
                                     </form>
@@ -477,10 +549,12 @@
                                 <div
                                     class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center"
                                 >
+
                                     <i
                                         data-lucide="users"
                                         class="w-8 h-8 text-slate-400"
                                     ></i>
+
                                 </div>
 
 
@@ -497,15 +571,17 @@
 
 
                                 <a
-                                    href="{{ route('admin.employees.create') }}"
+                                    href="{{ route($employeeCreateRoute) }}"
                                     class="inline-flex items-center gap-2 mt-5 px-4 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 transition"
                                 >
+
                                     <i
                                         data-lucide="plus"
                                         class="w-4 h-4"
                                     ></i>
 
                                     Tambah Karyawan
+
                                 </a>
 
                             </td>
@@ -529,10 +605,12 @@
                             <div
                                 class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center"
                             >
+
                                 <i
                                     data-lucide="search-x"
                                     class="w-7 h-7 text-slate-400"
                                 ></i>
+
                             </div>
 
 
@@ -551,12 +629,14 @@
                                 id="emptyResetButton"
                                 class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 transition"
                             >
+
                                 <i
                                     data-lucide="rotate-ccw"
                                     class="w-4 h-4"
                                 ></i>
 
                                 Reset Filter
+
                             </button>
 
                         </td>

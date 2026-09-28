@@ -24,6 +24,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\EmployeePayrollController;
 use App\Http\Controllers\UserController;
 
+
 /*
 |--------------------------------------------------------------------------
 | ROOT
@@ -31,9 +32,7 @@ use App\Http\Controllers\UserController;
 */
 
 Route::get('/', function () {
-
     return redirect()->route('login');
-
 });
 
 
@@ -42,7 +41,7 @@ Route::get('/', function () {
 | DASHBOARD REDIRECT
 |--------------------------------------------------------------------------
 |
-| Setelah login, user diarahkan sesuai role:
+| Setelah login, user diarahkan berdasarkan role.
 |
 | admin    -> admin.dashboard
 | hr       -> hr.dashboard
@@ -83,8 +82,7 @@ Route::get('/dashboard', function () {
 | NOTIFICATION
 |--------------------------------------------------------------------------
 |
-| Semua role yang sudah login boleh membaca
-| notifikasi miliknya sendiri.
+| Semua user yang login dapat mengelola notifikasinya sendiri.
 |
 */
 
@@ -111,9 +109,7 @@ Route::middleware('auth')->group(function () {
             ->first();
 
         if ($notification) {
-
             $notification->markAsRead();
-
         }
 
         return response()->json([
@@ -144,32 +140,21 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| ADMIN / HR / OWNER / MANAGER
+| PROFIL & PENGATURAN ADMIN / HR / OWNER / MANAGER
 |--------------------------------------------------------------------------
 |
-| Fitur monitoring dan informasi.
-|
-| Role:
-|
-| Admin
-| HR
-| Owner
-| Manager
-|
-| Manager hanya mendapatkan akses yang memang diperlukan.
+| Semua role pengelola memiliki akses ke profil akunnya sendiri.
 |
 */
-
 
 Route::middleware([
     'auth',
     'role:admin,hr,owner,manager',
 ])->group(function () {
 
-
     /*
     |--------------------------------------------------------------------------
-    | PROFIL AKUN
+    | PROFIL
     |--------------------------------------------------------------------------
     */
 
@@ -187,7 +172,7 @@ Route::middleware([
 
     /*
     |--------------------------------------------------------------------------
-    | PENGATURAN AKUN
+    | PENGATURAN
     |--------------------------------------------------------------------------
     */
 
@@ -205,7 +190,7 @@ Route::middleware([
 
     /*
     |--------------------------------------------------------------------------
-    | KEAMANAN AKUN
+    | KEAMANAN
     |--------------------------------------------------------------------------
     */
 
@@ -220,55 +205,41 @@ Route::middleware([
         [AdminProfileController::class, 'updatePassword']
     )->name('admin.password.update');
 
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| MONITORING ABSENSI
+|--------------------------------------------------------------------------
+|
+| Admin
+| HR
+| Owner
+| Manager
+|
+| Semua dapat melihat monitoring.
+|
+| Hanya Admin dan HR yang dapat melakukan absensi wajah
+| operasional dari sisi perusahaan.
+|
+*/
+
+Route::middleware([
+    'auth',
+    'role:admin,hr,owner,manager',
+])->group(function () {
 
     /*
     |--------------------------------------------------------------------------
     | MONITORING ABSENSI
     |--------------------------------------------------------------------------
-    |
-    | Admin, HR, Owner, Manager boleh melihat monitoring absensi.
-    |
     */
 
     Route::get(
         '/admin/attendance',
         [AttendanceController::class, 'index']
     )->name('admin.attendance.index');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | PAYROLL - LIHAT
-    |--------------------------------------------------------------------------
-    |
-    | Admin, HR, Owner, Manager boleh melihat payroll.
-    |
-    | Manager:
-    | - boleh melihat
-    | - boleh membuka detail
-    | - boleh melihat slip
-    |
-    | Manager TIDAK otomatis mendapatkan hak calculate,
-    | edit deduction, atau mark as paid.
-    |
-    */
-
-    Route::get(
-        '/admin/payroll',
-        [PayrollController::class, 'index']
-    )->name('admin.payroll.index');
-
-
-    Route::get(
-        '/admin/payroll/{payroll}',
-        [PayrollController::class, 'show']
-    )->name('admin.payroll.show');
-
-
-    Route::get(
-        '/admin/payroll/{payroll}/slip',
-        [PayrollController::class, 'slip']
-    )->name('admin.payroll.slip');
 
 });
 
@@ -278,30 +249,29 @@ Route::middleware([
 | ADMIN + HR
 |--------------------------------------------------------------------------
 |
-| Operasional HR dan administrasi.
+| Fitur operasional HR.
 |
-| Manager TIDAK masuk group ini.
+| Admin dan HR dapat:
 |
-| Karena group ini mempunyai akses:
-|
-| - CRUD karyawan
-| - departemen
-| - shift
-| - jadwal
-| - registrasi wajah
-| - lokasi
-| - gaji
-| - calculate payroll
-| - deduction payroll
+| - Karyawan
+| - Departemen
+| - Shift
+| - Jadwal
+| - Wajah
+| - Lokasi
+| - Absensi Wajah
+| - Gaji
+| - Aturan Lembur
+| - Membuat periode payroll
+| - Menghitung payroll
+| - Mengubah potongan
 |
 */
-
 
 Route::middleware([
     'auth',
     'role:admin,hr',
 ])->group(function () {
-
 
     /*
     |--------------------------------------------------------------------------
@@ -399,12 +369,8 @@ Route::middleware([
 
     /*
     |--------------------------------------------------------------------------
-    | ABSENSI WAJAH ADMIN / HR
+    | ABSENSI WAJAH
     |--------------------------------------------------------------------------
-    |
-    | Hanya Admin dan HR yang dapat menggunakan
-    | halaman absensi wajah operasional ini.
-    |
     */
 
     Route::get(
@@ -427,7 +393,7 @@ Route::middleware([
 
     /*
     |--------------------------------------------------------------------------
-    | LOCATIONS
+    | LOKASI
     |--------------------------------------------------------------------------
     */
 
@@ -443,7 +409,7 @@ Route::middleware([
 
     /*
     |--------------------------------------------------------------------------
-    | TOGGLE STATUS LOCATION
+    | TOGGLE STATUS LOKASI
     |--------------------------------------------------------------------------
     */
 
@@ -457,12 +423,6 @@ Route::middleware([
     |--------------------------------------------------------------------------
     | GAJI KARYAWAN
     |--------------------------------------------------------------------------
-    |
-    | Hanya Admin dan HR.
-    |
-    | Manager hanya boleh melihat payroll hasil perhitungan,
-    | bukan mengubah master gaji.
-    |
     */
 
     Route::get(
@@ -506,9 +466,6 @@ Route::middleware([
     |--------------------------------------------------------------------------
     | PAYROLL - BUAT PERIODE
     |--------------------------------------------------------------------------
-    |
-    | Hanya Admin dan HR.
-    |
     */
 
     Route::post(
@@ -521,9 +478,6 @@ Route::middleware([
     |--------------------------------------------------------------------------
     | PAYROLL - HITUNG
     |--------------------------------------------------------------------------
-    |
-    | Hanya Admin dan HR.
-    |
     */
 
     Route::post(
@@ -536,9 +490,6 @@ Route::middleware([
     |--------------------------------------------------------------------------
     | PAYROLL - POTONGAN
     |--------------------------------------------------------------------------
-    |
-    | Hanya Admin dan HR.
-    |
     */
 
     Route::put(
@@ -551,25 +502,82 @@ Route::middleware([
 
 /*
 |--------------------------------------------------------------------------
-| APPROVAL CUTI
+| PAYROLL - VIEW
 |--------------------------------------------------------------------------
 |
-| Admin, HR, Manager boleh melakukan approval cuti.
+| Admin
+| HR
+| Owner
+| Manager
 |
-| Manager TIDAK mendapatkan CRUD karyawan.
+| Semua boleh melihat hasil payroll.
 |
 */
 
+Route::middleware([
+    'auth',
+    'role:admin,hr,owner,manager',
+])->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | DAFTAR PAYROLL
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/admin/payroll',
+        [PayrollController::class, 'index']
+    )->name('admin.payroll.index');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | DETAIL PAYROLL
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/admin/payroll/{payroll}',
+        [PayrollController::class, 'show']
+    )->name('admin.payroll.show');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | SLIP PAYROLL
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/admin/payroll/{payroll}/slip',
+        [PayrollController::class, 'slip']
+    )->name('admin.payroll.slip');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| APPROVAL CUTI
+|--------------------------------------------------------------------------
+|
+| Admin
+| HR
+| Manager
+|
+| Owner tidak melakukan approval operasional.
+|
+*/
 
 Route::middleware([
     'auth',
     'role:admin,hr,manager',
 ])->group(function () {
 
-
     /*
     |--------------------------------------------------------------------------
-    | CUTI - DAFTAR
+    | DAFTAR CUTI
     |--------------------------------------------------------------------------
     */
 
@@ -581,7 +589,7 @@ Route::middleware([
 
     /*
     |--------------------------------------------------------------------------
-    | CUTI - DETAIL
+    | DETAIL CUTI
     |--------------------------------------------------------------------------
     */
 
@@ -593,7 +601,7 @@ Route::middleware([
 
     /*
     |--------------------------------------------------------------------------
-    | CUTI - APPROVE
+    | APPROVE CUTI
     |--------------------------------------------------------------------------
     */
 
@@ -605,7 +613,7 @@ Route::middleware([
 
     /*
     |--------------------------------------------------------------------------
-    | CUTI - REJECT
+    | REJECT CUTI
     |--------------------------------------------------------------------------
     */
 
@@ -622,20 +630,20 @@ Route::middleware([
 | APPROVAL LEMBUR
 |--------------------------------------------------------------------------
 |
-| Admin, HR, Manager boleh melakukan approval lembur.
+| Admin
+| HR
+| Manager
 |
 */
-
 
 Route::middleware([
     'auth',
     'role:admin,hr,manager',
 ])->group(function () {
 
-
     /*
     |--------------------------------------------------------------------------
-    | LEMBUR - DAFTAR
+    | DAFTAR LEMBUR
     |--------------------------------------------------------------------------
     */
 
@@ -647,7 +655,7 @@ Route::middleware([
 
     /*
     |--------------------------------------------------------------------------
-    | LEMBUR - DETAIL
+    | DETAIL LEMBUR
     |--------------------------------------------------------------------------
     */
 
@@ -659,7 +667,7 @@ Route::middleware([
 
     /*
     |--------------------------------------------------------------------------
-    | LEMBUR - APPROVE
+    | APPROVE LEMBUR
     |--------------------------------------------------------------------------
     */
 
@@ -671,7 +679,7 @@ Route::middleware([
 
     /*
     |--------------------------------------------------------------------------
-    | LEMBUR - REJECT
+    | REJECT LEMBUR
     |--------------------------------------------------------------------------
     */
 
@@ -685,37 +693,27 @@ Route::middleware([
 
 /*
 |--------------------------------------------------------------------------
-| PAYROLL - APPROVAL
+| APPROVAL PAYROLL
 |--------------------------------------------------------------------------
 |
-| Admin, HR, Manager boleh approve payroll.
+| Admin
+| HR
+| Manager
 |
-| INI BAGIAN PENTING UNTUK MANAGER.
-|
-| Manager:
-| - boleh melihat payroll
-| - boleh approve payroll
+| Manager hanya approve.
 |
 | Manager TIDAK:
-| - calculate payroll
-| - membuat periode payroll
-| - mengubah deduction
-| - mark as paid
+| - membuat periode
+| - calculate
+| - edit deduction
+| - mark paid
 |
 */
-
 
 Route::middleware([
     'auth',
     'role:admin,hr,manager',
 ])->group(function () {
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | PAYROLL - APPROVE
-    |--------------------------------------------------------------------------
-    */
 
     Route::post(
         '/admin/payroll/approve',
@@ -730,16 +728,14 @@ Route::middleware([
 | ADMIN ONLY
 |--------------------------------------------------------------------------
 |
-| Operasi yang sangat sensitif hanya Admin.
+| Fitur paling sensitif.
 |
 */
-
 
 Route::middleware([
     'auth',
     'role:admin',
 ])->group(function () {
-
 
     /*
     |--------------------------------------------------------------------------
@@ -752,35 +748,30 @@ Route::middleware([
         [DashboardController::class, 'index']
     )->name('admin.dashboard');
 
-    /*
-|--------------------------------------------------------------------------
-| MANAJEMEN PENGGUNA
-|--------------------------------------------------------------------------
-|
-| Hanya Admin yang boleh:
-| - melihat akun
-| - membuat akun
-| - mengedit akun
-| - menghapus akun
-|
-*/
-
-Route::resource(
-    '/admin/pengguna',
-    UserController::class
-)
-    ->names('admin.users')
-    ->except([
-        'show',
-    ]);
 
     /*
     |--------------------------------------------------------------------------
-    | TANDAI PAYROLL SUDAH DIBAYAR
+    | MANAJEMEN PENGGUNA
     |--------------------------------------------------------------------------
     |
     | Hanya Admin.
     |
+    */
+
+    Route::resource(
+        '/admin/pengguna',
+        UserController::class
+    )
+        ->names('admin.users')
+        ->except([
+            'show',
+        ]);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | PAYROLL - MARK AS PAID
+    |--------------------------------------------------------------------------
     */
 
     Route::post(
@@ -793,22 +784,15 @@ Route::resource(
 
 /*
 |--------------------------------------------------------------------------
-| LAPORAN ADMIN / HR / OWNER / MANAGER
+| LAPORAN
 |--------------------------------------------------------------------------
-|
-| Semua role pengelola boleh melihat dan export laporan.
 |
 | Admin
 | HR
 | Owner
 | Manager
 |
-| Catatan:
-| Manager boleh melihat laporan payroll karena sebelumnya
-| sudah disepakati Manager boleh melihat payroll.
-|
 */
-
 
 Route::prefix('/admin/laporan')
     ->name('admin.reports.')
@@ -817,7 +801,6 @@ Route::prefix('/admin/laporan')
         'role:admin,hr,owner,manager',
     ])
     ->group(function () {
-
 
         /*
         |--------------------------------------------------------------------------
@@ -943,13 +926,9 @@ Route::prefix('/admin/laporan')
 
 /*
 |--------------------------------------------------------------------------
-| HR
+| DASHBOARD HR
 |--------------------------------------------------------------------------
-|
-| Dashboard khusus HR.
-|
 */
-
 
 Route::middleware([
     'auth',
@@ -958,25 +937,48 @@ Route::middleware([
 
     Route::get(
         '/hr',
-        function () {
-
-            return view('hr.dashboard');
-
-        }
+        [DashboardController::class, 'hr']
     )->name('hr.dashboard');
+
+    /*
+|--------------------------------------------------------------------------
+| HR - DATA KARYAWAN
+|--------------------------------------------------------------------------
+|
+| HR menggunakan EmployeeController yang sama dengan Admin.
+| Data tetap menggunakan tabel employees yang sama.
+|
+*/
+
+Route::middleware([
+    'auth',
+    'role:hr',
+])
+    ->prefix('hr')
+    ->name('hr.')
+    ->group(function () {
+
+        /*
+        |--------------------------------------------------------------------------
+        | KARYAWAN
+        |--------------------------------------------------------------------------
+        */
+
+        Route::resource(
+            '/karyawan',
+            EmployeeController::class
+        )->names('employees');
+
+    });
 
 });
 
 
 /*
 |--------------------------------------------------------------------------
-| OWNER
+| DASHBOARD OWNER
 |--------------------------------------------------------------------------
-|
-| Dashboard khusus Owner.
-|
 */
-
 
 Route::middleware([
     'auth',
@@ -986,9 +988,7 @@ Route::middleware([
     Route::get(
         '/owner',
         function () {
-
             return view('owner.dashboard');
-
         }
     )->name('owner.dashboard');
 
@@ -997,13 +997,9 @@ Route::middleware([
 
 /*
 |--------------------------------------------------------------------------
-| MANAGER / GM
+| DASHBOARD MANAGER / GM
 |--------------------------------------------------------------------------
-|
-| Dashboard khusus Manager / GM.
-|
 */
-
 
 Route::middleware([
     'auth',
@@ -1012,11 +1008,7 @@ Route::middleware([
 
     Route::get(
         '/manager',
-        function () {
-
-            return view('manager.dashboard');
-
-        }
+        [DashboardController::class, 'manager']
     )->name('manager.dashboard');
 
 });
@@ -1027,10 +1019,9 @@ Route::middleware([
 | EMPLOYEE / KARYAWAN
 |--------------------------------------------------------------------------
 |
-| Hanya role employee.
+| Fitur khusus karyawan.
 |
 */
-
 
 Route::middleware([
     'auth',
@@ -1039,7 +1030,6 @@ Route::middleware([
     ->prefix('employee')
     ->name('employee.')
     ->group(function () {
-
 
         /*
         |--------------------------------------------------------------------------
@@ -1073,10 +1063,13 @@ Route::middleware([
         |--------------------------------------------------------------------------
         */
 
-        Route::post('/absensi/recognize', [
-            AttendanceController::class,
-            'recognizeFace',
-        ])->name('attendance.recognize');
+        Route::post(
+            '/absensi/recognize',
+            [
+                AttendanceController::class,
+                'recognizeFace',
+            ]
+        )->name('attendance.recognize');
 
 
         /*
@@ -1085,10 +1078,13 @@ Route::middleware([
         |--------------------------------------------------------------------------
         */
 
-        Route::post('/absensi/confirm', [
-            AttendanceController::class,
-            'confirmAttendance',
-        ])->name('attendance.confirm');
+        Route::post(
+            '/absensi/confirm',
+            [
+                AttendanceController::class,
+                'confirmAttendance',
+            ]
+        )->name('attendance.confirm');
 
 
         /*
@@ -1097,10 +1093,13 @@ Route::middleware([
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/riwayat', [
-            AttendanceController::class,
-            'history',
-        ])->name('history');
+        Route::get(
+            '/riwayat',
+            [
+                AttendanceController::class,
+                'history',
+            ]
+        )->name('history');
 
 
         /*
@@ -1109,10 +1108,13 @@ Route::middleware([
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/jadwal', [
-            EmployeeScheduleController::class,
-            'mySchedule',
-        ])->name('schedule');
+        Route::get(
+            '/jadwal',
+            [
+                EmployeeScheduleController::class,
+                'mySchedule',
+            ]
+        )->name('schedule');
 
 
         /*
@@ -1121,34 +1123,49 @@ Route::middleware([
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/cuti', [
-            EmployeeLeaveController::class,
-            'index',
-        ])->name('leave.index');
+        Route::get(
+            '/cuti',
+            [
+                EmployeeLeaveController::class,
+                'index',
+            ]
+        )->name('leave.index');
 
 
-        Route::get('/cuti/ajukan', [
-            EmployeeLeaveController::class,
-            'create',
-        ])->name('leave.create');
+        Route::get(
+            '/cuti/ajukan',
+            [
+                EmployeeLeaveController::class,
+                'create',
+            ]
+        )->name('leave.create');
 
 
-        Route::post('/cuti', [
-            EmployeeLeaveController::class,
-            'store',
-        ])->name('leave.store');
+        Route::post(
+            '/cuti',
+            [
+                EmployeeLeaveController::class,
+                'store',
+            ]
+        )->name('leave.store');
 
 
-        Route::get('/cuti/{leaveRequest}', [
-            EmployeeLeaveController::class,
-            'show',
-        ])->name('leave.show');
+        Route::get(
+            '/cuti/{leaveRequest}',
+            [
+                EmployeeLeaveController::class,
+                'show',
+            ]
+        )->name('leave.show');
 
 
-        Route::post('/cuti/{leaveRequest}/batal', [
-            EmployeeLeaveController::class,
-            'cancel',
-        ])->name('leave.cancel');
+        Route::post(
+            '/cuti/{leaveRequest}/batal',
+            [
+                EmployeeLeaveController::class,
+                'cancel',
+            ]
+        )->name('leave.cancel');
 
 
         /*
@@ -1157,10 +1174,13 @@ Route::middleware([
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/payroll', [
-            EmployeePayrollController::class,
-            'index',
-        ])->name('payroll.index');
+        Route::get(
+            '/payroll',
+            [
+                EmployeePayrollController::class,
+                'index',
+            ]
+        )->name('payroll.index');
 
 
         /*
@@ -1169,10 +1189,13 @@ Route::middleware([
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/payroll/{payroll}', [
-            EmployeePayrollController::class,
-            'show',
-        ])->name('payroll.show');
+        Route::get(
+            '/payroll/{payroll}',
+            [
+                EmployeePayrollController::class,
+                'show',
+            ]
+        )->name('payroll.show');
 
 
         /*
@@ -1181,34 +1204,43 @@ Route::middleware([
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/payroll/{payroll}/slip', [
-            EmployeePayrollController::class,
-            'slip',
-        ])->name('payroll.slip');
+        Route::get(
+            '/payroll/{payroll}/slip',
+            [
+                EmployeePayrollController::class,
+                'slip',
+            ]
+        )->name('payroll.slip');
 
 
         /*
         |--------------------------------------------------------------------------
-        | PROFIL KARYAWAN
+        | PROFIL
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/profil', [
-            EmployeeProfileController::class,
-            'index',
-        ])->name('profile');
+        Route::get(
+            '/profil',
+            [
+                EmployeeProfileController::class,
+                'index',
+            ]
+        )->name('profile');
 
 
         /*
         |--------------------------------------------------------------------------
-        | PASSWORD KARYAWAN
+        | PASSWORD
         |--------------------------------------------------------------------------
         */
 
-        Route::put('/profil/password', [
-            EmployeeProfileController::class,
-            'updatePassword',
-        ])->name('profile.password');
+        Route::put(
+            '/profil/password',
+            [
+                EmployeeProfileController::class,
+                'updatePassword',
+            ]
+        )->name('profile.password');
 
     });
 

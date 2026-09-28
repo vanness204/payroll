@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Attendance;
+use App\Models\Department;
 use App\Models\Employee;
 use App\Models\EmployeeSchedule;
 use App\Models\LeaveRequest;
@@ -11,6 +12,706 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+
+    /**
+ * =========================================================
+ * DASHBOARD HR
+ * =========================================================
+ */
+public function hr()
+{
+    $today = now()->startOfDay();
+
+    /*
+    |--------------------------------------------------------------------------
+    | TOTAL KARYAWAN
+    |--------------------------------------------------------------------------
+    */
+
+    $totalEmployees = Employee::count();
+
+    $activeEmployees = Employee::where(
+        'status',
+        'active'
+    )->count();
+
+    $inactiveEmployees = Employee::where(
+        'status',
+        '!=',
+        'active'
+    )->count();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | TOTAL DEPARTEMEN
+    |--------------------------------------------------------------------------
+    */
+
+    $totalDepartments = Department::count();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | KARYAWAN TANPA DEPARTEMEN
+    |--------------------------------------------------------------------------
+    */
+
+    $employeesWithoutDepartment = Employee::whereNull(
+        'department_id'
+    )->count();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | DATA ABSENSI HARI INI
+    |--------------------------------------------------------------------------
+    */
+
+    $todayAttendances = Attendance::whereDate(
+        'attendance_date',
+        $today
+    )->get();
+
+
+    $presentStatuses = [
+        'hadir',
+        'terlambat',
+    ];
+
+
+    $presentToday = $todayAttendances
+        ->whereIn(
+            'status',
+            $presentStatuses
+        )
+        ->pluck('employee_id')
+        ->filter()
+        ->unique()
+        ->count();
+
+
+    $lateToday = $todayAttendances
+        ->where(
+            'status',
+            'terlambat'
+        )
+        ->pluck('employee_id')
+        ->filter()
+        ->unique()
+        ->count();
+
+
+    $izinToday = $todayAttendances
+        ->where(
+            'status',
+            'izin'
+        )
+        ->pluck('employee_id')
+        ->filter()
+        ->unique()
+        ->count();
+
+
+    $sakitToday = $todayAttendances
+        ->where(
+            'status',
+            'sakit'
+        )
+        ->pluck('employee_id')
+        ->filter()
+        ->unique()
+        ->count();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | JADWAL KERJA HARI INI
+    |--------------------------------------------------------------------------
+    */
+
+    $scheduledEmployeeIds = EmployeeSchedule::whereDate(
+        'date',
+        $today
+    )
+        ->where(function ($query) {
+
+            $query
+                ->whereNull('status')
+                ->orWhere(
+                    'status',
+                    '!=',
+                    'off'
+                );
+
+        })
+        ->pluck('employee_id')
+        ->filter()
+        ->unique()
+        ->values();
+
+
+    $totalScheduledToday =
+        $scheduledEmployeeIds->count();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | BELUM ABSEN
+    |--------------------------------------------------------------------------
+    */
+
+    $attendedEmployeeIds = $todayAttendances
+        ->whereIn(
+            'status',
+            $presentStatuses
+        )
+        ->pluck('employee_id')
+        ->filter()
+        ->unique();
+
+
+    $notYetAttendanceToday = $scheduledEmployeeIds
+        ->diff($attendedEmployeeIds)
+        ->count();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | PERSENTASE KEHADIRAN
+    |--------------------------------------------------------------------------
+    */
+
+    $attendancePercentage =
+        $totalScheduledToday > 0
+            ? round(
+                (
+                    $presentToday
+                    /
+                    $totalScheduledToday
+                ) * 100,
+                1
+            )
+            : 0;
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | PENDING CUTI
+    |--------------------------------------------------------------------------
+    */
+
+    $pendingStatus = defined(
+        LeaveRequest::class . '::STATUS_PENDING'
+    )
+        ? constant(
+            LeaveRequest::class . '::STATUS_PENDING'
+        )
+        : 'pending';
+
+
+    $pendingLeaveCount = LeaveRequest::where(
+        'status',
+        $pendingStatus
+    )->count();
+
+
+    $pendingLeaves = LeaveRequest::with([
+        'employee.departmentRelation',
+        'leaveType',
+    ])
+        ->where(
+            'status',
+            $pendingStatus
+        )
+        ->latest()
+        ->limit(8)
+        ->get();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | DEPARTEMEN
+    |--------------------------------------------------------------------------
+    */
+
+    $departments = Department::orderBy(
+        'name'
+    )->get();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | RINGKASAN KARYAWAN PER DEPARTEMEN
+    |--------------------------------------------------------------------------
+    */
+
+    $departmentSummary = $departments
+        ->map(function ($department) {
+
+            $employees = Employee::where(
+                'department_id',
+                $department->id
+            )->get([
+                'id',
+                'status',
+            ]);
+
+
+            $total = $employees->count();
+
+            $active = $employees
+                ->where(
+                    'status',
+                    'active'
+                )
+                ->count();
+
+            $inactive = $employees
+                ->where(
+                    'status',
+                    '!=',
+                    'active'
+                )
+                ->count();
+
+
+            return (object) [
+                'id'       => $department->id,
+                'name'     => $department->name,
+                'total'    => $total,
+                'active'   => $active,
+                'inactive' => $inactive,
+            ];
+
+        });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | KARYAWAN TERBARU
+    |--------------------------------------------------------------------------
+    */
+
+    $recentEmployees = Employee::with([
+        'departmentRelation',
+    ])
+        ->latest('created_at')
+        ->limit(8)
+        ->get();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | RETURN
+    |--------------------------------------------------------------------------
+    */
+
+    return view(
+        'hr.dashboard',
+        compact(
+            'today',
+
+            'totalEmployees',
+            'activeEmployees',
+            'inactiveEmployees',
+
+            'totalDepartments',
+            'employeesWithoutDepartment',
+
+            'presentToday',
+            'lateToday',
+            'izinToday',
+            'sakitToday',
+
+            'totalScheduledToday',
+            'notYetAttendanceToday',
+            'attendancePercentage',
+
+            'pendingLeaveCount',
+            'pendingLeaves',
+
+            'departmentSummary',
+            'recentEmployees'
+        )
+    );
+}
+
+
+/**
+ * =========================================================
+ * DASHBOARD MANAGER / GM
+ * =========================================================
+ */
+public function manager()
+{
+    $today = now()->startOfDay();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | TOTAL KARYAWAN
+    |--------------------------------------------------------------------------
+    */
+
+    $totalEmployees = Employee::count();
+
+    $activeEmployees = Employee::where(
+        'status',
+        'active'
+    )->count();
+
+    $inactiveEmployees = Employee::where(
+        'status',
+        '!=',
+        'active'
+    )->count();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | TOTAL DEPARTEMEN
+    |--------------------------------------------------------------------------
+    */
+
+    $totalDepartments = Department::count();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ABSENSI HARI INI
+    |--------------------------------------------------------------------------
+    */
+
+    $todayAttendances = Attendance::with([
+        'employee.departmentRelation',
+    ])
+        ->whereDate(
+            'attendance_date',
+            $today
+        )
+        ->get();
+
+
+    $presentStatuses = [
+        'hadir',
+        'terlambat',
+    ];
+
+
+    $presentToday = $todayAttendances
+        ->whereIn(
+            'status',
+            $presentStatuses
+        )
+        ->pluck('employee_id')
+        ->filter()
+        ->unique()
+        ->count();
+
+
+    $lateToday = $todayAttendances
+        ->where(
+            'status',
+            'terlambat'
+        )
+        ->pluck('employee_id')
+        ->filter()
+        ->unique()
+        ->count();
+
+
+    $izinToday = $todayAttendances
+        ->where(
+            'status',
+            'izin'
+        )
+        ->pluck('employee_id')
+        ->filter()
+        ->unique()
+        ->count();
+
+
+    $sakitToday = $todayAttendances
+        ->where(
+            'status',
+            'sakit'
+        )
+        ->pluck('employee_id')
+        ->filter()
+        ->unique()
+        ->count();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | JADWAL HARI INI
+    |--------------------------------------------------------------------------
+    */
+
+    $scheduledEmployeeIds = EmployeeSchedule::whereDate(
+        'date',
+        $today
+    )
+        ->where(function ($query) {
+
+            $query
+                ->whereNull('status')
+                ->orWhere(
+                    'status',
+                    '!=',
+                    'off'
+                );
+
+        })
+        ->pluck('employee_id')
+        ->filter()
+        ->unique()
+        ->values();
+
+
+    $totalScheduledToday =
+        $scheduledEmployeeIds->count();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | BELUM ABSEN
+    |--------------------------------------------------------------------------
+    */
+
+    $attendedEmployeeIds = $todayAttendances
+        ->whereIn(
+            'status',
+            $presentStatuses
+        )
+        ->pluck('employee_id')
+        ->filter()
+        ->unique();
+
+
+    $notYetAttendanceToday = $scheduledEmployeeIds
+        ->diff($attendedEmployeeIds)
+        ->count();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | PERSENTASE KEHADIRAN
+    |--------------------------------------------------------------------------
+    */
+
+    $attendancePercentage =
+        $totalScheduledToday > 0
+            ? round(
+                (
+                    $presentToday
+                    /
+                    $totalScheduledToday
+                ) * 100,
+                1
+            )
+            : 0;
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | PENDING CUTI
+    |--------------------------------------------------------------------------
+    */
+
+    $pendingStatus = defined(
+        LeaveRequest::class . '::STATUS_PENDING'
+    )
+        ? constant(
+            LeaveRequest::class . '::STATUS_PENDING'
+        )
+        : 'pending';
+
+
+    $pendingLeaveCount = LeaveRequest::where(
+        'status',
+        $pendingStatus
+    )->count();
+
+
+    $pendingLeaves = LeaveRequest::with([
+        'employee.departmentRelation',
+        'leaveType',
+    ])
+        ->where(
+            'status',
+            $pendingStatus
+        )
+        ->latest()
+        ->limit(8)
+        ->get();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | RINGKASAN PER DEPARTEMEN
+    |--------------------------------------------------------------------------
+    */
+
+    $departments = Department::orderBy(
+        'name'
+    )->get();
+
+
+    $departmentSummary = $departments
+        ->map(function ($department) use (
+            $todayAttendances,
+            $presentStatuses
+        ) {
+
+            $employees = Employee::where(
+                'department_id',
+                $department->id
+            )->get([
+                'id',
+                'status',
+            ]);
+
+
+            $employeeIds = $employees
+                ->pluck('id');
+
+
+            $total = $employees->count();
+
+            $active = $employees
+                ->where(
+                    'status',
+                    'active'
+                )
+                ->count();
+
+
+            $present = $todayAttendances
+                ->whereIn(
+                    'employee_id',
+                    $employeeIds
+                )
+                ->whereIn(
+                    'status',
+                    $presentStatuses
+                )
+                ->pluck('employee_id')
+                ->filter()
+                ->unique()
+                ->count();
+
+
+            $late = $todayAttendances
+                ->whereIn(
+                    'employee_id',
+                    $employeeIds
+                )
+                ->where(
+                    'status',
+                    'terlambat'
+                )
+                ->pluck('employee_id')
+                ->filter()
+                ->unique()
+                ->count();
+
+
+            $percentage = $total > 0
+                ? round(
+                    (
+                        $present
+                        /
+                        $total
+                    ) * 100,
+                    1
+                )
+                : 0;
+
+
+            return (object) [
+                'id'         => $department->id,
+                'name'       => $department->name,
+                'total'      => $total,
+                'active'     => $active,
+                'present'    => $present,
+                'late'       => $late,
+                'percentage' => $percentage,
+            ];
+
+        });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | KETERLAMBATAN TERBARU
+    |--------------------------------------------------------------------------
+    */
+
+    $lateAttendances = $todayAttendances
+        ->where(
+            'status',
+            'terlambat'
+        )
+        ->sortByDesc(
+            'late_minutes'
+        )
+        ->values()
+        ->take(8);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | KARYAWAN TERBARU
+    |--------------------------------------------------------------------------
+    */
+
+    $recentEmployees = Employee::with([
+        'departmentRelation',
+    ])
+        ->latest('created_at')
+        ->limit(8)
+        ->get();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | RETURN
+    |--------------------------------------------------------------------------
+    */
+
+    return view(
+        'manager.dashboard',
+        compact(
+            'today',
+
+            'totalEmployees',
+            'activeEmployees',
+            'inactiveEmployees',
+
+            'totalDepartments',
+
+            'presentToday',
+            'lateToday',
+            'izinToday',
+            'sakitToday',
+
+            'totalScheduledToday',
+            'notYetAttendanceToday',
+            'attendancePercentage',
+
+            'pendingLeaveCount',
+            'pendingLeaves',
+
+            'departmentSummary',
+
+            'lateAttendances',
+
+            'recentEmployees'
+        )
+    );
+}
     /**
      * =========================================================
      * DASHBOARD ADMIN
