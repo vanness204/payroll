@@ -547,29 +547,27 @@
     <span>Data Karyawan</span>
 </a>
 
-            <a
-                href="{{ route('admin.employee-faces.index') }}"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.employee-faces.*')
-                           ? 'bg-blue-600 text-white'
-                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
-            >
-                <i data-lucide="scan-face" class="w-5 h-5"></i>
-                <span>Wajah Karyawan</span>
-            </a>
+ <a
+    href="{{ route('hr.employee-faces.index') }}"
+    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+           {{ request()->routeIs('hr.employee-faces.*')
+               ? 'bg-blue-600 text-white'
+               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+>
+    <i data-lucide="scan-face" class="w-5 h-5"></i>
+    <span>Wajah Karyawan</span>
+</a>
 
-
-            <a
-                href="{{ route('admin.departments.index') }}"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.departments.*')
-                           ? 'bg-blue-600 text-white'
-                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
-            >
-                <i data-lucide="building-2" class="w-5 h-5"></i>
-                <span>Departemen</span>
-            </a>
-
+           <a
+    href="{{ route('hr.departments.index') }}"
+    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+           {{ request()->routeIs('hr.departments.*')
+               ? 'bg-blue-600 text-white'
+               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+>
+    <i data-lucide="building-2" class="w-5 h-5"></i>
+    <span>Departemen</span>
+</a>
 
             <a
                 href="{{ route('admin.shifts.index') }}"
@@ -1568,23 +1566,23 @@
 </a>
 
                 <a
-                    href="{{ route('admin.employee-faces.index') }}"
-                    @click="mobileSidebar = false"
-                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.employee-faces.*')
-                               ? 'bg-blue-600 text-white'
-                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
-                >
-                    <i data-lucide="scan-face" class="w-5 h-5"></i>
-                    <span>Wajah Karyawan</span>
-                </a>
+    href="{{ route('hr.employee-faces.index') }}"
+    @click="mobileSidebar = false"
+    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+           {{ request()->routeIs('hr.employee-faces.*')
+               ? 'bg-blue-600 text-white'
+               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+>
+    <i data-lucide="scan-face" class="w-5 h-5"></i>
+    <span>Wajah Karyawan</span>
+</a>
 
 
                 <a
-                    href="{{ route('admin.departments.index') }}"
+                    href="{{ route('hr.departments.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.departments.*')
+                           {{ request()->routeIs('hr.departments.*')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >

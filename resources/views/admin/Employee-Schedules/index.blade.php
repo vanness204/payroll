@@ -3,6 +3,22 @@
 @section('content')
 
     {{-- ============================================================
+         ROUTE PREFIX
+         Admin : admin.employee-schedules.*
+         HR    : hr.employee-schedules.*
+    ============================================================ --}}
+
+    @php
+        $routePrefix = $routePrefix
+            ?? (
+                request()->routeIs('hr.employee-schedules.*')
+                    ? 'hr.employee-schedules'
+                    : 'admin.employee-schedules'
+            );
+    @endphp
+
+
+    {{-- ============================================================
          NOTIFIKASI BERHASIL
     ============================================================ --}}
 
@@ -146,10 +162,10 @@
                         display: inline-flex;
                     "
                     class="items-center gap-2
-                        px-3 py-2
-                        text-white text-sm font-semibold
-                        rounded-lg shadow-sm
-                        transition hover:opacity-90"
+                           px-3 py-2
+                           text-white text-sm font-semibold
+                           rounded-lg shadow-sm
+                           transition hover:opacity-90"
                 >
                     <i
                         data-lucide="save"
@@ -160,7 +176,6 @@
                         Simpan Semua
                     </span>
                 </button>
-
 
             </div>
 
@@ -176,7 +191,7 @@
 
                 <form
                     method="GET"
-                    action="{{ route('admin.employee-schedules.index') }}"
+                    action="{{ route($routePrefix . '.index') }}"
                     class="grid grid-cols-1 md:grid-cols-3 gap-4"
                 >
 
@@ -286,7 +301,7 @@
             <form
                 id="schedule-form"
                 method="POST"
-                action="{{ route('admin.employee-schedules.store') }}"
+                action="{{ route($routePrefix . '.store') }}"
             >
 
                 @csrf
@@ -307,7 +322,7 @@
 
                 {{-- =================================================
                      TABLE
-                ================================================= --}}
+                ================================================== --}}
 
                 <div
                     class="bg-white rounded-2xl shadow-sm

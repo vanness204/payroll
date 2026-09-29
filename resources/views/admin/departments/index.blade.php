@@ -2,6 +2,12 @@
 
 @section('content')
 
+@php
+    $routePrefix = request()->routeIs('hr.departments.*')
+        ? 'hr.departments'
+        : 'admin.departments';
+@endphp
+
 <div class="space-y-6">
 
     {{-- NOTIFIKASI --}}
@@ -37,7 +43,7 @@
 
         {{-- TAMBAH DEPARTEMEN --}}
         <a
-            href="{{ route('admin.departments.create') }}"
+            href="{{ route($routePrefix . '.create') }}"
             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 transition shadow-sm"
         >
             <i
@@ -429,7 +435,7 @@
 
                                     {{-- DETAIL --}}
                                     <a
-                                        href="{{ route('admin.departments.show', $department->id) }}"
+                                        href="{{ route($routePrefix . '.show', $department->id) }}"
                                         class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
                                         title="Detail Departemen"
                                     >
@@ -444,7 +450,7 @@
 
                                     {{-- EDIT --}}
                                     <a
-                                        href="{{ route('admin.departments.edit', $department->id) }}"
+                                        href="{{ route($routePrefix . '.edit', $department->id) }}"
                                         class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-blue-600 hover:bg-blue-50 transition"
                                         title="Edit Departemen"
                                     >
@@ -459,7 +465,7 @@
 
                                     {{-- HAPUS --}}
                                     <form
-                                        action="{{ route('admin.departments.destroy', $department->id) }}"
+                                        action="{{ route($routePrefix . '.destroy', $department->id) }}"
                                         method="POST"
                                         onsubmit="return confirm('Yakin ingin menghapus departemen {{ $department->name }}? Data departemen akan dihapus secara permanen.')"
                                         class="inline"
@@ -524,7 +530,7 @@
 
 
                                 <a
-                                    href="{{ route('admin.departments.create') }}"
+                                    href="{{ route($routePrefix . '.create') }}"
                                     class="inline-flex items-center gap-2 mt-5 px-4 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 transition"
                                 >
 

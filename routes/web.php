@@ -284,6 +284,11 @@ Route::middleware([
         EmployeeController::class
     )->names('admin.employees');
 
+    Route::resource(
+    '/hr/karyawan',
+    EmployeeController::class
+    )->names('hr.employees');
+
 
     /*
     |--------------------------------------------------------------------------
@@ -296,23 +301,54 @@ Route::middleware([
         DepartmentController::class
     )->names('admin.departments');
 
+    Route::resource(
+    '/hr/departemen',
+    DepartmentController::class
+)->names('hr.departments');
+
 
     /*
     |--------------------------------------------------------------------------
-    | SHIFT
+    | SHIFT - ADMIN
     |--------------------------------------------------------------------------
     */
 
-    Route::resource(
-        '/admin/shift',
-        ShiftController::class
-    )
-        ->names('admin.shifts')
-        ->except([
-            'show',
-        ]);
+   Route::resource(
+    '/admin/shift',
+    ShiftController::class
+)
+    ->names('admin.shifts')
+    ->except([
+        'show',
+    ]);
+
+Route::patch(
+    '/admin/shift/{shift}/toggle-status',
+    [ShiftController::class, 'toggleStatus']
+)
+    ->name('admin.shifts.toggle-status');
 
 
+/*
+|--------------------------------------------------------------------------
+| SHIFT - HR
+|--------------------------------------------------------------------------
+*/
+
+Route::resource(
+    '/hr/shift',
+    ShiftController::class
+)
+    ->names('hr.shifts')
+    ->except([
+        'show',
+    ]);
+
+Route::patch(
+    '/hr/shift/{shift}/toggle-status',
+    [ShiftController::class, 'toggleStatus']
+)
+    ->name('hr.shifts.toggle-status');
     /*
     |--------------------------------------------------------------------------
     | TOGGLE STATUS SHIFT
@@ -343,6 +379,30 @@ Route::middleware([
         ]);
 
 
+/*
+|--------------------------------------------------------------------------
+| EMPLOYEE SCHEDULE - HR
+|--------------------------------------------------------------------------
+*/
+
+Route::get(
+    '/hr/employee-schedules',
+    [EmployeeScheduleController::class, 'index']
+)
+    ->name('hr.employee-schedules.index');
+
+Route::post(
+    '/hr/employee-schedules',
+    [EmployeeScheduleController::class, 'store']
+)
+    ->name('hr.employee-schedules.store');
+
+Route::delete(
+    '/hr/employee-schedules/{employee_schedule}',
+    [EmployeeScheduleController::class, 'destroy']
+)
+    ->name('hr.employee-schedules.destroy');
+
     /*
     |--------------------------------------------------------------------------
     | REGISTRASI WAJAH KARYAWAN
@@ -366,6 +426,21 @@ Route::middleware([
         [EmployeeFaceController::class, 'photo']
     )->name('admin.employee.photo');
 
+
+    Route::get(
+    '/hr/employee-faces',
+    [EmployeeFaceController::class, 'index']
+)->name('hr.employee-faces.index');
+
+Route::post(
+    '/hr/employee-faces',
+    [EmployeeFaceController::class, 'store']
+)->name('hr.employee-faces.store');
+
+Route::get(
+    '/hr/employee-faces/{employee}/photo',
+    [EmployeeFaceController::class, 'photo']
+)->name('hr.employee.photo');
 
     /*
     |--------------------------------------------------------------------------

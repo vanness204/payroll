@@ -9,15 +9,35 @@ use Illuminate\Validation\Rule;
 class ShiftController extends Controller
 {
     /**
+     * Menentukan prefix route berdasarkan role/context URL.
+     *
+     * Admin:
+     * admin.shifts.*
+     *
+     * HR:
+     * hr.shifts.*
+     */
+    private function routePrefix(): string
+    {
+        return request()->routeIs('hr.shifts.*')
+            ? 'hr.shifts'
+            : 'admin.shifts';
+    }
+
+    /**
      * Menampilkan daftar shift.
      */
     public function index(Request $request)
     {
         $query = Shift::query();
 
-        // Search
+        /*
+        |--------------------------------------------------------------------------
+        | Search
+        |--------------------------------------------------------------------------
+        */
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = trim($request->search);
 
             $query->where(function ($q) use ($search) {
                 $q->where('code', 'like', "%{$search}%")
@@ -25,17 +45,36 @@ class ShiftController extends Controller
             });
         }
 
-        // Filter status
+        /*
+        |--------------------------------------------------------------------------
+        | Filter Status
+        |--------------------------------------------------------------------------
+        */
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Data Shift
+        |--------------------------------------------------------------------------
+        */
         $shifts = $query
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
-        return view('shifts.index', compact('shifts'));
+        /*
+        |--------------------------------------------------------------------------
+        | Route Prefix
+        |--------------------------------------------------------------------------
+        */
+        $routePrefix = $this->routePrefix();
+
+        return view('shifts.index', compact(
+            'shifts',
+            'routePrefix'
+        ));
     }
 
     /**
@@ -43,10 +82,13 @@ class ShiftController extends Controller
      */
     public function create()
     {
+        $routePrefix = $this->routePrefix();
+
         return view('shifts.form', [
             'shift' => new Shift(),
             'title' => 'Tambah Shift',
             'description' => 'Buat konfigurasi shift kerja baru.',
+            'routePrefix' => $routePrefix,
         ]);
     }
 
@@ -60,8 +102,11 @@ class ShiftController extends Controller
         Shift::create($validated);
 
         return redirect()
-            ->route('admin.shifts.index')
-            ->with('success', 'Shift berhasil ditambahkan.');
+            ->route($this->routePrefix() . '.index')
+            ->with(
+                'success',
+                'Shift berhasil ditambahkan.'
+            );
     }
 
     /**
@@ -69,25 +114,36 @@ class ShiftController extends Controller
      */
     public function edit(Shift $shift)
     {
+        $routePrefix = $this->routePrefix();
+
         return view('shifts.form', [
             'shift' => $shift,
             'title' => 'Edit Shift',
             'description' => 'Perbarui konfigurasi shift kerja.',
+            'routePrefix' => $routePrefix,
         ]);
     }
 
     /**
      * Update shift.
      */
-    public function update(Request $request, Shift $shift)
-    {
-        $validated = $this->validateShift($request, $shift);
+    public function update(
+        Request $request,
+        Shift $shift
+    ) {
+        $validated = $this->validateShift(
+            $request,
+            $shift
+        );
 
         $shift->update($validated);
 
         return redirect()
-            ->route('admin.shifts.index')
-            ->with('success', 'Shift berhasil diperbarui.');
+            ->route($this->routePrefix() . '.index')
+            ->with(
+                'success',
+                'Shift berhasil diperbarui.'
+            );
     }
 
     /**
@@ -98,8 +154,11 @@ class ShiftController extends Controller
         $shift->delete();
 
         return redirect()
-            ->route('admin.shifts.index')
-            ->with('success', 'Shift berhasil dihapus.');
+            ->route($this->routePrefix() . '.index')
+            ->with(
+                'success',
+                'Shift berhasil dihapus.'
+            );
     }
 
     /**
@@ -113,13 +172,15 @@ class ShiftController extends Controller
                 : 'active',
         ]);
 
+        $message = $shift->status === 'active'
+            ? 'Shift berhasil diaktifkan.'
+            : 'Shift berhasil dinonaktifkan.';
+
         return redirect()
-            ->route('shifts.index')
+            ->route($this->routePrefix() . '.index')
             ->with(
                 'success',
-                $shift->status === 'active'
-                    ? 'Shift berhasil diaktifkan.'
-                    : 'Shift berhasil dinonaktifkan.'
+                $message
             );
     }
 
@@ -131,6 +192,11 @@ class ShiftController extends Controller
         ?Shift $shift = null
     ): array {
         return $request->validate([
+            /*
+            |--------------------------------------------------------------------------
+            | Kode Shift
+            |--------------------------------------------------------------------------
+            */
             'code' => [
                 'required',
                 'string',
@@ -139,22 +205,42 @@ class ShiftController extends Controller
                     ->ignore($shift?->id),
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Nama Shift
+            |--------------------------------------------------------------------------
+            */
             'name' => [
                 'required',
                 'string',
                 'max:100',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Jam Mulai
+            |--------------------------------------------------------------------------
+            */
             'start_time' => [
                 'required',
                 'date_format:H:i',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Jam Selesai
+            |--------------------------------------------------------------------------
+            */
             'end_time' => [
                 'required',
                 'date_format:H:i',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Istirahat
+            |--------------------------------------------------------------------------
+            */
             'break_start' => [
                 'nullable',
                 'date_format:H:i',
@@ -165,6 +251,11 @@ class ShiftController extends Controller
                 'date_format:H:i',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Toleransi Keterlambatan
+            |--------------------------------------------------------------------------
+            */
             'late_tolerance' => [
                 'required',
                 'integer',
@@ -172,16 +263,34 @@ class ShiftController extends Controller
                 'max:180',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Shift Lewat Tengah Malam
+            |--------------------------------------------------------------------------
+            */
             'is_overnight' => [
                 'nullable',
                 'boolean',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Status
+            |--------------------------------------------------------------------------
+            */
             'status' => [
                 'required',
-                Rule::in(['active', 'inactive']),
+                Rule::in([
+                    'active',
+                    'inactive',
+                ]),
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Deskripsi
+            |--------------------------------------------------------------------------
+            */
             'description' => [
                 'nullable',
                 'string',

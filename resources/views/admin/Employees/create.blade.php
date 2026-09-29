@@ -4,13 +4,38 @@
 
 @section('content')
 
-<div class="max-w-5xl mx-auto space-y-6">
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | ROUTE PREFIX
+    |--------------------------------------------------------------------------
+    | Jika halaman dibuka dari HR:
+    |   hr.employees.*
+    |
+    | Jika halaman dibuka dari Admin:
+    |   admin.employees.*
+    |
+    */
+
+    $routePrefix = $routePrefix ?? (
+        request()->routeIs('hr.employees.*')
+            ? 'hr.employees'
+            : 'admin.employees'
+    );
+@endphp
+
+
+<div
+    class="max-w-5xl mx-auto space-y-6"
+    x-data="employeeForm()"
+>
 
     {{-- ========================================================= --}}
     {{-- HEADER --}}
     {{-- ========================================================= --}}
 
     <div>
+
         <h1 class="text-2xl font-bold text-gray-900">
             Tambah Karyawan
         </h1>
@@ -18,6 +43,7 @@
         <p class="mt-1 text-sm text-gray-500">
             Tambahkan data karyawan dan, jika diperlukan, buat akun login sekaligus.
         </p>
+
     </div>
 
 
@@ -32,17 +58,21 @@
             <div class="flex gap-3">
 
                 <div class="text-red-500 flex-shrink-0">
+
                     <i
                         data-lucide="circle-alert"
                         class="w-5 h-5"
                     ></i>
+
                 </div>
+
 
                 <div>
 
                     <h3 class="font-semibold text-red-800">
                         Terdapat kesalahan
                     </h3>
+
 
                     <ul class="mt-2 list-disc list-inside text-sm text-red-700 space-y-1">
 
@@ -69,13 +99,10 @@
     {{-- FORM --}}
     {{-- ========================================================= --}}
 
-   <form
-    action="{{ request()->routeIs('hr.employees.*')
-        ? route('hr.employees.store')
-        : route('admin.employees.store') }}"
-    method="POST"
->
-    @csrf
+    <form
+        action="{{ route($routePrefix . '.store') }}"
+        method="POST"
+    >
 
         @csrf
 
@@ -86,7 +113,9 @@
 
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
 
+
             {{-- HEADER CARD --}}
+
             <div class="px-6 py-5 border-b border-gray-200">
 
                 <div class="flex items-center gap-3">
@@ -99,6 +128,7 @@
                         ></i>
 
                     </div>
+
 
                     <div>
 
@@ -118,6 +148,7 @@
 
 
             {{-- FORM FIELDS --}}
+
             <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
 
 
@@ -135,6 +166,7 @@
                         <span class="text-red-500">*</span>
                     </label>
 
+
                     <input
                         type="text"
                         id="nik"
@@ -146,6 +178,7 @@
                         class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
                         placeholder="Masukkan NIK"
                     >
+
 
                     @error('nik')
 
@@ -172,6 +205,7 @@
                         <span class="text-red-500">*</span>
                     </label>
 
+
                     <input
                         type="text"
                         id="name"
@@ -183,6 +217,7 @@
                         class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
                         placeholder="Masukkan nama lengkap"
                     >
+
 
                     @error('name')
 
@@ -205,16 +240,19 @@
                         for="email"
                         class="block text-sm font-medium text-gray-700 mb-2"
                     >
+
                         Email
 
                         <span
                             class="text-red-500"
                             x-show="createAccount"
+                            x-cloak
                         >
                             *
                         </span>
 
                     </label>
+
 
                     <input
                         type="email"
@@ -228,9 +266,11 @@
                         placeholder="contoh@email.com"
                     >
 
+
                     <p class="mt-1 text-xs text-gray-500">
                         Email digunakan sebagai email login jika akun dibuat.
                     </p>
+
 
                     @error('email')
 
@@ -256,6 +296,7 @@
                         No. HP
                     </label>
 
+
                     <input
                         type="text"
                         id="phone"
@@ -266,6 +307,7 @@
                         class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
                         placeholder="08xxxxxxxxxx"
                     >
+
 
                     @error('phone')
 
@@ -294,6 +336,7 @@
                         <span
                             class="text-red-500"
                             x-show="departmentRequired"
+                            x-cloak
                         >
                             *
                         </span>
@@ -312,6 +355,7 @@
                         <option value="">
                             -- Pilih Departemen / Bagian --
                         </option>
+
 
                         @foreach ($departments as $department)
 
@@ -334,6 +378,7 @@
                         x-cloak
                         class="mt-2 text-xs text-blue-600"
                     >
+
                         <i
                             data-lucide="info"
                             class="inline w-3.5 h-3.5"
@@ -342,6 +387,7 @@
                         Role
                         <strong x-text="roleLabel"></strong>
                         memiliki cakupan seluruh perusahaan sehingga tidak memerlukan departemen khusus.
+
                     </p>
 
 
@@ -349,6 +395,7 @@
 
                     <p
                         x-show="!isGlobalRole"
+                        x-cloak
                         class="mt-1 text-xs text-gray-500"
                     >
                         Tentukan bagian atau departemen tempat karyawan bekerja.
@@ -379,6 +426,7 @@
                         Tanggal Masuk
                     </label>
 
+
                     <input
                         type="date"
                         id="join_date"
@@ -386,6 +434,7 @@
                         value="{{ old('join_date') }}"
                         class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
                     >
+
 
                     @error('join_date')
 
@@ -412,6 +461,7 @@
                         <span class="text-red-500">*</span>
                     </label>
 
+
                     <select
                         id="status"
                         name="status"
@@ -426,6 +476,7 @@
                             Aktif
                         </option>
 
+
                         <option
                             value="inactive"
                             {{ old('status') === 'inactive' ? 'selected' : '' }}
@@ -434,6 +485,7 @@
                         </option>
 
                     </select>
+
 
                     @error('status')
 
@@ -454,7 +506,8 @@
         {{-- AKUN LOGIN --}}
         {{-- ========================================================= --}}
 
-        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mt-6">
+
 
             {{-- HEADER --}}
 
@@ -470,6 +523,7 @@
                         ></i>
 
                     </div>
+
 
                     <div>
 
@@ -505,9 +559,9 @@
                         name="create_account"
                         value="1"
                         x-model="createAccount"
-                        {{ old('create_account') ? 'checked' : '' }}
                         class="mt-1 w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
                     >
+
 
                     <div>
 
@@ -560,7 +614,7 @@
                             id="role"
                             name="role"
                             x-model="role"
-                            required
+                            :required="createAccount"
                             class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
                         >
 
@@ -573,7 +627,6 @@
 
                                 <option
                                     value="{{ $availableRole }}"
-                                    {{ old('role') === $availableRole ? 'selected' : '' }}
                                 >
 
                                     @switch($availableRole)
@@ -611,9 +664,7 @@
 
 
                         <p class="mt-2 text-xs text-gray-500">
-
                             Role menentukan halaman dan hak akses setelah login.
-
                         </p>
 
 
@@ -652,11 +703,13 @@
                                 class="w-5 h-5 flex-shrink-0"
                             ></i>
 
+
                             <div class="text-sm">
 
                                 <p class="font-semibold">
                                     <span x-text="roleLabel"></span>
                                 </p>
+
 
                                 <p
                                     class="mt-1"
@@ -694,6 +747,7 @@
 
                             </label>
 
+
                             <input
                                 type="password"
                                 id="password"
@@ -704,6 +758,7 @@
                                 class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
                                 placeholder="Minimal 8 karakter"
                             >
+
 
                             @error('password')
 
@@ -732,6 +787,7 @@
                                 </span>
 
                             </label>
+
 
                             <input
                                 type="password"
@@ -762,6 +818,7 @@
                             Email Login
                         </label>
 
+
                         <input
                             type="text"
                             id="login_email_preview"
@@ -769,6 +826,7 @@
                             :value="loginEmail"
                             class="w-full rounded-xl border-gray-300 bg-gray-50 text-gray-700"
                         >
+
 
                         <p class="mt-1 text-xs text-gray-500">
                             Email login mengikuti email karyawan di atas.
@@ -788,11 +846,13 @@
                             class="w-5 h-5 text-blue-600 flex-shrink-0"
                         ></i>
 
+
                         <div class="text-sm text-blue-800">
 
                             <p class="font-semibold">
                                 Pengaturan akses
                             </p>
+
 
                             <p class="mt-1">
                                 Setelah login, sistem akan otomatis mengarahkan pengguna
@@ -814,10 +874,13 @@
         {{-- BUTTON --}}
         {{-- ========================================================= --}}
 
-        <div class="flex items-center justify-end gap-3">
+        <div class="flex items-center justify-end gap-3 mt-6">
+
+
+            {{-- BATAL --}}
 
             <a
-                href="{{ route('admin.employees.index') }}"
+                href="{{ route($routePrefix . '.index') }}"
                 class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-gray-300 bg-white text-gray-700 font-medium hover:bg-gray-50 transition"
             >
 
@@ -830,6 +893,8 @@
 
             </a>
 
+
+            {{-- SIMPAN --}}
 
             <button
                 type="submit"
@@ -847,6 +912,7 @@
 
         </div>
 
+
     </form>
 
 </div>
@@ -862,9 +928,29 @@ function employeeForm() {
 
     return {
 
-        createAccount: {{ old('create_account') ? 'true' : 'false' }},
+        /*
+        |--------------------------------------------------------------------------
+        | CREATE ACCOUNT
+        |--------------------------------------------------------------------------
+        */
+
+        createAccount: @json((bool) old('create_account')),
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | ROLE
+        |--------------------------------------------------------------------------
+        */
 
         role: @json(old('role', 'employee')),
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | GLOBAL ROLE
+        |--------------------------------------------------------------------------
+        */
 
         get isGlobalRole() {
 
@@ -877,11 +963,17 @@ function employeeForm() {
         },
 
 
+        /*
+        |--------------------------------------------------------------------------
+        | DEPARTMENT REQUIRED
+        |--------------------------------------------------------------------------
+        */
+
         get departmentRequired() {
 
             /*
-             * Kalau belum membuat akun,
-             * karyawan biasa wajib punya departemen.
+             * Jika tidak membuat akun,
+             * departemen tetap wajib.
              */
 
             if (!this.createAccount) {
@@ -893,7 +985,7 @@ function employeeForm() {
 
             /*
              * Admin / Owner / Manager
-             * tidak membutuhkan departemen.
+             * merupakan role global.
              */
 
             if (this.isGlobalRole) {
@@ -904,13 +996,20 @@ function employeeForm() {
 
 
             /*
-             * HR / Employee wajib departemen.
+             * HR / Employee
+             * wajib memiliki departemen.
              */
 
             return true;
 
         },
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | ROLE LABEL
+        |--------------------------------------------------------------------------
+        */
 
         get roleLabel() {
 
@@ -924,7 +1023,7 @@ function employeeForm() {
 
                 manager: 'Manager / GM',
 
-                employee: 'Employee',
+                employee: 'Employee'
 
             };
 
@@ -932,6 +1031,12 @@ function employeeForm() {
 
         },
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | ROLE DESCRIPTION
+        |--------------------------------------------------------------------------
+        */
 
         get roleDescription() {
 
@@ -950,7 +1055,7 @@ function employeeForm() {
                     'Manager / GM dapat memantau dan menangani kebutuhan operasional seluruh bagian perusahaan.',
 
                 employee:
-                    'Karyawan dapat mengakses absensi, riwayat, jadwal, pengajuan, dan informasi payroll miliknya sendiri.',
+                    'Karyawan dapat mengakses absensi, riwayat, jadwal, pengajuan, dan informasi payroll miliknya sendiri.'
 
             };
 
@@ -958,6 +1063,12 @@ function employeeForm() {
 
         },
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | LOGIN EMAIL PREVIEW
+        |--------------------------------------------------------------------------
+        */
 
         get loginEmail() {
 
@@ -970,7 +1081,7 @@ function employeeForm() {
 
         }
 
-    }
+    };
 
 }
 
@@ -978,9 +1089,11 @@ function employeeForm() {
 
 
 <style>
+
 [x-cloak] {
     display: none !important;
 }
+
 </style>
 
 @endsection

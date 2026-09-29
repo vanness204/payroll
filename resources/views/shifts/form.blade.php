@@ -2,13 +2,30 @@
 
 @section('content')
 
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | Route Context
+    |--------------------------------------------------------------------------
+    */
+    $routePrefix = $routePrefix
+        ?? (
+            request()->routeIs('hr.shifts.*')
+                ? 'hr.shifts'
+                : 'admin.shifts'
+        );
+
+    $isEdit = $shift->exists;
+@endphp
+
+
 <div class="max-w-4xl mx-auto">
 
     {{-- HEADER --}}
     <div class="mb-6">
 
         <a
-            href="{{ route('admin.shifts.index') }}"
+            href="{{ route($routePrefix . '.index') }}"
             class="inline-flex items-center gap-2
                    text-sm text-slate-500
                    hover:text-slate-800
@@ -78,15 +95,11 @@
     {{-- FORM CARD --}}
     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
 
-        @php
-            $isEdit = $shift->exists;
-        @endphp
-
         <form
             method="POST"
             action="{{ $isEdit
-                ? route('admin.shifts.update', $shift)
-                : route('admin.shifts.store') }}"
+                ? route($routePrefix . '.update', $shift)
+                : route($routePrefix . '.store') }}"
         >
 
             @csrf
@@ -615,8 +628,9 @@
                        gap-3"
             >
 
+                {{-- BATAL --}}
                 <a
-                    href="{{ route('admin.shifts.index') }}"
+                    href="{{ route($routePrefix . '.index') }}"
                     class="inline-flex items-center justify-center
                            px-4 py-2.5
                            text-sm font-semibold
@@ -631,6 +645,7 @@
                 </a>
 
 
+                {{-- SUBMIT --}}
                 <button
                     type="submit"
                     class="inline-flex items-center justify-center gap-2

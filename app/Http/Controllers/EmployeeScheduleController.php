@@ -13,6 +13,17 @@ use Illuminate\Support\Facades\Log;
 
 class EmployeeScheduleController extends Controller
 {
+
+    /**
+     * Menentukan prefix route berdasarkan role area yang sedang digunakan.
+     */
+    private function routePrefix(): string
+    {
+        return request()->routeIs('hr.employee-schedules.*')
+            ? 'hr.employee-schedules'
+            : 'admin.employee-schedules';
+    }
+
     /**
      * =========================================================
      * JADWAL KERJA MINGGUAN - ADMIN
@@ -124,6 +135,9 @@ class EmployeeScheduleController extends Controller
                     . '|'
                     . $schedule->date->format('Y-m-d');
             });
+
+
+$routePrefix = $this->routePrefix();
 
         return view(
             'admin.employee-schedules.index',
@@ -308,14 +322,14 @@ class EmployeeScheduleController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        return redirect()
-            ->route(
-                'admin.employee-schedules.index',
-                [
-                    'start_date' => $startDate->format('Y-m-d'),
-                    'department_id' => $request->department_id,
-                ]
-            )
+       return redirect()
+    ->route(
+        $this->routePrefix() . '.index',
+        [
+            'start_date' => $startDate->format('Y-m-d'),
+            'department_id' => $request->department_id,
+        ]
+    )
             ->with(
                 'success',
                 'Jadwal kerja mingguan berhasil disimpan.'
@@ -364,12 +378,12 @@ class EmployeeScheduleController extends Controller
         */
 
         return redirect()
-            ->route(
-                'admin.employee-schedules.index',
-                [
-                    'start_date' => $startDate->format('Y-m-d'),
-                ]
-            )
+    ->route(
+        $this->routePrefix() . '.index',
+        [
+            'start_date' => $startDate->format('Y-m-d'),
+        ]
+    )
             ->with(
                 'success',
                 'Jadwal berhasil dihapus.'

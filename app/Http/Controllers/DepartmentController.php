@@ -7,6 +7,19 @@ use Illuminate\Http\Request;
 
 class DepartmentController extends Controller
 {
+    /**
+     * Menentukan prefix route berdasarkan halaman yang sedang dibuka.
+     *
+     * HR    -> hr.departments.*
+     * Admin -> admin.departments.*
+     */
+    private function routePrefix(): string
+    {
+        return request()->routeIs('hr.departments.*')
+            ? 'hr.departments'
+            : 'admin.departments';
+    }
+
     public function index()
     {
         $totalDepartments = Department::count();
@@ -17,20 +30,28 @@ class DepartmentController extends Controller
 
         $departments = Department::latest()->get();
 
+        $routePrefix = $this->routePrefix();
+
         return view(
             'admin.departments.index',
             compact(
                 'departments',
                 'totalDepartments',
                 'activeDepartments',
-                'inactiveDepartments'
+                'inactiveDepartments',
+                'routePrefix'
             )
         );
     }
 
     public function create()
     {
-        return view('admin.departments.create');
+        $routePrefix = $this->routePrefix();
+
+        return view(
+            'admin.departments.create',
+            compact('routePrefix')
+        );
     }
 
     public function store(Request $request)
@@ -63,7 +84,7 @@ class DepartmentController extends Controller
         Department::create($validated);
 
         return redirect()
-            ->route('admin.departments.index')
+            ->route($this->routePrefix() . '.index')
             ->with(
                 'success',
                 'Departemen berhasil ditambahkan.'
@@ -74,9 +95,14 @@ class DepartmentController extends Controller
     {
         $department = Department::findOrFail($id);
 
+        $routePrefix = $this->routePrefix();
+
         return view(
             'admin.departments.show',
-            compact('department')
+            compact(
+                'department',
+                'routePrefix'
+            )
         );
     }
 
@@ -84,9 +110,14 @@ class DepartmentController extends Controller
     {
         $department = Department::findOrFail($id);
 
+        $routePrefix = $this->routePrefix();
+
         return view(
             'admin.departments.edit',
-            compact('department')
+            compact(
+                'department',
+                'routePrefix'
+            )
         );
     }
 
@@ -122,7 +153,7 @@ class DepartmentController extends Controller
         $department->update($validated);
 
         return redirect()
-            ->route('admin.departments.index')
+            ->route($this->routePrefix() . '.index')
             ->with(
                 'success',
                 'Departemen berhasil diperbarui.'
@@ -136,7 +167,7 @@ class DepartmentController extends Controller
         $department->delete();
 
         return redirect()
-            ->route('admin.departments.index')
+            ->route($this->routePrefix() . '.index')
             ->with(
                 'success',
                 'Departemen berhasil dihapus.'

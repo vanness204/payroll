@@ -24,7 +24,8 @@ class EmployeeController extends Controller
     ];
 
     /**
-     * Role yang tidak membutuhkan departemen tertentu.
+     * Role global yang tidak membutuhkan
+     * departemen tertentu.
      *
      * Admin, Owner, dan Manager bersifat global.
      */
@@ -35,31 +36,48 @@ class EmployeeController extends Controller
     ];
 
     /**
-     * Role yang harus memiliki departemen.
+     * Role yang wajib mempunyai departemen.
      */
     private const DEPARTMENT_ROLES = [
         'hr',
         'employee',
     ];
 
+
     /**
-     * Menentukan route index berdasarkan route
-     * yang sedang digunakan.
+     * Menentukan route index berdasarkan
+     * URL / route yang sedang digunakan.
      *
-     * Jika halaman diakses dari HR:
-     *     hr.employees.index
+     * Jika dibuka melalui:
+     * /hr/karyawan
+     * maka kembali ke:
+     * hr.employees.index
      *
-     * Jika halaman diakses dari Admin:
-     *     admin.employees.index
+     * Jika dibuka melalui:
+     * /admin/karyawan
+     * maka kembali ke:
+     * admin.employees.index
      *
-     * Dengan cara ini satu controller dapat
-     * digunakan oleh Admin dan HR.
+     * Dengan demikian Admin dan HR dapat
+     * menggunakan controller yang sama.
      */
     private function employeeIndexRoute(): string
     {
         return request()->routeIs('hr.employees.*')
             ? 'hr.employees.index'
             : 'admin.employees.index';
+    }
+
+
+    /**
+     * Menentukan prefix route berdasarkan
+     * halaman yang sedang digunakan.
+     */
+    private function employeeRoutePrefix(): string
+    {
+        return request()->routeIs('hr.employees.*')
+            ? 'hr.employees'
+            : 'admin.employees';
     }
 
 
@@ -113,11 +131,18 @@ class EmployeeController extends Controller
 
         $roles = self::ROLES;
 
+        /*
+         * Digunakan oleh Blade untuk menentukan
+         * route HR atau Admin.
+         */
+        $routePrefix = $this->employeeRoutePrefix();
+
         return view(
             'admin.employees.create',
             compact(
                 'departments',
-                'roles'
+                'roles',
+                'routePrefix'
             )
         );
     }
@@ -246,13 +271,14 @@ class EmployeeController extends Controller
 
 
         // =========================================================
-        // JIKA MEMBUAT AKUN LOGIN
+        // VALIDASI AKUN LOGIN
         // =========================================================
 
         if ($createAccount) {
 
             /*
-             * Role wajib dipilih.
+             * Jika membuat akun login,
+             * role wajib dipilih.
              */
             $validator->sometimes(
                 'role',
@@ -269,8 +295,11 @@ class EmployeeController extends Controller
 
 
             /*
-             * Email wajib untuk akun login
-             * dan harus unik di tabel users.
+             * Email wajib dan harus unik
+             * di tabel users.
+             *
+             * Email employee juga tetap
+             * divalidasi terhadap employees.
              */
             $validator->sometimes(
                 'email',
@@ -290,8 +319,7 @@ class EmployeeController extends Controller
 
 
             /*
-             * Password wajib ketika membuat
-             * akun baru.
+             * Password wajib untuk akun baru.
              */
             $validator->sometimes(
                 'password',
@@ -311,7 +339,7 @@ class EmployeeController extends Controller
              * HR dan Employee wajib mempunyai
              * departemen.
              *
-             * Manager, Owner, dan Admin tidak wajib.
+             * Admin, Owner, Manager bersifat global.
              */
             if (
                 in_array(
@@ -320,7 +348,6 @@ class EmployeeController extends Controller
                     true
                 )
             ) {
-
                 $validator->sometimes(
                     'department_id',
                     [
@@ -336,8 +363,8 @@ class EmployeeController extends Controller
 
             /*
              * Jika tidak membuat akun login,
-             * data karyawan biasa tetap harus
-             * memiliki departemen.
+             * employee tetap wajib memiliki
+             * departemen.
              */
             $validator->sometimes(
                 'department_id',
@@ -357,7 +384,6 @@ class EmployeeController extends Controller
         // =========================================================
 
         if ($validator->fails()) {
-
             return back()
                 ->withErrors($validator)
                 ->withInput();
@@ -369,22 +395,25 @@ class EmployeeController extends Controller
         // =========================================================
 
         /*
-         * Untuk Admin, Owner, dan Manager,
-         * department_id otomatis NULL.
+         * Role global tidak mempunyai
+         * department_id.
+         *
+         * Contoh:
+         * Manager -> NULL
+         * Owner   -> NULL
+         * Admin   -> NULL
          */
-        $departmentId =
-            in_array(
-                $role,
-                self::GLOBAL_ROLES,
-                true
-            )
-                ? null
-                : $request->input('department_id');
+        $departmentId = in_array(
+            $role,
+            self::GLOBAL_ROLES,
+            true
+        )
+            ? null
+            : $request->input('department_id');
 
 
         /*
-         * Ambil object department hanya
-         * jika memang mempunyai department.
+         * Ambil department jika diperlukan.
          */
         $department = null;
 
@@ -395,7 +424,6 @@ class EmployeeController extends Controller
             );
 
             if (!$department) {
-
                 return back()
                     ->withErrors([
                         'department_id' =>
@@ -422,7 +450,7 @@ class EmployeeController extends Controller
                 ) {
 
                     // =============================================
-                    // 1. BUAT EMPLOYEE
+                    // 1. BUAT DATA EMPLOYEE
                     // =============================================
 
                     $employee = Employee::create([
@@ -440,10 +468,8 @@ class EmployeeController extends Controller
                             $request->input('phone'),
 
                         /*
-                         * Kolom department lama.
-                         *
-                         * Untuk Manager / Owner / Admin
-                         * nilainya NULL.
+                         * Kolom department lama tetap
+                         * diisi untuk kompatibilitas.
                          */
                         'department' =>
                             $department?->name,
@@ -461,7 +487,7 @@ class EmployeeController extends Controller
                             $request->input('status'),
 
                         /*
-                         * Foto akan diatur oleh
+                         * Foto akan diatur melalui
                          * fitur registrasi wajah.
                          */
                         'photo' =>
@@ -492,21 +518,14 @@ class EmployeeController extends Controller
                                 $employee->email,
 
                             /*
-                             * User model sudah mempunyai
-                             * cast password => hashed.
-                             *
-                             * Password akan otomatis
-                             * di-hash oleh Laravel.
+                             * Password akan di-hash oleh
+                             * cast pada User model.
                              */
                             'password' =>
                                 $request->input(
                                     'password'
                                 ),
 
-                            /*
-                             * Role dipilih langsung
-                             * dari form karyawan.
-                             */
                             'role' =>
                                 $role,
                         ]);
@@ -525,7 +544,7 @@ class EmployeeController extends Controller
 
 
             // =====================================================
-            // PESAN SUKSES
+            // REDIRECT SESUAI ROLE / ROUTE
             // =====================================================
 
             if ($result['user']) {
@@ -576,9 +595,19 @@ class EmployeeController extends Controller
         ])
             ->findOrFail($id);
 
+        /*
+         * Route prefix diberikan ke Blade
+         * agar tombol kembali / edit dapat
+         * mengikuti Admin atau HR.
+         */
+        $routePrefix = $this->employeeRoutePrefix();
+
         return view(
             'admin.employees.show',
-            compact('employee')
+            compact(
+                'employee',
+                'routePrefix'
+            )
         );
     }
 
@@ -603,12 +632,18 @@ class EmployeeController extends Controller
 
         $roles = self::ROLES;
 
+        /*
+         * Route prefix untuk Blade.
+         */
+        $routePrefix = $this->employeeRoutePrefix();
+
         return view(
             'admin.employees.edit',
             compact(
                 'employee',
                 'departments',
-                'roles'
+                'roles',
+                'routePrefix'
             )
         );
     }
@@ -630,28 +665,33 @@ class EmployeeController extends Controller
          * Apakah employee sudah mempunyai
          * akun login?
          */
-        $hasUser =
-            $employee->user !== null;
+        $hasUser = $employee->user !== null;
 
 
         /*
-         * Jika user sudah ada, role harus
-         * tetap tersedia dari form.
-         *
-         * Jika belum ada, role hanya diperlukan
-         * ketika membuat akun baru.
+         * Apakah user meminta membuat
+         * akun login baru?
          */
-        $createAccount =
-            $request->boolean(
-                'create_account'
-            );
+        $createAccount = $request->boolean(
+            'create_account'
+        );
 
 
+        /*
+         * Akun dianggap diperlukan jika:
+         *
+         * - sudah mempunyai user
+         * atau
+         * - user baru akan dibuat.
+         */
         $requiresAccount =
             $hasUser ||
             $createAccount;
 
 
+        /*
+         * Role yang dikirim dari form.
+         */
         $role = $request->input('role');
 
 
@@ -767,14 +807,14 @@ class EmployeeController extends Controller
 
 
         // =========================================================
-        // AKUN LOGIN
+        // VALIDASI AKUN LOGIN
         // =========================================================
 
         if ($requiresAccount) {
 
             /*
-             * Role wajib ada jika mempunyai
-             * akun login.
+             * Jika mempunyai akun login,
+             * role wajib tersedia.
              */
             $validator->sometimes(
                 'role',
@@ -791,8 +831,10 @@ class EmployeeController extends Controller
 
 
             /*
-             * Email wajib jika mempunyai
-             * akun login.
+             * Email wajib untuk akun login.
+             *
+             * Jika user sudah ada, email miliknya
+             * sendiri harus diabaikan.
              */
             $validator->sometimes(
                 'email',
@@ -814,11 +856,8 @@ class EmployeeController extends Controller
 
 
             /*
-             * Password hanya wajib jika
+             * Password hanya wajib ketika
              * membuat akun baru.
-             *
-             * Jika akun sudah ada, password
-             * boleh dikosongkan.
              */
             if (!$hasUser && $createAccount) {
 
@@ -838,10 +877,8 @@ class EmployeeController extends Controller
 
 
             /*
-             * HR dan Employee wajib memiliki
+             * HR dan Employee wajib mempunyai
              * departemen.
-             *
-             * Admin, Owner, Manager tidak.
              */
             if (
                 in_array(
@@ -850,7 +887,6 @@ class EmployeeController extends Controller
                     true
                 )
             ) {
-
                 $validator->sometimes(
                     'department_id',
                     [
@@ -862,12 +898,12 @@ class EmployeeController extends Controller
                     }
                 );
             }
+
         } else {
 
             /*
-             * Karyawan tanpa akun login
-             * dianggap karyawan biasa sehingga
-             * departemen tetap wajib.
+             * Employee tanpa akun login tetap
+             * wajib mempunyai departemen.
              */
             $validator->sometimes(
                 'department_id',
@@ -899,19 +935,26 @@ class EmployeeController extends Controller
         // =========================================================
 
         /*
-         * Untuk Admin, Owner, dan Manager,
-         * department_id otomatis NULL.
+         * Role global:
+         *
+         * admin
+         * owner
+         * manager
+         *
+         * department_id harus NULL.
          */
-        $departmentId =
-            in_array(
-                $role,
-                self::GLOBAL_ROLES,
-                true
-            )
-                ? null
-                : $request->input('department_id');
+        $departmentId = in_array(
+            $role,
+            self::GLOBAL_ROLES,
+            true
+        )
+            ? null
+            : $request->input('department_id');
 
 
+        /*
+         * Ambil department jika ada.
+         */
         $department = null;
 
         if ($departmentId) {
@@ -950,7 +993,7 @@ class EmployeeController extends Controller
                 ) {
 
                     // =============================================
-                    // 1. UPDATE EMPLOYEE
+                    // 1. UPDATE DATA EMPLOYEE
                     // =============================================
 
                     $employee->update([
@@ -968,12 +1011,15 @@ class EmployeeController extends Controller
                             $request->input('phone'),
 
                         /*
-                         * Manager / Owner / Admin
-                         * tidak mempunyai departemen khusus.
+                         * Kolom lama department tetap
+                         * disinkronkan.
                          */
                         'department' =>
                             $department?->name,
 
+                        /*
+                         * Department utama.
+                         */
                         'department_id' =>
                             $departmentId,
 
@@ -984,7 +1030,8 @@ class EmployeeController extends Controller
                             $request->input('status'),
 
                         /*
-                         * Foto tetap dipertahankan.
+                         * Foto TIDAK diubah dari halaman
+                         * edit karyawan.
                          */
                         'photo' =>
                             $employee->photo,
@@ -1012,8 +1059,7 @@ class EmployeeController extends Controller
                                 $employee->id,
 
                             /*
-                             * Role sekarang bisa diubah
-                             * langsung dari halaman Employee.
+                             * Role mengikuti form.
                              */
                             'role' =>
                                 $role,
@@ -1022,7 +1068,7 @@ class EmployeeController extends Controller
 
                         /*
                          * Password hanya diubah jika
-                         * administrator mengisinya.
+                         * user mengisi password baru.
                          */
                         if (
                             $request->filled(
@@ -1030,10 +1076,6 @@ class EmployeeController extends Controller
                             )
                         ) {
 
-                            /*
-                             * User model sudah mempunyai
-                             * cast hashed.
-                             */
                             $userData['password'] =
                                 $request->input(
                                     'password'
@@ -1049,7 +1091,7 @@ class EmployeeController extends Controller
 
                     // =============================================
                     // 3. BELUM ADA USER
-                    //    TAPI MEMBUAT AKUN BARU
+                    //    DAN MEMBUAT AKUN BARU
                     // =============================================
 
                     elseif ($createAccount) {
@@ -1078,13 +1120,17 @@ class EmployeeController extends Controller
             );
 
 
+            // =====================================================
+            // REDIRECT SESUAI ROUTE YANG DIGUNAKAN
+            // =====================================================
+
             return redirect()
                 ->route(
                     $this->employeeIndexRoute()
                 )
                 ->with(
                     'success',
-                    'Data karyawan dan akun login berhasil diperbarui.'
+                    'Data karyawan berhasil diperbarui.'
                 );
 
         } catch (\Throwable $e) {
@@ -1110,15 +1156,22 @@ class EmployeeController extends Controller
 
 
         /*
-         * Untuk sementara tetap menggunakan delete().
+         * Untuk saat ini tetap menggunakan
+         * delete().
          *
-         * Nanti untuk produksi sebaiknya kita ubah
-         * menjadi nonaktif agar histori absensi/payroll
-         * tidak hilang.
+         * Nanti untuk produksi lebih aman menggunakan
+         * status inactive agar histori absensi dan
+         * payroll tidak hilang.
          */
         $employee->delete();
 
 
+        /*
+         * Kembali ke halaman sesuai route asal:
+         *
+         * HR    -> /hr/karyawan
+         * Admin -> /admin/karyawan
+         */
         return redirect()
             ->route(
                 $this->employeeIndexRoute()

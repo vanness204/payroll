@@ -2,6 +2,19 @@
 
 @section('content')
 
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | Route Context
+    |--------------------------------------------------------------------------
+    | Menentukan apakah halaman sedang digunakan oleh Admin atau HR.
+    */
+    $routePrefix = request()->routeIs('hr.shifts.*')
+        ? 'hr.shifts'
+        : 'admin.shifts';
+@endphp
+
+
 <div class="max-w-7xl mx-auto">
 
     {{-- HEADER --}}
@@ -18,7 +31,7 @@
         </div>
 
         <a
-            href="{{ route('admin.shifts.create') }}"
+            href="{{ route($routePrefix . '.create') }}"
             class="inline-flex items-center justify-center gap-2
                    px-4 py-2.5
                    bg-blue-600 hover:bg-blue-700
@@ -128,7 +141,7 @@
 
             <form
                 method="GET"
-                action="{{ route('admin.shifts.index') }}"
+                action="{{ route($routePrefix . '.index') }}"
                 class="flex flex-col lg:flex-row gap-3"
             >
 
@@ -420,7 +433,7 @@
 
                                     {{-- EDIT --}}
                                     <a
-                                        href="{{ route('admin.shifts.edit', $shift) }}"
+                                        href="{{ route($routePrefix . '.edit', $shift) }}"
                                         title="Edit"
                                         class="p-2
                                                text-slate-500
@@ -440,7 +453,7 @@
 
                                     {{-- TOGGLE STATUS --}}
                                     <form
-                                        action="{{ route('admin.shifts.toggle-status', $shift) }}"
+                                        action="{{ route($routePrefix . '.toggle-status', $shift) }}"
                                         method="POST"
                                     >
 
@@ -470,7 +483,7 @@
 
                                     {{-- DELETE --}}
                                     <form
-                                        action="{{ route('admin.shifts.destroy', $shift) }}"
+                                        action="{{ route($routePrefix . '.destroy', $shift) }}"
                                         method="POST"
                                         onsubmit="return confirm('Yakin ingin menghapus shift ini?')"
                                     >
@@ -545,7 +558,7 @@
 
                                     {{-- TAMBAH SHIFT --}}
                                     <a
-                                        href="{{ route('admin.shifts.create') }}"
+                                        href="{{ route($routePrefix . '.create') }}"
                                         class="mt-4 inline-flex items-center gap-2
                                                px-4 py-2.5
                                                bg-blue-600 hover:bg-blue-700
