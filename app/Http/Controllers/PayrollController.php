@@ -18,6 +18,19 @@ use Illuminate\Support\Facades\Log;
 class PayrollController extends Controller
 {
     /**
+     * Route Payroll berdasarkan role user.
+     */
+    private function payrollRoutePrefix(): string
+    {
+        return match (auth()->user()->role) {
+            'hr'      => 'hr.payroll',
+            'manager' => 'manager.payroll',
+            'owner'   => 'owner.payroll',
+            default   => 'admin.payroll',
+        };
+    }
+
+    /**
      * Dashboard Payroll.
      *
      * Kalender digunakan untuk memilih
@@ -314,7 +327,7 @@ class PayrollController extends Controller
          */
 
         return view(
-            'admin.payroll.index',
+           'admin.payroll.index',
             compact(
                 'periods',
                 'employees',
@@ -408,9 +421,7 @@ class PayrollController extends Controller
 
 
             return redirect()
-                ->route(
-                    'admin.payroll.index'
-                )
+                ->route($this->payrollRoutePrefix() . '.index')
                 ->with(
                     'success',
                     'Periode payroll berhasil dibuat.'
@@ -485,7 +496,7 @@ class PayrollController extends Controller
 
 
         return view(
-            'admin.payroll.show',
+         'admin.payroll.index',
             compact(
                 'payroll',
                 'attendances',
@@ -876,7 +887,7 @@ class PayrollController extends Controller
 
             return redirect()
                 ->route(
-                    'admin.payroll.index',
+                    $this->payrollRoutePrefix() . '.index',
                     [
                         'period_id' =>
                             $period->id,
@@ -1167,7 +1178,7 @@ class PayrollController extends Controller
 
             return redirect()
                 ->route(
-                    'admin.payroll.index',
+                    $this->payrollRoutePrefix() . '.index',
                     [
                         'period_id' =>
                             $validated['period_id'],
@@ -1309,7 +1320,7 @@ class PayrollController extends Controller
 
             return redirect()
                 ->route(
-                    'admin.payroll.index',
+                    $this->payrollRoutePrefix() . '.index',
                     [
                         'period_id' =>
                             $validated['period_id'],
@@ -1468,7 +1479,7 @@ class PayrollController extends Controller
 
         $pdf =
             \Barryvdh\DomPDF\Facade\Pdf::loadView(
-                'admin.payroll.slip',
+                $this->payrollRoutePrefix() . '.slip',
                 compact('payroll')
             );
 

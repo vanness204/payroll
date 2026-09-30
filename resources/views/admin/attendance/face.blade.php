@@ -1,5 +1,11 @@
 @extends('layouts.admin')
 
+@php
+    $attendanceRoutePrefix = request()->routeIs('hr.attendance.*')
+        ? 'hr.attendance'
+        : 'admin.attendance';
+@endphp
+
 @section('content')
 
 <div
@@ -29,7 +35,7 @@
 
 
         <a
-            href="{{ route('admin.attendance.index') }}"
+            href="{{ route($attendanceRoutePrefix . '.index') }}"
             class="btn-secondary"
         >
 

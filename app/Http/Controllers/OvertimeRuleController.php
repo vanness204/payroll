@@ -9,6 +9,19 @@ use Illuminate\Validation\Rule;
 class OvertimeRuleController extends Controller
 {
     /**
+     * Route Aturan Lembur berdasarkan role user.
+     *
+     * HR    -> hr.overtime-rules
+     * Admin -> admin.overtime-rules
+     */
+    private function overtimeRuleRoutePrefix(): string
+    {
+        return auth()->user()->role === 'hr'
+            ? 'hr.overtime-rules'
+            : 'admin.overtime-rules';
+    }
+
+    /**
      * =========================================================
      * DAFTAR ATURAN LEMBUR
      * =========================================================
@@ -29,12 +42,15 @@ class OvertimeRuleController extends Controller
             ->orderByDesc('id')
             ->get();
 
+        /*
+         * View tetap berada di:
+         * resources/views/admin/overtime-rules/index.blade.php
+         */
         return view(
             'admin.overtime-rules.index',
             compact('rules')
         );
     }
-
 
     /**
      * =========================================================
@@ -43,11 +59,12 @@ class OvertimeRuleController extends Controller
      */
     public function create()
     {
-        return view(
-            'admin.overtime-rules.create'
-        );
+        /*
+         * View tetap berada di:
+         * resources/views/admin/overtime-rules/create.blade.php
+         */
+        return view('admin.overtime-rules.create');
     }
-
 
     /**
      * =========================================================
@@ -66,14 +83,19 @@ class OvertimeRuleController extends Controller
 
         OvertimeRule::create($validated);
 
+        /*
+         * Redirect mengikuti role user.
+         *
+         * HR    -> /hr/aturan-lembur
+         * Admin -> /admin/aturan-lembur
+         */
         return redirect()
-            ->route('admin.overtime-rules.index')
+            ->route($this->overtimeRuleRoutePrefix() . '.index')
             ->with(
                 'success',
                 'Aturan lembur berhasil ditambahkan.'
             );
     }
-
 
     /**
      * =========================================================
@@ -82,12 +104,15 @@ class OvertimeRuleController extends Controller
      */
     public function edit(OvertimeRule $overtimeRule)
     {
+        /*
+         * View tetap berada di:
+         * resources/views/admin/overtime-rules/edit.blade.php
+         */
         return view(
             'admin.overtime-rules.edit',
             compact('overtimeRule')
         );
     }
-
 
     /**
      * =========================================================
@@ -108,14 +133,19 @@ class OvertimeRuleController extends Controller
 
         $overtimeRule->update($validated);
 
+        /*
+         * Redirect mengikuti role user.
+         *
+         * HR    -> /hr/aturan-lembur
+         * Admin -> /admin/aturan-lembur
+         */
         return redirect()
-            ->route('admin.overtime-rules.index')
+            ->route($this->overtimeRuleRoutePrefix() . '.index')
             ->with(
                 'success',
                 'Aturan lembur berhasil diperbarui.'
             );
     }
-
 
     /**
      * =========================================================
@@ -132,14 +162,16 @@ class OvertimeRuleController extends Controller
             'status' => OvertimeRule::STATUS_INACTIVE,
         ]);
 
+        /*
+         * Redirect mengikuti role user.
+         */
         return redirect()
-            ->route('admin.overtime-rules.index')
+            ->route($this->overtimeRuleRoutePrefix() . '.index')
             ->with(
                 'success',
                 'Aturan lembur berhasil dinonaktifkan.'
             );
     }
-
 
     /**
      * =========================================================

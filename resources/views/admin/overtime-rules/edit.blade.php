@@ -1,4 +1,9 @@
 @extends('layouts.admin')
+@php
+    $overtimeRuleRoutePrefix = auth()->user()->role === 'hr'
+        ? 'hr.overtime-rules'
+        : 'admin.overtime-rules';
+@endphp
 
 @section('title', 'Edit Aturan Lembur')
 
@@ -17,7 +22,7 @@
             </p>
         </div>
 
-        <a href="{{ route('admin.overtime-rules.index') }}"
+        <a href="{{ route($overtimeRuleRoutePrefix . '.index') }}"
            class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
             <i data-lucide="arrow-left" class="h-4 w-4"></i>
             Kembali
@@ -47,8 +52,7 @@
     @endif
 
     {{-- Form --}}
-     <form action="{{ route('admin.overtime-rules.update', ['overtimeRule' => $overtimeRule ->id]) }}"
-      method="POST"
+    <form action="{{ route($overtimeRuleRoutePrefix . '.update', ['overtimeRule' => $overtimeRule->id]) }}"      method="POST"
       class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
 
         @csrf
@@ -230,7 +234,7 @@
         {{-- Footer --}}
         <div class="flex flex-col-reverse gap-3 border-t border-gray-200 bg-gray-50 px-6 py-4 sm:flex-row sm:justify-end">
 
-            <a href="{{ route('admin.overtime-rules.index') }}"
+            <a href="{{ route($overtimeRuleRoutePrefix . '.index') }}"
                class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
                 Batal
             </a>
@@ -259,3 +263,5 @@
     });
 </script>
 @endpush
+
+

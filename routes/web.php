@@ -40,15 +40,6 @@ Route::get('/', function () {
 |--------------------------------------------------------------------------
 | DASHBOARD REDIRECT
 |--------------------------------------------------------------------------
-|
-| Setelah login, user diarahkan berdasarkan role.
-|
-| admin    -> admin.dashboard
-| hr       -> hr.dashboard
-| owner    -> owner.dashboard
-| manager  -> manager.dashboard
-| employee -> employee.dashboard
-|
 */
 
 Route::get('/dashboard', function () {
@@ -90,7 +81,7 @@ Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Tandai satu notifikasi sebagai dibaca
+    | READ ONE
     |--------------------------------------------------------------------------
     */
 
@@ -121,7 +112,7 @@ Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Tandai semua notifikasi sebagai dibaca
+    | READ ALL
     |--------------------------------------------------------------------------
     */
 
@@ -140,65 +131,54 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| PROFIL & PENGATURAN ADMIN / HR / OWNER / MANAGER
+| PROFIL / PENGATURAN / KEAMANAN
 |--------------------------------------------------------------------------
 |
-| Semua role pengelola memiliki akses ke profil akunnya sendiri.
+| Admin
+| HR
+| Manager
+| Owner
 |
+| Masing-masing mempunyai URL sendiri.
+|
+*/
+
+
+/*
+|--------------------------------------------------------------------------
+| ADMIN - PROFIL
+|--------------------------------------------------------------------------
 */
 
 Route::middleware([
     'auth',
-    'role:admin,hr,owner,manager',
+    'role:admin',
 ])->group(function () {
-
-    /*
-    |--------------------------------------------------------------------------
-    | PROFIL
-    |--------------------------------------------------------------------------
-    */
 
     Route::get(
         '/admin/profil',
         [AdminProfileController::class, 'index']
     )->name('admin.profile');
 
-
     Route::put(
         '/admin/profil',
         [AdminProfileController::class, 'update']
     )->name('admin.profile.update');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | PENGATURAN
-    |--------------------------------------------------------------------------
-    */
 
     Route::get(
         '/admin/pengaturan',
         [AdminProfileController::class, 'settings']
     )->name('admin.settings');
 
-
     Route::put(
         '/admin/pengaturan',
         [AdminProfileController::class, 'updateSettings']
     )->name('admin.settings.update');
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | KEAMANAN
-    |--------------------------------------------------------------------------
-    */
-
     Route::get(
         '/admin/keamanan',
         [AdminProfileController::class, 'security']
     )->name('admin.security');
-
 
     Route::put(
         '/admin/keamanan/password',
@@ -210,36 +190,132 @@ Route::middleware([
 
 /*
 |--------------------------------------------------------------------------
-| MONITORING ABSENSI
+| HR - PROFIL
 |--------------------------------------------------------------------------
-|
-| Admin
-| HR
-| Owner
-| Manager
-|
-| Semua dapat melihat monitoring.
-|
-| Hanya Admin dan HR yang dapat melakukan absensi wajah
-| operasional dari sisi perusahaan.
-|
 */
 
 Route::middleware([
     'auth',
-    'role:admin,hr,owner,manager',
+    'role:hr',
 ])->group(function () {
 
-    /*
-    |--------------------------------------------------------------------------
-    | MONITORING ABSENSI
-    |--------------------------------------------------------------------------
-    */
+    Route::get(
+        '/hr/profil',
+        [AdminProfileController::class, 'index']
+    )->name('hr.profile');
+
+    Route::put(
+        '/hr/profil',
+        [AdminProfileController::class, 'update']
+    )->name('hr.profile.update');
 
     Route::get(
-        '/admin/attendance',
-        [AttendanceController::class, 'index']
-    )->name('admin.attendance.index');
+        '/hr/pengaturan',
+        [AdminProfileController::class, 'settings']
+    )->name('hr.settings');
+
+    Route::put(
+        '/hr/pengaturan',
+        [AdminProfileController::class, 'updateSettings']
+    )->name('hr.settings.update');
+
+    Route::get(
+        '/hr/keamanan',
+        [AdminProfileController::class, 'security']
+    )->name('hr.security');
+
+    Route::put(
+        '/hr/keamanan/password',
+        [AdminProfileController::class, 'updatePassword']
+    )->name('hr.password.update');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| MANAGER - PROFIL
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware([
+    'auth',
+    'role:manager',
+])->group(function () {
+
+    Route::get(
+        '/manager/profil',
+        [AdminProfileController::class, 'index']
+    )->name('manager.profile');
+
+    Route::put(
+        '/manager/profil',
+        [AdminProfileController::class, 'update']
+    )->name('manager.profile.update');
+
+    Route::get(
+        '/manager/pengaturan',
+        [AdminProfileController::class, 'settings']
+    )->name('manager.settings');
+
+    Route::put(
+        '/manager/pengaturan',
+        [AdminProfileController::class, 'updateSettings']
+    )->name('manager.settings.update');
+
+    Route::get(
+        '/manager/keamanan',
+        [AdminProfileController::class, 'security']
+    )->name('manager.security');
+
+    Route::put(
+        '/manager/keamanan/password',
+        [AdminProfileController::class, 'updatePassword']
+    )->name('manager.password.update');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| OWNER - PROFIL
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware([
+    'auth',
+    'role:owner',
+])->group(function () {
+
+    Route::get(
+        '/owner/profil',
+        [AdminProfileController::class, 'index']
+    )->name('owner.profile');
+
+    Route::put(
+        '/owner/profil',
+        [AdminProfileController::class, 'update']
+    )->name('owner.profile.update');
+
+    Route::get(
+        '/owner/pengaturan',
+        [AdminProfileController::class, 'settings']
+    )->name('owner.settings');
+
+    Route::put(
+        '/owner/pengaturan',
+        [AdminProfileController::class, 'updateSettings']
+    )->name('owner.settings.update');
+
+    Route::get(
+        '/owner/keamanan',
+        [AdminProfileController::class, 'security']
+    )->name('owner.security');
+
+    Route::put(
+        '/owner/keamanan/password',
+        [AdminProfileController::class, 'updatePassword']
+    )->name('owner.password.update');
 
 });
 
@@ -249,22 +325,328 @@ Route::middleware([
 | ADMIN + HR
 |--------------------------------------------------------------------------
 |
-| Fitur operasional HR.
-|
-| Admin dan HR dapat:
+| Fitur operasional:
 |
 | - Karyawan
 | - Departemen
 | - Shift
 | - Jadwal
 | - Wajah
+| - Absensi wajah
 | - Lokasi
-| - Absensi Wajah
 | - Gaji
-| - Aturan Lembur
-| - Membuat periode payroll
-| - Menghitung payroll
-| - Mengubah potongan
+| - Aturan lembur
+| - Payroll periode
+| - Payroll hitung
+| - Payroll potongan
+|
+*/
+
+
+/*
+|--------------------------------------------------------------------------
+| KARYAWAN
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware([
+    'auth',
+    'role:admin,hr',
+])->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN
+    |--------------------------------------------------------------------------
+    */
+
+    Route::resource(
+        '/admin/karyawan',
+        EmployeeController::class
+    )->names('admin.employees');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | HR
+    |--------------------------------------------------------------------------
+    */
+
+    Route::resource(
+        '/hr/karyawan',
+        EmployeeController::class
+    )->names('hr.employees');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| DEPARTEMEN
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware([
+    'auth',
+    'role:admin,hr',
+])->group(function () {
+
+    Route::resource(
+        '/admin/departemen',
+        DepartmentController::class
+    )->names('admin.departments');
+
+
+    Route::resource(
+        '/hr/departemen',
+        DepartmentController::class
+    )->names('hr.departments');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| SHIFT
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware([
+    'auth',
+    'role:admin,hr',
+])->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN
+    |--------------------------------------------------------------------------
+    */
+
+    Route::resource(
+        '/admin/shift',
+        ShiftController::class
+    )
+        ->names('admin.shifts')
+        ->except([
+            'show',
+        ]);
+
+    Route::patch(
+        '/admin/shift/{shift}/toggle-status',
+        [ShiftController::class, 'toggleStatus']
+    )->name('admin.shifts.toggle-status');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | HR
+    |--------------------------------------------------------------------------
+    */
+
+    Route::resource(
+        '/hr/shift',
+        ShiftController::class
+    )
+        ->names('hr.shifts')
+        ->except([
+            'show',
+        ]);
+
+    Route::patch(
+        '/hr/shift/{shift}/toggle-status',
+        [ShiftController::class, 'toggleStatus']
+    )->name('hr.shifts.toggle-status');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| JADWAL KERJA
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware([
+    'auth',
+    'role:admin,hr',
+])->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/admin/employee-schedules',
+        [EmployeeScheduleController::class, 'index']
+    )->name('admin.employee-schedules.index');
+
+    Route::post(
+        '/admin/employee-schedules',
+        [EmployeeScheduleController::class, 'store']
+    )->name('admin.employee-schedules.store');
+
+    Route::delete(
+        '/admin/employee-schedules/{employee_schedule}',
+        [EmployeeScheduleController::class, 'destroy']
+    )->name('admin.employee-schedules.destroy');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | HR
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/hr/employee-schedules',
+        [EmployeeScheduleController::class, 'index']
+    )->name('hr.employee-schedules.index');
+
+    Route::post(
+        '/hr/employee-schedules',
+        [EmployeeScheduleController::class, 'store']
+    )->name('hr.employee-schedules.store');
+
+    Route::delete(
+        '/hr/employee-schedules/{employee_schedule}',
+        [EmployeeScheduleController::class, 'destroy']
+    )->name('hr.employee-schedules.destroy');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| REGISTRASI WAJAH KARYAWAN
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware([
+    'auth',
+    'role:admin,hr',
+])->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/admin/employee-faces',
+        [EmployeeFaceController::class, 'index']
+    )->name('admin.employee-faces.index');
+
+    Route::post(
+        '/admin/employee-faces',
+        [EmployeeFaceController::class, 'store']
+    )->name('admin.employee-faces.store');
+
+    Route::get(
+        '/admin/employee-faces/{employee}/photo',
+        [EmployeeFaceController::class, 'photo']
+    )->name('admin.employee.photo');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | HR
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/hr/employee-faces',
+        [EmployeeFaceController::class, 'index']
+    )->name('hr.employee-faces.index');
+
+    Route::post(
+        '/hr/employee-faces',
+        [EmployeeFaceController::class, 'store']
+    )->name('hr.employee-faces.store');
+
+    Route::get(
+        '/hr/employee-faces/{employee}/photo',
+        [EmployeeFaceController::class, 'photo']
+    )->name('hr.employee.photo');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| MONITORING ABSENSI
+|--------------------------------------------------------------------------
+|
+| Admin
+| HR
+| Manager
+| Owner
+|
+*/
+
+Route::middleware([
+    'auth',
+    'role:admin,hr,manager,owner',
+])->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/admin/attendance',
+        [AttendanceController::class, 'index']
+    )->name('admin.attendance.index');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | HR
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/hr/attendance',
+        [AttendanceController::class, 'index']
+    )->name('hr.attendance.index');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | MANAGER
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/manager/attendance',
+        [AttendanceController::class, 'index']
+    )->name('manager.attendance.index');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | OWNER
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/owner/attendance',
+        [AttendanceController::class, 'index']
+    )->name('owner.attendance.index');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| ABSENSI WAJAH OPERASIONAL
+|--------------------------------------------------------------------------
+|
+| Hanya Admin dan HR.
 |
 */
 
@@ -275,176 +657,7 @@ Route::middleware([
 
     /*
     |--------------------------------------------------------------------------
-    | KARYAWAN
-    |--------------------------------------------------------------------------
-    */
-
-    Route::resource(
-        '/admin/karyawan',
-        EmployeeController::class
-    )->names('admin.employees');
-
-    Route::resource(
-    '/hr/karyawan',
-    EmployeeController::class
-    )->names('hr.employees');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | DEPARTEMEN
-    |--------------------------------------------------------------------------
-    */
-
-    Route::resource(
-        '/admin/departemen',
-        DepartmentController::class
-    )->names('admin.departments');
-
-    Route::resource(
-    '/hr/departemen',
-    DepartmentController::class
-)->names('hr.departments');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | SHIFT - ADMIN
-    |--------------------------------------------------------------------------
-    */
-
-   Route::resource(
-    '/admin/shift',
-    ShiftController::class
-)
-    ->names('admin.shifts')
-    ->except([
-        'show',
-    ]);
-
-Route::patch(
-    '/admin/shift/{shift}/toggle-status',
-    [ShiftController::class, 'toggleStatus']
-)
-    ->name('admin.shifts.toggle-status');
-
-
-/*
-|--------------------------------------------------------------------------
-| SHIFT - HR
-|--------------------------------------------------------------------------
-*/
-
-Route::resource(
-    '/hr/shift',
-    ShiftController::class
-)
-    ->names('hr.shifts')
-    ->except([
-        'show',
-    ]);
-
-Route::patch(
-    '/hr/shift/{shift}/toggle-status',
-    [ShiftController::class, 'toggleStatus']
-)
-    ->name('hr.shifts.toggle-status');
-    /*
-    |--------------------------------------------------------------------------
-    | TOGGLE STATUS SHIFT
-    |--------------------------------------------------------------------------
-    */
-
-    Route::patch(
-        '/admin/shift/{shift}/toggle-status',
-        [ShiftController::class, 'toggleStatus']
-    )->name('admin.shifts.toggle-status');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | JADWAL KERJA KARYAWAN
-    |--------------------------------------------------------------------------
-    */
-
-    Route::resource(
-        '/admin/employee-schedules',
-        EmployeeScheduleController::class
-    )
-        ->names('admin.employee-schedules')
-        ->only([
-            'index',
-            'store',
-            'destroy',
-        ]);
-
-
-/*
-|--------------------------------------------------------------------------
-| EMPLOYEE SCHEDULE - HR
-|--------------------------------------------------------------------------
-*/
-
-Route::get(
-    '/hr/employee-schedules',
-    [EmployeeScheduleController::class, 'index']
-)
-    ->name('hr.employee-schedules.index');
-
-Route::post(
-    '/hr/employee-schedules',
-    [EmployeeScheduleController::class, 'store']
-)
-    ->name('hr.employee-schedules.store');
-
-Route::delete(
-    '/hr/employee-schedules/{employee_schedule}',
-    [EmployeeScheduleController::class, 'destroy']
-)
-    ->name('hr.employee-schedules.destroy');
-
-    /*
-    |--------------------------------------------------------------------------
-    | REGISTRASI WAJAH KARYAWAN
-    |--------------------------------------------------------------------------
-    */
-
-    Route::get(
-        '/admin/employee-faces',
-        [EmployeeFaceController::class, 'index']
-    )->name('admin.employee-faces.index');
-
-
-    Route::post(
-        '/admin/employee-faces',
-        [EmployeeFaceController::class, 'store']
-    )->name('admin.employee-faces.store');
-
-
-    Route::get(
-        '/admin/employee-faces/{employee}/photo',
-        [EmployeeFaceController::class, 'photo']
-    )->name('admin.employee.photo');
-
-
-    Route::get(
-    '/hr/employee-faces',
-    [EmployeeFaceController::class, 'index']
-)->name('hr.employee-faces.index');
-
-Route::post(
-    '/hr/employee-faces',
-    [EmployeeFaceController::class, 'store']
-)->name('hr.employee-faces.store');
-
-Route::get(
-    '/hr/employee-faces/{employee}/photo',
-    [EmployeeFaceController::class, 'photo']
-)->name('hr.employee.photo');
-
-    /*
-    |--------------------------------------------------------------------------
-    | ABSENSI WAJAH
+    | ADMIN
     |--------------------------------------------------------------------------
     */
 
@@ -453,12 +666,10 @@ Route::get(
         [AttendanceController::class, 'face']
     )->name('admin.attendance.face');
 
-
     Route::post(
         '/admin/attendance/recognize',
         [AttendanceController::class, 'recognizeFace']
     )->name('admin.attendance.recognize');
-
 
     Route::post(
         '/admin/attendance/confirm',
@@ -468,7 +679,45 @@ Route::get(
 
     /*
     |--------------------------------------------------------------------------
-    | LOKASI
+    | HR
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/hr/attendance/face',
+        [AttendanceController::class, 'face']
+    )->name('hr.attendance.face');
+
+    Route::post(
+        '/hr/attendance/recognize',
+        [AttendanceController::class, 'recognizeFace']
+    )->name('hr.attendance.recognize');
+
+    Route::post(
+        '/hr/attendance/confirm',
+        [AttendanceController::class, 'confirmAttendance']
+    )->name('hr.attendance.confirm');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| LOKASI
+|--------------------------------------------------------------------------
+|
+| Admin + HR
+|
+*/
+
+Route::middleware([
+    'auth',
+    'role:admin,hr',
+])->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN
     |--------------------------------------------------------------------------
     */
 
@@ -481,13 +730,6 @@ Route::get(
             'show',
         ]);
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | TOGGLE STATUS LOKASI
-    |--------------------------------------------------------------------------
-    */
-
     Route::patch(
         '/admin/locations/{location}/toggle-status',
         [LocationController::class, 'toggleStatus']
@@ -496,7 +738,44 @@ Route::get(
 
     /*
     |--------------------------------------------------------------------------
-    | GAJI KARYAWAN
+    | HR
+    |--------------------------------------------------------------------------
+    */
+
+    Route::resource(
+        '/hr/locations',
+        LocationController::class
+    )
+        ->names('hr.locations')
+        ->except([
+            'show',
+        ]);
+
+    Route::patch(
+        '/hr/locations/{location}/toggle-status',
+        [LocationController::class, 'toggleStatus']
+    )->name('hr.locations.toggle-status');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| GAJI KARYAWAN
+|--------------------------------------------------------------------------
+|
+| Admin + HR
+|
+*/
+
+Route::middleware([
+    'auth',
+    'role:admin,hr',
+])->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN
     |--------------------------------------------------------------------------
     */
 
@@ -505,12 +784,10 @@ Route::get(
         [EmployeeSalaryController::class, 'index']
     )->name('admin.employee-salaries.index');
 
-
     Route::get(
         '/admin/gaji-karyawan/{employee}/edit',
         [EmployeeSalaryController::class, 'edit']
     )->name('admin.employee-salaries.edit');
-
 
     Route::put(
         '/admin/gaji-karyawan/{employee}',
@@ -520,7 +797,45 @@ Route::get(
 
     /*
     |--------------------------------------------------------------------------
-    | ATURAN LEMBUR
+    | HR
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/hr/gaji-karyawan',
+        [EmployeeSalaryController::class, 'index']
+    )->name('hr.employee-salaries.index');
+
+    Route::get(
+        '/hr/gaji-karyawan/{employee}/edit',
+        [EmployeeSalaryController::class, 'edit']
+    )->name('hr.employee-salaries.edit');
+
+    Route::put(
+        '/hr/gaji-karyawan/{employee}',
+        [EmployeeSalaryController::class, 'update']
+    )->name('hr.employee-salaries.update');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| ATURAN LEMBUR
+|--------------------------------------------------------------------------
+|
+| Admin + HR
+|
+*/
+
+Route::middleware([
+    'auth',
+    'role:admin,hr',
+])->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN
     |--------------------------------------------------------------------------
     */
 
@@ -539,7 +854,44 @@ Route::get(
 
     /*
     |--------------------------------------------------------------------------
-    | PAYROLL - BUAT PERIODE
+    | HR
+    |--------------------------------------------------------------------------
+    */
+
+    Route::resource(
+        '/hr/aturan-lembur',
+        OvertimeRuleController::class
+    )
+        ->names('hr.overtime-rules')
+        ->parameters([
+            'aturan-lembur' => 'overtimeRule',
+        ])
+        ->except([
+            'show',
+        ]);
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| PAYROLL - ADMIN + HR
+|--------------------------------------------------------------------------
+|
+| Membuat periode
+| Menghitung payroll
+| Mengubah potongan
+|
+*/
+
+Route::middleware([
+    'auth',
+    'role:admin,hr',
+])->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN
     |--------------------------------------------------------------------------
     */
 
@@ -548,29 +900,37 @@ Route::get(
         [PayrollController::class, 'storePeriod']
     )->name('admin.payroll.period.store');
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | PAYROLL - HITUNG
-    |--------------------------------------------------------------------------
-    */
-
     Route::post(
         '/admin/payroll/hitung',
         [PayrollController::class, 'calculate']
     )->name('admin.payroll.calculate');
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | PAYROLL - POTONGAN
-    |--------------------------------------------------------------------------
-    */
-
     Route::put(
         '/admin/payroll/{payroll}/potongan',
         [PayrollController::class, 'updateDeduction']
     )->name('admin.payroll.deduction.update');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | HR
+    |--------------------------------------------------------------------------
+    */
+
+    Route::post(
+        '/hr/payroll/periode',
+        [PayrollController::class, 'storePeriod']
+    )->name('hr.payroll.period.store');
+
+    Route::post(
+        '/hr/payroll/hitung',
+        [PayrollController::class, 'calculate']
+    )->name('hr.payroll.calculate');
+
+    Route::put(
+        '/hr/payroll/{payroll}/potongan',
+        [PayrollController::class, 'updateDeduction']
+    )->name('hr.payroll.deduction.update');
 
 });
 
@@ -582,21 +942,19 @@ Route::get(
 |
 | Admin
 | HR
-| Owner
 | Manager
-|
-| Semua boleh melihat hasil payroll.
+| Owner
 |
 */
 
 Route::middleware([
     'auth',
-    'role:admin,hr,owner,manager',
+    'role:admin,hr,manager,owner',
 ])->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | DAFTAR PAYROLL
+    | ADMIN
     |--------------------------------------------------------------------------
     */
 
@@ -605,163 +963,81 @@ Route::middleware([
         [PayrollController::class, 'index']
     )->name('admin.payroll.index');
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | DETAIL PAYROLL
-    |--------------------------------------------------------------------------
-    */
-
     Route::get(
         '/admin/payroll/{payroll}',
         [PayrollController::class, 'show']
     )->name('admin.payroll.show');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | SLIP PAYROLL
-    |--------------------------------------------------------------------------
-    */
 
     Route::get(
         '/admin/payroll/{payroll}/slip',
         [PayrollController::class, 'slip']
     )->name('admin.payroll.slip');
 
-});
-
-
-/*
-|--------------------------------------------------------------------------
-| APPROVAL CUTI
-|--------------------------------------------------------------------------
-|
-| Admin
-| HR
-| Manager
-|
-| Owner tidak melakukan approval operasional.
-|
-*/
-
-Route::middleware([
-    'auth',
-    'role:admin,hr,manager',
-])->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | DAFTAR CUTI
+    | HR
     |--------------------------------------------------------------------------
     */
 
     Route::get(
-        '/admin/cuti',
-        [AdminLeaveController::class, 'index']
-    )->name('admin.leave.index');
+        '/hr/payroll',
+        [PayrollController::class, 'index']
+    )->name('hr.payroll.index');
+
+    Route::get(
+        '/hr/payroll/{payroll}',
+        [PayrollController::class, 'show']
+    )->name('hr.payroll.show');
+
+    Route::get(
+        '/hr/payroll/{payroll}/slip',
+        [PayrollController::class, 'slip']
+    )->name('hr.payroll.slip');
 
 
     /*
     |--------------------------------------------------------------------------
-    | DETAIL CUTI
+    | MANAGER
     |--------------------------------------------------------------------------
     */
 
     Route::get(
-        '/admin/cuti/{leaveRequest}',
-        [AdminLeaveController::class, 'show']
-    )->name('admin.leave.show');
+        '/manager/payroll',
+        [PayrollController::class, 'index']
+    )->name('manager.payroll.index');
+
+    Route::get(
+        '/manager/payroll/{payroll}',
+        [PayrollController::class, 'show']
+    )->name('manager.payroll.show');
+
+    Route::get(
+        '/manager/payroll/{payroll}/slip',
+        [PayrollController::class, 'slip']
+    )->name('manager.payroll.slip');
 
 
     /*
     |--------------------------------------------------------------------------
-    | APPROVE CUTI
-    |--------------------------------------------------------------------------
-    */
-
-    Route::post(
-        '/admin/cuti/{leaveRequest}/approve',
-        [AdminLeaveController::class, 'approve']
-    )->name('admin.leave.approve');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | REJECT CUTI
-    |--------------------------------------------------------------------------
-    */
-
-    Route::post(
-        '/admin/cuti/{leaveRequest}/reject',
-        [AdminLeaveController::class, 'reject']
-    )->name('admin.leave.reject');
-
-});
-
-
-/*
-|--------------------------------------------------------------------------
-| APPROVAL LEMBUR
-|--------------------------------------------------------------------------
-|
-| Admin
-| HR
-| Manager
-|
-*/
-
-Route::middleware([
-    'auth',
-    'role:admin,hr,manager',
-])->group(function () {
-
-    /*
-    |--------------------------------------------------------------------------
-    | DAFTAR LEMBUR
+    | OWNER
     |--------------------------------------------------------------------------
     */
 
     Route::get(
-        '/admin/lembur',
-        [OvertimeController::class, 'index']
-    )->name('admin.overtime.index');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | DETAIL LEMBUR
-    |--------------------------------------------------------------------------
-    */
+        '/owner/payroll',
+        [PayrollController::class, 'index']
+    )->name('owner.payroll.index');
 
     Route::get(
-        '/admin/lembur/{overtime}',
-        [OvertimeController::class, 'show']
-    )->name('admin.overtime.show');
+        '/owner/payroll/{payroll}',
+        [PayrollController::class, 'show']
+    )->name('owner.payroll.show');
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | APPROVE LEMBUR
-    |--------------------------------------------------------------------------
-    */
-
-    Route::post(
-        '/admin/lembur/{overtime}/approve',
-        [OvertimeController::class, 'approve']
-    )->name('admin.overtime.approve');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | REJECT LEMBUR
-    |--------------------------------------------------------------------------
-    */
-
-    Route::post(
-        '/admin/lembur/{overtime}/reject',
-        [OvertimeController::class, 'reject']
-    )->name('admin.overtime.reject');
+    Route::get(
+        '/owner/payroll/{payroll}/slip',
+        [PayrollController::class, 'slip']
+    )->name('owner.payroll.slip');
 
 });
 
@@ -777,12 +1053,6 @@ Route::middleware([
 |
 | Manager hanya approve.
 |
-| Manager TIDAK:
-| - membuat periode
-| - calculate
-| - edit deduction
-| - mark paid
-|
 */
 
 Route::middleware([
@@ -790,10 +1060,40 @@ Route::middleware([
     'role:admin,hr,manager',
 ])->group(function () {
 
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN
+    |--------------------------------------------------------------------------
+    */
+
     Route::post(
         '/admin/payroll/approve',
         [PayrollController::class, 'approve']
     )->name('admin.payroll.approve');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | HR
+    |--------------------------------------------------------------------------
+    */
+
+    Route::post(
+        '/hr/payroll/approve',
+        [PayrollController::class, 'approve']
+    )->name('hr.payroll.approve');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | MANAGER
+    |--------------------------------------------------------------------------
+    */
+
+    Route::post(
+        '/manager/payroll/approve',
+        [PayrollController::class, 'approve']
+    )->name('manager.payroll.approve');
 
 });
 
@@ -802,9 +1102,6 @@ Route::middleware([
 |--------------------------------------------------------------------------
 | ADMIN ONLY
 |--------------------------------------------------------------------------
-|
-| Fitur paling sensitif.
-|
 */
 
 Route::middleware([
@@ -814,7 +1111,7 @@ Route::middleware([
 
     /*
     |--------------------------------------------------------------------------
-    | DASHBOARD ADMIN
+    | DASHBOARD
     |--------------------------------------------------------------------------
     */
 
@@ -828,9 +1125,6 @@ Route::middleware([
     |--------------------------------------------------------------------------
     | MANAJEMEN PENGGUNA
     |--------------------------------------------------------------------------
-    |
-    | Hanya Admin.
-    |
     */
 
     Route::resource(
@@ -859,144 +1153,196 @@ Route::middleware([
 
 /*
 |--------------------------------------------------------------------------
-| LAPORAN
+| CUTI
 |--------------------------------------------------------------------------
 |
-| Admin
-| HR
-| Owner
-| Manager
+| Admin + HR + Manager
 |
 */
 
-Route::prefix('/admin/laporan')
-    ->name('admin.reports.')
-    ->middleware([
-        'auth',
-        'role:admin,hr,owner,manager',
-    ])
-    ->group(function () {
+Route::middleware([
+    'auth',
+    'role:admin,hr,manager',
+])->group(function () {
 
-        /*
-        |--------------------------------------------------------------------------
-        | LAPORAN ABSENSI
-        |--------------------------------------------------------------------------
-        */
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN
+    |--------------------------------------------------------------------------
+    */
 
-        Route::get(
-            '/absensi',
-            [ReportController::class, 'attendance']
-        )->name('attendance');
+    Route::get(
+        '/admin/cuti',
+        [AdminLeaveController::class, 'index']
+    )->name('admin.leave.index');
 
+    Route::get(
+        '/admin/cuti/{leaveRequest}',
+        [AdminLeaveController::class, 'show']
+    )->name('admin.leave.show');
 
-        Route::get(
-            '/absensi/excel',
-            [ReportController::class, 'attendanceExcel']
-        )->name('attendance.excel');
+    Route::post(
+        '/admin/cuti/{leaveRequest}/approve',
+        [AdminLeaveController::class, 'approve']
+    )->name('admin.leave.approve');
 
-
-        Route::get(
-            '/absensi/pdf',
-            [ReportController::class, 'attendancePdf']
-        )->name('attendance.pdf');
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | LAPORAN KETERLAMBATAN
-        |--------------------------------------------------------------------------
-        */
-
-        Route::get(
-            '/keterlambatan',
-            [ReportController::class, 'lateness']
-        )->name('lateness');
+    Route::post(
+        '/admin/cuti/{leaveRequest}/reject',
+        [AdminLeaveController::class, 'reject']
+    )->name('admin.leave.reject');
 
 
-        Route::get(
-            '/keterlambatan/excel',
-            [ReportController::class, 'latenessExcel']
-        )->name('lateness.excel');
+    /*
+    |--------------------------------------------------------------------------
+    | HR
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/hr/cuti',
+        [AdminLeaveController::class, 'index']
+    )->name('hr.leave.index');
+
+    Route::get(
+        '/hr/cuti/{leaveRequest}',
+        [AdminLeaveController::class, 'show']
+    )->name('hr.leave.show');
+
+    Route::post(
+        '/hr/cuti/{leaveRequest}/approve',
+        [AdminLeaveController::class, 'approve']
+    )->name('hr.leave.approve');
+
+    Route::post(
+        '/hr/cuti/{leaveRequest}/reject',
+        [AdminLeaveController::class, 'reject']
+    )->name('hr.leave.reject');
 
 
-        Route::get(
-            '/keterlambatan/pdf',
-            [ReportController::class, 'latenessPdf']
-        )->name('lateness.pdf');
+    /*
+    |--------------------------------------------------------------------------
+    | MANAGER
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/manager/cuti',
+        [AdminLeaveController::class, 'index']
+    )->name('manager.leave.index');
+
+    Route::get(
+        '/manager/cuti/{leaveRequest}',
+        [AdminLeaveController::class, 'show']
+    )->name('manager.leave.show');
+
+    Route::post(
+        '/manager/cuti/{leaveRequest}/approve',
+        [AdminLeaveController::class, 'approve']
+    )->name('manager.leave.approve');
+
+    Route::post(
+        '/manager/cuti/{leaveRequest}/reject',
+        [AdminLeaveController::class, 'reject']
+    )->name('manager.leave.reject');
+
+});
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | LAPORAN LEMBUR
-        |--------------------------------------------------------------------------
-        */
+/*
+|--------------------------------------------------------------------------
+| LEMBUR
+|--------------------------------------------------------------------------
+|
+| Admin + HR + Manager
+|
+*/
 
-        Route::get(
-            '/lembur',
-            [ReportController::class, 'overtime']
-        )->name('overtime');
+Route::middleware([
+    'auth',
+    'role:admin,hr,manager',
+])->group(function () {
 
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN
+    |--------------------------------------------------------------------------
+    */
 
-        Route::get(
-            '/lembur/excel',
-            [ReportController::class, 'overtimeExcel']
-        )->name('overtime.excel');
+    Route::get(
+        '/admin/lembur',
+        [OvertimeController::class, 'index']
+    )->name('admin.overtime.index');
 
+    Route::get(
+        '/admin/lembur/{overtime}',
+        [OvertimeController::class, 'show']
+    )->name('admin.overtime.show');
 
-        Route::get(
-            '/lembur/pdf',
-            [ReportController::class, 'overtimePdf']
-        )->name('overtime.pdf');
+    Route::post(
+        '/admin/lembur/{overtime}/approve',
+        [OvertimeController::class, 'approve']
+    )->name('admin.overtime.approve');
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | LAPORAN PAYROLL
-        |--------------------------------------------------------------------------
-        */
-
-        Route::get(
-            '/payroll',
-            [ReportController::class, 'payroll']
-        )->name('payroll');
-
-
-        Route::get(
-            '/payroll/excel',
-            [ReportController::class, 'payrollExcel']
-        )->name('payroll.excel');
-
-
-        Route::get(
-            '/payroll/pdf',
-            [ReportController::class, 'payrollPdf']
-        )->name('payroll.pdf');
+    Route::post(
+        '/admin/lembur/{overtime}/reject',
+        [OvertimeController::class, 'reject']
+    )->name('admin.overtime.reject');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | REKAP KEHADIRAN
-        |--------------------------------------------------------------------------
-        */
+    /*
+    |--------------------------------------------------------------------------
+    | HR
+    |--------------------------------------------------------------------------
+    */
 
-        Route::get(
-            '/rekap-kehadiran',
-            [ReportController::class, 'attendanceRecap']
-        )->name('attendance.recap');
+    Route::get(
+        '/hr/lembur',
+        [OvertimeController::class, 'index']
+    )->name('hr.overtime.index');
+
+    Route::get(
+        '/hr/lembur/{overtime}',
+        [OvertimeController::class, 'show']
+    )->name('hr.overtime.show');
+
+    Route::post(
+        '/hr/lembur/{overtime}/approve',
+        [OvertimeController::class, 'approve']
+    )->name('hr.overtime.approve');
+
+    Route::post(
+        '/hr/lembur/{overtime}/reject',
+        [OvertimeController::class, 'reject']
+    )->name('hr.overtime.reject');
 
 
-        Route::get(
-            '/rekap-kehadiran/excel',
-            [ReportController::class, 'attendanceRecapExcel']
-        )->name('attendance.recap.excel');
+    /*
+    |--------------------------------------------------------------------------
+    | MANAGER
+    |--------------------------------------------------------------------------
+    */
 
+    Route::get(
+        '/manager/lembur',
+        [OvertimeController::class, 'index']
+    )->name('manager.overtime.index');
 
-        Route::get(
-            '/rekap-kehadiran/pdf',
-            [ReportController::class, 'attendanceRecapPdf']
-        )->name('attendance.recap.pdf');
+    Route::get(
+        '/manager/lembur/{overtime}',
+        [OvertimeController::class, 'show']
+    )->name('manager.overtime.show');
 
-    });
+    Route::post(
+        '/manager/lembur/{overtime}/approve',
+        [OvertimeController::class, 'approve']
+    )->name('manager.overtime.approve');
+
+    Route::post(
+        '/manager/lembur/{overtime}/reject',
+        [OvertimeController::class, 'reject']
+    )->name('manager.overtime.reject');
+
+});
 
 
 /*
@@ -1014,37 +1360,6 @@ Route::middleware([
         '/hr',
         [DashboardController::class, 'hr']
     )->name('hr.dashboard');
-
-    /*
-|--------------------------------------------------------------------------
-| HR - DATA KARYAWAN
-|--------------------------------------------------------------------------
-|
-| HR menggunakan EmployeeController yang sama dengan Admin.
-| Data tetap menggunakan tabel employees yang sama.
-|
-*/
-
-Route::middleware([
-    'auth',
-    'role:hr',
-])
-    ->prefix('hr')
-    ->name('hr.')
-    ->group(function () {
-
-        /*
-        |--------------------------------------------------------------------------
-        | KARYAWAN
-        |--------------------------------------------------------------------------
-        */
-
-        Route::resource(
-            '/karyawan',
-            EmployeeController::class
-        )->names('employees');
-
-    });
 
 });
 
@@ -1072,7 +1387,7 @@ Route::middleware([
 
 /*
 |--------------------------------------------------------------------------
-| DASHBOARD MANAGER / GM
+| DASHBOARD MANAGER
 |--------------------------------------------------------------------------
 */
 
@@ -1087,6 +1402,403 @@ Route::middleware([
     )->name('manager.dashboard');
 
 });
+
+
+/*
+|--------------------------------------------------------------------------
+| LAPORAN
+|--------------------------------------------------------------------------
+|
+| Admin
+| HR
+| Manager
+| Owner
+|
+*/
+
+
+/*
+|--------------------------------------------------------------------------
+| ADMIN - LAPORAN
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('/admin/laporan')
+    ->name('admin.reports.')
+    ->middleware([
+        'auth',
+        'role:admin',
+    ])
+    ->group(function () {
+
+        Route::get(
+            '/absensi',
+            [ReportController::class, 'attendance']
+        )->name('attendance');
+
+        Route::get(
+            '/absensi/excel',
+            [ReportController::class, 'attendanceExcel']
+        )->name('attendance.excel');
+
+        Route::get(
+            '/absensi/pdf',
+            [ReportController::class, 'attendancePdf']
+        )->name('attendance.pdf');
+
+
+        Route::get(
+            '/keterlambatan',
+            [ReportController::class, 'lateness']
+        )->name('lateness');
+
+        Route::get(
+            '/keterlambatan/excel',
+            [ReportController::class, 'latenessExcel']
+        )->name('lateness.excel');
+
+        Route::get(
+            '/keterlambatan/pdf',
+            [ReportController::class, 'latenessPdf']
+        )->name('lateness.pdf');
+
+
+        Route::get(
+            '/lembur',
+            [ReportController::class, 'overtime']
+        )->name('overtime');
+
+        Route::get(
+            '/lembur/excel',
+            [ReportController::class, 'overtimeExcel']
+        )->name('overtime.excel');
+
+        Route::get(
+            '/lembur/pdf',
+            [ReportController::class, 'overtimePdf']
+        )->name('overtime.pdf');
+
+
+        Route::get(
+            '/payroll',
+            [ReportController::class, 'payroll']
+        )->name('payroll');
+
+        Route::get(
+            '/payroll/excel',
+            [ReportController::class, 'payrollExcel']
+        )->name('payroll.excel');
+
+        Route::get(
+            '/payroll/pdf',
+            [ReportController::class, 'payrollPdf']
+        )->name('payroll.pdf');
+
+
+        Route::get(
+            '/rekap-kehadiran',
+            [ReportController::class, 'attendanceRecap']
+        )->name('attendance.recap');
+
+        Route::get(
+            '/rekap-kehadiran/excel',
+            [ReportController::class, 'attendanceRecapExcel']
+        )->name('attendance.recap.excel');
+
+        Route::get(
+            '/rekap-kehadiran/pdf',
+            [ReportController::class, 'attendanceRecapPdf']
+        )->name('attendance.recap.pdf');
+
+    });
+
+
+/*
+|--------------------------------------------------------------------------
+| HR - LAPORAN
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('/hr/laporan')
+    ->name('hr.reports.')
+    ->middleware([
+        'auth',
+        'role:hr',
+    ])
+    ->group(function () {
+
+        Route::get(
+            '/absensi',
+            [ReportController::class, 'attendance']
+        )->name('attendance');
+
+        Route::get(
+            '/absensi/excel',
+            [ReportController::class, 'attendanceExcel']
+        )->name('attendance.excel');
+
+        Route::get(
+            '/absensi/pdf',
+            [ReportController::class, 'attendancePdf']
+        )->name('attendance.pdf');
+
+
+        Route::get(
+            '/keterlambatan',
+            [ReportController::class, 'lateness']
+        )->name('lateness');
+
+        Route::get(
+            '/keterlambatan/excel',
+            [ReportController::class, 'latenessExcel']
+        )->name('lateness.excel');
+
+        Route::get(
+            '/keterlambatan/pdf',
+            [ReportController::class, 'latenessPdf']
+        )->name('lateness.pdf');
+
+
+        Route::get(
+            '/lembur',
+            [ReportController::class, 'overtime']
+        )->name('overtime');
+
+        Route::get(
+            '/lembur/excel',
+            [ReportController::class, 'overtimeExcel']
+        )->name('overtime.excel');
+
+        Route::get(
+            '/lembur/pdf',
+            [ReportController::class, 'overtimePdf']
+        )->name('overtime.pdf');
+
+
+        Route::get(
+            '/payroll',
+            [ReportController::class, 'payroll']
+        )->name('payroll');
+
+        Route::get(
+            '/payroll/excel',
+            [ReportController::class, 'payrollExcel']
+        )->name('payroll.excel');
+
+        Route::get(
+            '/payroll/pdf',
+            [ReportController::class, 'payrollPdf']
+        )->name('payroll.pdf');
+
+
+        Route::get(
+            '/rekap-kehadiran',
+            [ReportController::class, 'attendanceRecap']
+        )->name('attendance.recap');
+
+        Route::get(
+            '/rekap-kehadiran/excel',
+            [ReportController::class, 'attendanceRecapExcel']
+        )->name('attendance.recap.excel');
+
+        Route::get(
+            '/rekap-kehadiran/pdf',
+            [ReportController::class, 'attendanceRecapPdf']
+        )->name('attendance.recap.pdf');
+
+    });
+
+
+/*
+|--------------------------------------------------------------------------
+| MANAGER - LAPORAN
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('/manager/laporan')
+    ->name('manager.reports.')
+    ->middleware([
+        'auth',
+        'role:manager',
+    ])
+    ->group(function () {
+
+        Route::get(
+            '/absensi',
+            [ReportController::class, 'attendance']
+        )->name('attendance');
+
+        Route::get(
+            '/absensi/excel',
+            [ReportController::class, 'attendanceExcel']
+        )->name('attendance.excel');
+
+        Route::get(
+            '/absensi/pdf',
+            [ReportController::class, 'attendancePdf']
+        )->name('attendance.pdf');
+
+
+        Route::get(
+            '/keterlambatan',
+            [ReportController::class, 'lateness']
+        )->name('lateness');
+
+        Route::get(
+            '/keterlambatan/excel',
+            [ReportController::class, 'latenessExcel']
+        )->name('lateness.excel');
+
+        Route::get(
+            '/keterlambatan/pdf',
+            [ReportController::class, 'latenessPdf']
+        )->name('lateness.pdf');
+
+
+        Route::get(
+            '/lembur',
+            [ReportController::class, 'overtime']
+        )->name('overtime');
+
+        Route::get(
+            '/lembur/excel',
+            [ReportController::class, 'overtimeExcel']
+        )->name('overtime.excel');
+
+        Route::get(
+            '/lembur/pdf',
+            [ReportController::class, 'overtimePdf']
+        )->name('overtime.pdf');
+
+
+        Route::get(
+            '/payroll',
+            [ReportController::class, 'payroll']
+        )->name('payroll');
+
+        Route::get(
+            '/payroll/excel',
+            [ReportController::class, 'payrollExcel']
+        )->name('payroll.excel');
+
+        Route::get(
+            '/payroll/pdf',
+            [ReportController::class, 'payrollPdf']
+        )->name('payroll.pdf');
+
+
+        Route::get(
+            '/rekap-kehadiran',
+            [ReportController::class, 'attendanceRecap']
+        )->name('attendance.recap');
+
+        Route::get(
+            '/rekap-kehadiran/excel',
+            [ReportController::class, 'attendanceRecapExcel']
+        )->name('attendance.recap.excel');
+
+        Route::get(
+            '/rekap-kehadiran/pdf',
+            [ReportController::class, 'attendanceRecapPdf']
+        )->name('attendance.recap.pdf');
+
+    });
+
+
+/*
+|--------------------------------------------------------------------------
+| OWNER - LAPORAN
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('/owner/laporan')
+    ->name('owner.reports.')
+    ->middleware([
+        'auth',
+        'role:owner',
+    ])
+    ->group(function () {
+
+        Route::get(
+            '/absensi',
+            [ReportController::class, 'attendance']
+        )->name('attendance');
+
+        Route::get(
+            '/absensi/excel',
+            [ReportController::class, 'attendanceExcel']
+        )->name('attendance.excel');
+
+        Route::get(
+            '/absensi/pdf',
+            [ReportController::class, 'attendancePdf']
+        )->name('attendance.pdf');
+
+
+        Route::get(
+            '/keterlambatan',
+            [ReportController::class, 'lateness']
+        )->name('lateness');
+
+        Route::get(
+            '/keterlambatan/excel',
+            [ReportController::class, 'latenessExcel']
+        )->name('lateness.excel');
+
+        Route::get(
+            '/keterlambatan/pdf',
+            [ReportController::class, 'latenessPdf']
+        )->name('lateness.pdf');
+
+
+        Route::get(
+            '/lembur',
+            [ReportController::class, 'overtime']
+        )->name('overtime');
+
+        Route::get(
+            '/lembur/excel',
+            [ReportController::class, 'overtimeExcel']
+        )->name('overtime.excel');
+
+        Route::get(
+            '/lembur/pdf',
+            [ReportController::class, 'overtimePdf']
+        )->name('overtime.pdf');
+
+
+        Route::get(
+            '/payroll',
+            [ReportController::class, 'payroll']
+        )->name('payroll');
+
+        Route::get(
+            '/payroll/excel',
+            [ReportController::class, 'payrollExcel']
+        )->name('payroll.excel');
+
+        Route::get(
+            '/payroll/pdf',
+            [ReportController::class, 'payrollPdf']
+        )->name('payroll.pdf');
+
+
+        Route::get(
+            '/rekap-kehadiran',
+            [ReportController::class, 'attendanceRecap']
+        )->name('attendance.recap');
+
+        Route::get(
+            '/rekap-kehadiran/excel',
+            [ReportController::class, 'attendanceRecapExcel']
+        )->name('attendance.recap.excel');
+
+        Route::get(
+            '/rekap-kehadiran/pdf',
+            [ReportController::class, 'attendanceRecapPdf']
+        )->name('attendance.recap.pdf');
+
+    });
 
 
 /*
@@ -1206,7 +1918,6 @@ Route::middleware([
             ]
         )->name('leave.index');
 
-
         Route::get(
             '/cuti/ajukan',
             [
@@ -1214,7 +1925,6 @@ Route::middleware([
                 'create',
             ]
         )->name('leave.create');
-
 
         Route::post(
             '/cuti',
@@ -1224,7 +1934,6 @@ Route::middleware([
             ]
         )->name('leave.store');
 
-
         Route::get(
             '/cuti/{leaveRequest}',
             [
@@ -1232,7 +1941,6 @@ Route::middleware([
                 'show',
             ]
         )->name('leave.show');
-
 
         Route::post(
             '/cuti/{leaveRequest}/batal',
@@ -1257,13 +1965,6 @@ Route::middleware([
             ]
         )->name('payroll.index');
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | DETAIL PAYROLL SAYA
-        |--------------------------------------------------------------------------
-        */
-
         Route::get(
             '/payroll/{payroll}',
             [
@@ -1271,13 +1972,6 @@ Route::middleware([
                 'show',
             ]
         )->name('payroll.show');
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | SLIP GAJI SAYA
-        |--------------------------------------------------------------------------
-        */
 
         Route::get(
             '/payroll/{payroll}/slip',

@@ -1,5 +1,18 @@
 @extends('layouts.admin')
 
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | Role & Route Prefix
+    |--------------------------------------------------------------------------
+    */
+    $role = auth()->user()->role ?? 'employee';
+
+    $overtimeRoutePrefix = request()->routeIs('hr.overtime.*')
+        ? 'hr.overtime'
+        : 'admin.overtime';
+@endphp
+
 @section('title', 'Daftar Lembur')
 
 @section('content')
@@ -47,7 +60,7 @@
 
         <form
             method="GET"
-            action="{{ route('admin.overtime.index') }}"
+            action="{{ route($overtimeRoutePrefix . '.index') }}"
             class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5"
         >
 
@@ -181,6 +194,7 @@
             {{-- Tombol --}}
             <div class="flex items-end gap-2 lg:col-span-5">
 
+                {{-- Filter --}}
                 <button
                     type="submit"
                     class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
@@ -188,8 +202,10 @@
                     Filter
                 </button>
 
+
+                {{-- Reset --}}
                 <a
-                    href="{{ route('admin.overtime.index') }}"
+                    href="{{ route($overtimeRoutePrefix . '.index') }}"
                     class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
                 >
                     Reset
@@ -209,6 +225,7 @@
 
         {{-- Total --}}
         <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+
             <p class="text-sm font-medium text-gray-500">
                 Total Lembur
             </p>
@@ -216,11 +233,13 @@
             <p class="mt-2 text-2xl font-bold text-gray-900">
                 {{ $overtimes->count() }}
             </p>
+
         </div>
 
 
         {{-- Pending --}}
         <div class="rounded-2xl border border-yellow-200 bg-yellow-50 p-5 shadow-sm">
+
             <p class="text-sm font-medium text-yellow-700">
                 Menunggu Persetujuan
             </p>
@@ -228,11 +247,13 @@
             <p class="mt-2 text-2xl font-bold text-yellow-800">
                 {{ $overtimes->where('status', \App\Models\Overtime::STATUS_PENDING)->count() }}
             </p>
+
         </div>
 
 
         {{-- Approved --}}
         <div class="rounded-2xl border border-green-200 bg-green-50 p-5 shadow-sm">
+
             <p class="text-sm font-medium text-green-700">
                 Disetujui
             </p>
@@ -240,6 +261,7 @@
             <p class="mt-2 text-2xl font-bold text-green-800">
                 {{ $overtimes->where('status', \App\Models\Overtime::STATUS_APPROVED)->count() }}
             </p>
+
         </div>
 
     </div>
@@ -251,6 +273,7 @@
     <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
 
         <div class="border-b border-gray-200 px-5 py-4">
+
             <h2 class="text-base font-semibold text-gray-900">
                 Data Lembur
             </h2>
@@ -258,6 +281,7 @@
             <p class="mt-1 text-xs text-gray-500">
                 Data lembur dibuat otomatis berdasarkan waktu absensi keluar.
             </p>
+
         </div>
 
 
@@ -322,9 +346,7 @@
 
                             {{-- Tanggal --}}
                             <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-700">
-
                                 {{ $overtime->overtime_date?->format('d/m/Y') ?? '-' }}
-
                             </td>
 
 
@@ -336,9 +358,11 @@
                                 </div>
 
                                 @if($overtime->employee?->employee_code)
+
                                     <div class="text-xs text-gray-500">
                                         {{ $overtime->employee->employee_code }}
                                     </div>
+
                                 @endif
 
                             </td>
@@ -346,9 +370,7 @@
 
                             {{-- Departemen --}}
                             <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-600">
-
                                 {{ $overtime->employee?->departmentRelation?->name ?? '-' }}
-
                             </td>
 
 
@@ -480,7 +502,7 @@
                             <td class="whitespace-nowrap px-5 py-4 text-right">
 
                                 <a
-                                    href="{{ route('admin.overtime.show', $overtime) }}"
+                                    href="{{ route($overtimeRoutePrefix . '.show', $overtime) }}"
                                     class="inline-flex items-center rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700"
                                 >
                                     Detail

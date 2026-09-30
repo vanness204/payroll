@@ -3,7 +3,7 @@
     |--------------------------------------------------------------------------
     | ABSENSIPRO - ROLE BASED SIDEBAR
     |--------------------------------------------------------------------------
-    | Role yang digunakan:
+    | Role:
     | admin
     | hr
     | manager
@@ -24,9 +24,10 @@
 
     $roleName = $roleNames[$role] ?? 'Employee';
 
+
     /*
     |--------------------------------------------------------------------------
-    | DASHBOARD BERDASARKAN ROLE
+    | DASHBOARD
     |--------------------------------------------------------------------------
     */
 
@@ -100,20 +101,14 @@
 
 
         {{-- =================================================
-             =================================================
              ADMIN
-             =================================================
         ================================================== --}}
         @if($role === 'admin')
 
             {{-- DASHBOARD --}}
             <a
                 href="{{ route('admin.dashboard') }}"
-                class="flex items-center gap-3
-                       px-3 py-2.5
-                       rounded-xl
-                       text-sm
-                       transition
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
                        {{ request()->routeIs('admin.dashboard')
                            ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
@@ -123,9 +118,7 @@
             </a>
 
 
-            {{-- =================================================
-                 MASTER DATA
-            ================================================== --}}
+            {{-- MASTER DATA --}}
             <div class="pt-5 pb-2 px-3">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     Master Data
@@ -144,13 +137,8 @@
                 <button
                     type="button"
                     @click="open = !open"
-                    class="w-full flex items-center justify-between
-                           gap-3 px-3 py-2.5 rounded-xl
-                           text-slate-300
-                           hover:bg-slate-900 hover:text-white
-                           transition"
+                    class="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-900 hover:text-white transition"
                 >
-
                     <div class="flex items-center gap-3">
                         <i data-lucide="users" class="w-5 h-5"></i>
                         <span class="text-sm">Karyawan</span>
@@ -161,7 +149,6 @@
                         class="w-4 h-4 transition-transform duration-200"
                         :class="{ 'rotate-180': open }"
                     ></i>
-
                 </button>
 
 
@@ -173,8 +160,7 @@
 
                     <a
                         href="{{ route('admin.employees.index') }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg
-                               text-sm transition
+                        class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition
                                {{ request()->routeIs('admin.employees.*')
                                    ? 'bg-blue-600 text-white'
                                    : 'text-slate-400 hover:bg-slate-900 hover:text-white' }}"
@@ -186,8 +172,7 @@
 
                     <a
                         href="{{ route('admin.employee-faces.index') }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg
-                               text-sm transition
+                        class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition
                                {{ request()->routeIs('admin.employee-faces.*')
                                    ? 'bg-blue-600 text-white'
                                    : 'text-slate-400 hover:bg-slate-900 hover:text-white' }}"
@@ -204,8 +189,7 @@
             {{-- DEPARTEMEN --}}
             <a
                 href="{{ route('admin.departments.index') }}"
-                class="flex items-center gap-3
-                       px-3 py-2.5 rounded-xl text-sm transition
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
                        {{ request()->routeIs('admin.departments.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
@@ -218,8 +202,7 @@
             {{-- SHIFT --}}
             <a
                 href="{{ route('admin.shifts.index') }}"
-                class="flex items-center gap-3
-                       px-3 py-2.5 rounded-xl text-sm transition
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
                        {{ request()->routeIs('admin.shifts.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
@@ -232,8 +215,7 @@
             {{-- JADWAL --}}
             <a
                 href="{{ route('admin.employee-schedules.index') }}"
-                class="flex items-center gap-3
-                       px-3 py-2.5 rounded-xl text-sm transition
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
                        {{ request()->routeIs('admin.employee-schedules.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
@@ -246,8 +228,7 @@
             {{-- LOKASI --}}
             <a
                 href="{{ route('admin.locations.index') }}"
-                class="flex items-center gap-3
-                       px-3 py-2.5 rounded-xl text-sm transition
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
                        {{ request()->routeIs('admin.locations.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
@@ -257,9 +238,7 @@
             </a>
 
 
-            {{-- =================================================
-                 ABSENSI
-            ================================================== --}}
+            {{-- ABSENSI --}}
             <div
                 x-data="{
                     open: {{ request()->routeIs('admin.attendance.*') ? 'true' : 'false' }}
@@ -270,10 +249,7 @@
                 <button
                     type="button"
                     @click="open = !open"
-                    class="w-full flex items-center justify-between
-                           gap-3 px-3 py-2.5 rounded-xl
-                           text-slate-300
-                           hover:bg-slate-900 hover:text-white"
+                    class="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-900 hover:text-white"
                 >
 
                     <div class="flex items-center gap-3">
@@ -324,9 +300,7 @@
             </div>
 
 
-            {{-- =================================================
-                 HR & PAYROLL
-            ================================================== --}}
+            {{-- HR & PAYROLL --}}
             <div class="pt-5 pb-2 px-3">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     HR & Payroll
@@ -360,19 +334,17 @@
             </a>
 
 
-            {{-- PAYROLL --}}
+            {{-- PAYROLL SUBMENU --}}
             <div
                 x-data="{
-                    open: {{ request()->routeIs('admin.employee-salaries.*') || request()->routeIs('admin.overtime-rules.*') || request()->routeIs('admin.payroll.*') ? 'true' : 'false' }}
+                    open: {{ request()->routeIs('admin.employee-salaries.*') || request()->routeIs(auth()->user()->role === 'hr' ? 'hr.overtime-rules.*' : 'admin.overtime-rules.*') || request()->routeIs($payrollRoutePrefix . '.*') ? 'true' : 'false' }}
                 }"
             >
 
                 <button
                     type="button"
                     @click="open = !open"
-                    class="w-full flex items-center justify-between
-                           gap-3 px-3 py-2.5 rounded-xl
-                           text-slate-300 hover:bg-slate-900 hover:text-white"
+                    class="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-900 hover:text-white"
                 >
 
                     <div class="flex items-center gap-3">
@@ -408,9 +380,9 @@
 
 
                     <a
-                        href="{{ route('admin.overtime-rules.index') }}"
+                        href="{{ route(auth()->user()->role === 'hr' ? 'hr.overtime-rules.index' : 'admin.overtime-rules.index') }}"
                         class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm
-                               {{ request()->routeIs('admin.overtime-rules.*')
+                               {{ request()->routeIs(auth()->user()->role === 'hr' ? 'hr.overtime-rules.*' : 'admin.overtime-rules.*')
                                    ? 'bg-blue-600 text-white'
                                    : 'text-slate-400 hover:bg-slate-900 hover:text-white' }}"
                     >
@@ -420,9 +392,9 @@
 
 
                     <a
-                        href="{{ route('admin.payroll.index') }}"
+                        href="{{ route($payrollRoutePrefix . '.index') }}"
                         class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm
-                               {{ request()->routeIs('admin.payroll.*')
+                               {{ request()->routeIs($payrollRoutePrefix . '.*')
                                    ? 'bg-blue-600 text-white'
                                    : 'text-slate-400 hover:bg-slate-900 hover:text-white' }}"
                     >
@@ -435,9 +407,7 @@
             </div>
 
 
-            {{-- =================================================
-                 LAPORAN
-            ================================================== --}}
+            {{-- LAPORAN --}}
             <div class="pt-5 pb-2 px-3">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     Laporan
@@ -507,11 +477,8 @@
         @endif
 
 
-
         {{-- =================================================
-             =================================================
              HR
-             =================================================
         ================================================== --}}
         @if($role === 'hr')
 
@@ -528,51 +495,54 @@
             </a>
 
 
-          {{-- DATA KARYAWAN --}}
-<div class="pt-5 pb-2 px-3">
-    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-        Data SDM
-    </p>
-</div>
+            {{-- DATA SDM --}}
+            <div class="pt-5 pb-2 px-3">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Data SDM
+                </p>
+            </div>
 
-
-<a
-    href="{{ route('hr.employees.index') }}"
-    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-           {{ request()->routeIs('hr.employees.*')
-               ? 'bg-blue-600 text-white'
-               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
->
-    <i data-lucide="users" class="w-5 h-5"></i>
-    <span>Data Karyawan</span>
-</a>
-
- <a
-    href="{{ route('hr.employee-faces.index') }}"
-    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-           {{ request()->routeIs('hr.employee-faces.*')
-               ? 'bg-blue-600 text-white'
-               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
->
-    <i data-lucide="scan-face" class="w-5 h-5"></i>
-    <span>Wajah Karyawan</span>
-</a>
-
-           <a
-    href="{{ route('hr.departments.index') }}"
-    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-           {{ request()->routeIs('hr.departments.*')
-               ? 'bg-blue-600 text-white'
-               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
->
-    <i data-lucide="building-2" class="w-5 h-5"></i>
-    <span>Departemen</span>
-</a>
 
             <a
-                href="{{ route('admin.shifts.index') }}"
+                href="{{ route('hr.employees.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.shifts.*')
+                       {{ request()->routeIs('hr.employees.*')
+                           ? 'bg-blue-600 text-white'
+                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+            >
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span>Data Karyawan</span>
+            </a>
+
+
+            <a
+                href="{{ route('hr.employee-faces.index') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+                       {{ request()->routeIs('hr.employee-faces.*')
+                           ? 'bg-blue-600 text-white'
+                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+            >
+                <i data-lucide="scan-face" class="w-5 h-5"></i>
+                <span>Wajah Karyawan</span>
+            </a>
+
+
+            <a
+                href="{{ route('hr.departments.index') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+                       {{ request()->routeIs('hr.departments.*')
+                           ? 'bg-blue-600 text-white'
+                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+            >
+                <i data-lucide="building-2" class="w-5 h-5"></i>
+                <span>Departemen</span>
+            </a>
+
+
+            <a
+                href="{{ route('hr.shifts.index') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+                       {{ request()->routeIs('hr.shifts.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -582,9 +552,9 @@
 
 
             <a
-                href="{{ route('admin.employee-schedules.index') }}"
+                href="{{ route('hr.employee-schedules.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.employee-schedules.*')
+                       {{ request()->routeIs('hr.employee-schedules.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -593,7 +563,19 @@
             </a>
 
 
-            {{-- ABSENSI --}}
+            <a
+                href="{{ route('hr.locations.index') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+                       {{ request()->routeIs('hr.locations.*')
+                           ? 'bg-blue-600 text-white'
+                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+            >
+                <i data-lucide="map-pin" class="w-5 h-5"></i>
+                <span>Lokasi</span>
+            </a>
+
+
+            {{-- KEHADIRAN --}}
             <div class="pt-5 pb-2 px-3">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     Kehadiran
@@ -602,9 +584,9 @@
 
 
             <a
-                href="{{ route('admin.attendance.index') }}"
+                href="{{ route('hr.attendance.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.attendance.index')
+                       {{ request()->routeIs('hr.attendance.index')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -614,9 +596,9 @@
 
 
             <a
-                href="{{ route('admin.attendance.face') }}"
+                href="{{ route('hr.attendance.face') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.attendance.face')
+                       {{ request()->routeIs('hr.attendance.face')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -625,7 +607,7 @@
             </a>
 
 
-            {{-- HR --}}
+            {{-- HR & PAYROLL --}}
             <div class="pt-5 pb-2 px-3">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     HR & Payroll
@@ -634,9 +616,9 @@
 
 
             <a
-                href="{{ route('admin.leave.index') }}"
+                href="{{ route('hr.leave.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.leave.*')
+                       {{ request()->routeIs('hr.leave.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -646,9 +628,9 @@
 
 
             <a
-                href="{{ route('admin.overtime.index') }}"
+                href="{{ route('hr.overtime.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.overtime.*')
+                       {{ request()->routeIs('hr.overtime.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -658,9 +640,9 @@
 
 
             <a
-                href="{{ route('admin.employee-salaries.index') }}"
+                href="{{ route('hr.employee-salaries.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.employee-salaries.*')
+                       {{ request()->routeIs('hr.employee-salaries.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -670,9 +652,21 @@
 
 
             <a
-                href="{{ route('admin.payroll.index') }}"
+                href="{{ route('hr.overtime-rules.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.payroll.*')
+                       {{ request()->routeIs('hr.overtime-rules.*')
+                           ? 'bg-blue-600 text-white'
+                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+            >
+                <i data-lucide="settings-2" class="w-5 h-5"></i>
+                <span>Aturan Lembur</span>
+            </a>
+
+
+            <a
+                href="{{ route('hr.payroll.index') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+                       {{ request()->routeIs('hr.payroll.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -690,9 +684,9 @@
 
 
             <a
-                href="{{ route('admin.reports.attendance') }}"
+                href="{{ route('hr.reports.attendance') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.reports.attendance')
+                       {{ request()->routeIs('hr.reports.attendance')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -702,9 +696,9 @@
 
 
             <a
-                href="{{ route('admin.reports.lateness') }}"
+                href="{{ route('hr.reports.lateness') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.reports.lateness')
+                       {{ request()->routeIs('hr.reports.lateness')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -714,9 +708,9 @@
 
 
             <a
-                href="{{ route('admin.reports.overtime') }}"
+                href="{{ route('hr.reports.overtime') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.reports.overtime')
+                       {{ request()->routeIs('hr.reports.overtime')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -726,9 +720,21 @@
 
 
             <a
-                href="{{ route('admin.reports.attendance.recap') }}"
+                href="{{ route('hr.reports.payroll') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.reports.attendance.recap')
+                       {{ request()->routeIs('hr.reports.payroll')
+                           ? 'bg-blue-600 text-white'
+                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+            >
+                <i data-lucide="wallet-cards" class="w-5 h-5"></i>
+                <span>Laporan Payroll</span>
+            </a>
+
+
+            <a
+                href="{{ route('hr.reports.attendance.recap') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+                       {{ request()->routeIs('hr.reports.attendance.recap')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -739,11 +745,8 @@
         @endif
 
 
-
         {{-- =================================================
-             =================================================
              MANAGER
-             =================================================
         ================================================== --}}
         @if($role === 'manager')
 
@@ -760,6 +763,7 @@
             </a>
 
 
+            {{-- MONITORING --}}
             <div class="pt-5 pb-2 px-3">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     Monitoring
@@ -767,11 +771,10 @@
             </div>
 
 
-            {{-- ABSENSI --}}
             <a
-                href="{{ route('admin.attendance.index') }}"
+                href="{{ route('manager.attendance.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.attendance.index')
+                       {{ request()->routeIs('manager.attendance.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -780,19 +783,7 @@
             </a>
 
 
-            {{-- JADWAL --}}
-            <a
-                href="{{ route('admin.employee-schedules.index') }}"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.employee-schedules.*')
-                           ? 'bg-blue-600 text-white'
-                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
-            >
-                <i data-lucide="calendar-days" class="w-5 h-5"></i>
-                <span>Jadwal Karyawan</span>
-            </a>
-
-
+            {{-- SDM --}}
             <div class="pt-5 pb-2 px-3">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     SDM
@@ -800,11 +791,10 @@
             </div>
 
 
-            {{-- CUTI --}}
             <a
-                href="{{ route('admin.leave.index') }}"
+                href="{{ route('manager.leave.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.leave.*')
+                       {{ request()->routeIs('manager.leave.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -813,16 +803,35 @@
             </a>
 
 
-            {{-- LEMBUR --}}
             <a
-                href="{{ route('admin.overtime.index') }}"
+                href="{{ route('manager.overtime.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.overtime.*')
+                       {{ request()->routeIs('manager.overtime.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
                 <i data-lucide="timer" class="w-5 h-5"></i>
                 <span>Lembur</span>
+            </a>
+
+
+            {{-- PAYROLL --}}
+            <div class="pt-5 pb-2 px-3">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Payroll
+                </p>
+            </div>
+
+
+            <a
+                href="{{ route('manager.payroll.index') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+                       {{ request()->routeIs('manager.payroll.*')
+                           ? 'bg-blue-600 text-white'
+                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+            >
+                <i data-lucide="calculator" class="w-5 h-5"></i>
+                <span>Payroll</span>
             </a>
 
 
@@ -835,9 +844,9 @@
 
 
             <a
-                href="{{ route('admin.reports.attendance') }}"
+                href="{{ route('manager.reports.attendance') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.reports.attendance')
+                       {{ request()->routeIs('manager.reports.attendance')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -847,9 +856,9 @@
 
 
             <a
-                href="{{ route('admin.reports.lateness') }}"
+                href="{{ route('manager.reports.lateness') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.reports.lateness')
+                       {{ request()->routeIs('manager.reports.lateness')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -859,9 +868,9 @@
 
 
             <a
-                href="{{ route('admin.reports.overtime') }}"
+                href="{{ route('manager.reports.overtime') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.reports.overtime')
+                       {{ request()->routeIs('manager.reports.overtime')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -871,9 +880,21 @@
 
 
             <a
-                href="{{ route('admin.reports.attendance.recap') }}"
+                href="{{ route('manager.reports.payroll') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.reports.attendance.recap')
+                       {{ request()->routeIs('manager.reports.payroll')
+                           ? 'bg-blue-600 text-white'
+                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+            >
+                <i data-lucide="wallet-cards" class="w-5 h-5"></i>
+                <span>Laporan Payroll</span>
+            </a>
+
+
+            <a
+                href="{{ route('manager.reports.attendance.recap') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+                       {{ request()->routeIs('manager.reports.attendance.recap')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -884,11 +905,8 @@
         @endif
 
 
-
         {{-- =================================================
-             =================================================
              OWNER
-             =================================================
         ================================================== --}}
         @if($role === 'owner')
 
@@ -905,6 +923,7 @@
             </a>
 
 
+            {{-- MONITORING --}}
             <div class="pt-5 pb-2 px-3">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     Monitoring Perusahaan
@@ -913,9 +932,9 @@
 
 
             <a
-                href="{{ route('admin.attendance.index') }}"
+                href="{{ route('owner.attendance.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.attendance.index')
+                       {{ request()->routeIs('owner.attendance.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -924,29 +943,18 @@
             </a>
 
 
-            <a
-                href="{{ route('admin.departments.index') }}"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.departments.*')
-                           ? 'bg-blue-600 text-white'
-                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
-            >
-                <i data-lucide="building-2" class="w-5 h-5"></i>
-                <span>Departemen</span>
-            </a>
-
-
+            {{-- PAYROLL --}}
             <div class="pt-5 pb-2 px-3">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    HR & Payroll
+                    Payroll
                 </p>
             </div>
 
 
             <a
-                href="{{ route('admin.payroll.index') }}"
+                href="{{ route('owner.payroll.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.payroll.*')
+                       {{ request()->routeIs('owner.payroll.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -955,18 +963,7 @@
             </a>
 
 
-            <a
-                href="{{ route('admin.employee-salaries.index') }}"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.employee-salaries.*')
-                           ? 'bg-blue-600 text-white'
-                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
-            >
-                <i data-lucide="badge-dollar-sign" class="w-5 h-5"></i>
-                <span>Gaji Karyawan</span>
-            </a>
-
-
+            {{-- LAPORAN --}}
             <div class="pt-5 pb-2 px-3">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     Laporan
@@ -975,9 +972,9 @@
 
 
             <a
-                href="{{ route('admin.reports.attendance') }}"
+                href="{{ route('owner.reports.attendance') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.reports.attendance')
+                       {{ request()->routeIs('owner.reports.attendance')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -987,9 +984,21 @@
 
 
             <a
-                href="{{ route('admin.reports.overtime') }}"
+                href="{{ route('owner.reports.lateness') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.reports.overtime')
+                       {{ request()->routeIs('owner.reports.lateness')
+                           ? 'bg-blue-600 text-white'
+                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+            >
+                <i data-lucide="clock-alert" class="w-5 h-5"></i>
+                <span>Keterlambatan</span>
+            </a>
+
+
+            <a
+                href="{{ route('owner.reports.overtime') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+                       {{ request()->routeIs('owner.reports.overtime')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -999,9 +1008,9 @@
 
 
             <a
-                href="{{ route('admin.reports.payroll') }}"
+                href="{{ route('owner.reports.payroll') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.reports.payroll')
+                       {{ request()->routeIs('owner.reports.payroll')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -1011,9 +1020,9 @@
 
 
             <a
-                href="{{ route('admin.reports.attendance.recap') }}"
+                href="{{ route('owner.reports.attendance.recap') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.reports.attendance.recap')
+                       {{ request()->routeIs('owner.reports.attendance.recap')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -1024,11 +1033,8 @@
         @endif
 
 
-
         {{-- =================================================
-             =================================================
              EMPLOYEE
-             =================================================
         ================================================== --}}
         @if($role === 'employee')
 
@@ -1045,6 +1051,7 @@
             </a>
 
 
+            {{-- KEHADIRAN --}}
             <div class="pt-5 pb-2 px-3">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     Kehadiran Saya
@@ -1052,11 +1059,10 @@
             </div>
 
 
-            {{-- ABSENSI WAJAH --}}
             <a
-                href="{{ route('admin.attendance.face') }}"
+                href="{{ route('employee.attendance') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.attendance.face')
+                       {{ request()->routeIs('employee.attendance')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -1065,11 +1071,10 @@
             </a>
 
 
-            {{-- JADWAL --}}
             <a
-                href="{{ route('admin.employee-schedules.index') }}"
+                href="{{ route('employee.schedule') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.employee-schedules.*')
+                       {{ request()->routeIs('employee.schedule')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -1078,11 +1083,10 @@
             </a>
 
 
-            {{-- RIWAYAT --}}
             <a
-                href="{{ route('admin.attendance.index') }}"
+                href="{{ route('employee.history') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.attendance.index')
+                       {{ request()->routeIs('employee.history')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -1091,6 +1095,7 @@
             </a>
 
 
+            {{-- PENGAJUAN --}}
             <div class="pt-5 pb-2 px-3">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     Pengajuan
@@ -1098,11 +1103,10 @@
             </div>
 
 
-            {{-- CUTI --}}
             <a
-                href="{{ route('admin.leave.index') }}"
+                href="{{ route('employee.leave.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.leave.*')
+                       {{ request()->routeIs('employee.leave.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
@@ -1111,19 +1115,7 @@
             </a>
 
 
-            {{-- LEMBUR --}}
-            <a
-                href="{{ route('admin.overtime.index') }}"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.overtime.*')
-                           ? 'bg-blue-600 text-white'
-                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
-            >
-                <i data-lucide="timer" class="w-5 h-5"></i>
-                <span>Pengajuan Lembur</span>
-            </a>
-
-
+            {{-- PAYROLL --}}
             <div class="pt-5 pb-2 px-3">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     Penghasilan
@@ -1131,16 +1123,35 @@
             </div>
 
 
-            {{-- SLIP GAJI --}}
             <a
-                href="{{ route('admin.employee-salaries.index') }}"
+                href="{{ route('employee.payroll.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.employee-salaries.*')
+                       {{ request()->routeIs('employee.payroll.*')
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
             >
                 <i data-lucide="wallet-cards" class="w-5 h-5"></i>
                 <span>Slip Gaji</span>
+            </a>
+
+
+            {{-- PROFIL --}}
+            <div class="pt-5 pb-2 px-3">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Akun
+                </p>
+            </div>
+
+
+            <a
+                href="{{ route('employee.profile') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+                       {{ request()->routeIs('employee.profile')
+                           ? 'bg-blue-600 text-white'
+                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+            >
+                <i data-lucide="user-round" class="w-5 h-5"></i>
+                <span>Profil</span>
             </a>
 
         @endif
@@ -1149,15 +1160,14 @@
 
 
     {{-- =====================================================
-         USER ROLE INFO
+         USER INFO
     ====================================================== --}}
     <div class="px-4 py-4 border-t border-slate-800 shrink-0">
 
         <div class="flex items-center gap-3 px-3 py-2">
 
             <div
-                class="w-9 h-9
-                       rounded-full
+                class="w-9 h-9 rounded-full
                        bg-blue-600/20
                        text-blue-400
                        flex items-center justify-center
@@ -1195,9 +1205,7 @@
     class="lg:hidden"
 >
 
-    {{-- =====================================================
-         OVERLAY
-    ====================================================== --}}
+    {{-- OVERLAY --}}
     <div
         x-show="mobileSidebar"
         x-transition.opacity
@@ -1206,9 +1214,7 @@
     ></div>
 
 
-    {{-- =====================================================
-         MOBILE DRAWER
-    ====================================================== --}}
+    {{-- DRAWER --}}
     <aside
         x-show="mobileSidebar"
         x-transition:enter="transition ease-out duration-300"
@@ -1260,12 +1266,9 @@
             <button
                 type="button"
                 @click="mobileSidebar = false"
-                class="w-9 h-9 rounded-lg
-                       flex items-center justify-center
-                       text-slate-400
-                       hover:bg-slate-900
-                       hover:text-white
-                       transition"
+                class="w-9 h-9 rounded-lg flex items-center justify-center
+                       text-slate-400 hover:bg-slate-900
+                       hover:text-white transition"
             >
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
@@ -1280,15 +1283,11 @@
                    overflow-y-auto"
         >
 
-            {{-- =================================================
-                 DASHBOARD
-            ================================================== --}}
+            {{-- DASHBOARD --}}
             <a
                 href="{{ route($dashboardRoute) }}"
                 @click="mobileSidebar = false"
-                class="flex items-center gap-3
-                       px-3 py-2.5 rounded-xl
-                       text-sm transition
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
                        {{ request()->routeIs($dashboardRoute)
                            ? 'bg-blue-600 text-white'
                            : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
@@ -1455,10 +1454,36 @@
 
 
                 <a
-                    href="{{ route('admin.payroll.index') }}"
+                    href="{{ route('admin.employee-salaries.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.payroll.*')
+                           {{ request()->routeIs('admin.employee-salaries.*')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="badge-dollar-sign" class="w-5 h-5"></i>
+                    <span>Gaji Karyawan</span>
+                </a>
+
+
+                <a
+                    href="{{ route(auth()->user()->role === 'hr' ? 'hr.overtime-rules.index' : 'admin.overtime-rules.index') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs(auth()->user()->role === 'hr' ? 'hr.overtime-rules.*' : 'admin.overtime-rules.*')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="settings-2" class="w-5 h-5"></i>
+                    <span>Aturan Lembur</span>
+                </a>
+
+
+                <a
+                    href="{{ route($payrollRoutePrefix . '.index') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs($payrollRoutePrefix . '.*')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1553,29 +1578,30 @@
                 </div>
 
 
-              <a
-    href="{{ route('hr.employees.index') }}"
-    @click="mobileSidebar = false"
-    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-           {{ request()->routeIs('hr.employees.*')
-               ? 'bg-blue-600 text-white'
-               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
->
-    <i data-lucide="users" class="w-5 h-5"></i>
-    <span>Data Karyawan</span>
-</a>
+                <a
+                    href="{{ route('hr.employees.index') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs('hr.employees.*')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span>Data Karyawan</span>
+                </a>
+
 
                 <a
-    href="{{ route('hr.employee-faces.index') }}"
-    @click="mobileSidebar = false"
-    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-           {{ request()->routeIs('hr.employee-faces.*')
-               ? 'bg-blue-600 text-white'
-               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
->
-    <i data-lucide="scan-face" class="w-5 h-5"></i>
-    <span>Wajah Karyawan</span>
-</a>
+                    href="{{ route('hr.employee-faces.index') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs('hr.employee-faces.*')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="scan-face" class="w-5 h-5"></i>
+                    <span>Wajah Karyawan</span>
+                </a>
 
 
                 <a
@@ -1592,10 +1618,10 @@
 
 
                 <a
-                    href="{{ route('admin.shifts.index') }}"
+                    href="{{ route('hr.shifts.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.shifts.*')
+                           {{ request()->routeIs('hr.shifts.*')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1605,15 +1631,28 @@
 
 
                 <a
-                    href="{{ route('admin.employee-schedules.index') }}"
+                    href="{{ route('hr.employee-schedules.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.employee-schedules.*')
+                           {{ request()->routeIs('hr.employee-schedules.*')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
                     <i data-lucide="calendar-days" class="w-5 h-5"></i>
                     <span>Jadwal Karyawan</span>
+                </a>
+
+
+                <a
+                    href="{{ route('hr.locations.index') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs('hr.locations.*')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="map-pin" class="w-5 h-5"></i>
+                    <span>Lokasi</span>
                 </a>
 
 
@@ -1625,10 +1664,10 @@
 
 
                 <a
-                    href="{{ route('admin.attendance.index') }}"
+                    href="{{ route('hr.attendance.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.attendance.index')
+                           {{ request()->routeIs('hr.attendance.index')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1638,10 +1677,10 @@
 
 
                 <a
-                    href="{{ route('admin.attendance.face') }}"
+                    href="{{ route('hr.attendance.face') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.attendance.face')
+                           {{ request()->routeIs('hr.attendance.face')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1658,10 +1697,10 @@
 
 
                 <a
-                    href="{{ route('admin.leave.index') }}"
+                    href="{{ route('hr.leave.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.leave.*')
+                           {{ request()->routeIs('hr.leave.*')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1671,10 +1710,10 @@
 
 
                 <a
-                    href="{{ route('admin.overtime.index') }}"
+                    href="{{ route('hr.overtime.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.overtime.*')
+                           {{ request()->routeIs('hr.overtime.*')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1684,10 +1723,10 @@
 
 
                 <a
-                    href="{{ route('admin.employee-salaries.index') }}"
+                    href="{{ route('hr.employee-salaries.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.employee-salaries.*')
+                           {{ request()->routeIs('hr.employee-salaries.*')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1697,15 +1736,100 @@
 
 
                 <a
-                    href="{{ route('admin.payroll.index') }}"
+                    href="{{ route('hr.overtime-rules.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.payroll.*')
+                           {{ request()->routeIs('hr.overtime-rules.*')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="settings-2" class="w-5 h-5"></i>
+                    <span>Aturan Lembur</span>
+                </a>
+
+
+                <a
+                    href="{{ route('hr.payroll.index') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs('hr.payroll.*')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
                     <i data-lucide="calculator" class="w-5 h-5"></i>
                     <span>Payroll</span>
+                </a>
+
+
+                <div class="pt-5 pb-2 px-3">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        Laporan HR
+                    </p>
+                </div>
+
+
+                <a
+                    href="{{ route('hr.reports.attendance') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs('hr.reports.attendance')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                    <span>Laporan Absensi</span>
+                </a>
+
+
+                <a
+                    href="{{ route('hr.reports.lateness') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs('hr.reports.lateness')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="clock-alert" class="w-5 h-5"></i>
+                    <span>Keterlambatan</span>
+                </a>
+
+
+                <a
+                    href="{{ route('hr.reports.overtime') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs('hr.reports.overtime')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="timer-reset" class="w-5 h-5"></i>
+                    <span>Laporan Lembur</span>
+                </a>
+
+
+                <a
+                    href="{{ route('hr.reports.payroll') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs('hr.reports.payroll')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="wallet-cards" class="w-5 h-5"></i>
+                    <span>Laporan Payroll</span>
+                </a>
+
+
+                <a
+                    href="{{ route('hr.reports.attendance.recap') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs('hr.reports.attendance.recap')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="chart-no-axes-column" class="w-5 h-5"></i>
+                    <span>Rekap Kehadiran</span>
                 </a>
 
             @endif
@@ -1724,28 +1848,15 @@
 
 
                 <a
-                    href="{{ route('admin.attendance.index') }}"
+                    href="{{ route('manager.attendance.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.attendance.index')
+                           {{ request()->routeIs('manager.attendance.*')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
                     <i data-lucide="clipboard-check" class="w-5 h-5"></i>
                     <span>Monitoring Absensi</span>
-                </a>
-
-
-                <a
-                    href="{{ route('admin.employee-schedules.index') }}"
-                    @click="mobileSidebar = false"
-                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.employee-schedules.*')
-                               ? 'bg-blue-600 text-white'
-                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
-                >
-                    <i data-lucide="calendar-days" class="w-5 h-5"></i>
-                    <span>Jadwal Karyawan</span>
                 </a>
 
 
@@ -1757,10 +1868,10 @@
 
 
                 <a
-                    href="{{ route('admin.leave.index') }}"
+                    href="{{ route('manager.leave.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.leave.*')
+                           {{ request()->routeIs('manager.leave.*')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1770,15 +1881,35 @@
 
 
                 <a
-                    href="{{ route('admin.overtime.index') }}"
+                    href="{{ route('manager.overtime.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.overtime.*')
+                           {{ request()->routeIs('manager.overtime.*')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
                     <i data-lucide="timer" class="w-5 h-5"></i>
                     <span>Lembur</span>
+                </a>
+
+
+                <div class="pt-5 pb-2 px-3">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        Payroll
+                    </p>
+                </div>
+
+
+                <a
+                    href="{{ route('manager.payroll.index') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs('manager.payroll.*')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="calculator" class="w-5 h-5"></i>
+                    <span>Payroll</span>
                 </a>
 
 
@@ -1790,10 +1921,10 @@
 
 
                 <a
-                    href="{{ route('admin.reports.attendance') }}"
+                    href="{{ route('manager.reports.attendance') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.reports.attendance')
+                           {{ request()->routeIs('manager.reports.attendance')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1803,10 +1934,10 @@
 
 
                 <a
-                    href="{{ route('admin.reports.lateness') }}"
+                    href="{{ route('manager.reports.lateness') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.reports.lateness')
+                           {{ request()->routeIs('manager.reports.lateness')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1816,10 +1947,10 @@
 
 
                 <a
-                    href="{{ route('admin.reports.overtime') }}"
+                    href="{{ route('manager.reports.overtime') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.reports.overtime')
+                           {{ request()->routeIs('manager.reports.overtime')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1829,10 +1960,23 @@
 
 
                 <a
-                    href="{{ route('admin.reports.attendance.recap') }}"
+                    href="{{ route('manager.reports.payroll') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.reports.attendance.recap')
+                           {{ request()->routeIs('manager.reports.payroll')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="wallet-cards" class="w-5 h-5"></i>
+                    <span>Laporan Payroll</span>
+                </a>
+
+
+                <a
+                    href="{{ route('manager.reports.attendance.recap') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs('manager.reports.attendance.recap')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1856,28 +2000,15 @@
 
 
                 <a
-                    href="{{ route('admin.attendance.index') }}"
+                    href="{{ route('owner.attendance.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.attendance.index')
+                           {{ request()->routeIs('owner.attendance.*')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
                     <i data-lucide="clipboard-check" class="w-5 h-5"></i>
                     <span>Monitoring Absensi</span>
-                </a>
-
-
-                <a
-                    href="{{ route('admin.departments.index') }}"
-                    @click="mobileSidebar = false"
-                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.departments.*')
-                               ? 'bg-blue-600 text-white'
-                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
-                >
-                    <i data-lucide="building-2" class="w-5 h-5"></i>
-                    <span>Departemen</span>
                 </a>
 
 
@@ -1889,28 +2020,15 @@
 
 
                 <a
-                    href="{{ route('admin.payroll.index') }}"
+                    href="{{ route('owner.payroll.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.payroll.*')
+                           {{ request()->routeIs('owner.payroll.*')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
                     <i data-lucide="calculator" class="w-5 h-5"></i>
                     <span>Payroll</span>
-                </a>
-
-
-                <a
-                    href="{{ route('admin.employee-salaries.index') }}"
-                    @click="mobileSidebar = false"
-                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.employee-salaries.*')
-                               ? 'bg-blue-600 text-white'
-                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
-                >
-                    <i data-lucide="badge-dollar-sign" class="w-5 h-5"></i>
-                    <span>Gaji Karyawan</span>
                 </a>
 
 
@@ -1922,10 +2040,10 @@
 
 
                 <a
-                    href="{{ route('admin.reports.attendance') }}"
+                    href="{{ route('owner.reports.attendance') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.reports.attendance')
+                           {{ request()->routeIs('owner.reports.attendance')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1935,10 +2053,36 @@
 
 
                 <a
-                    href="{{ route('admin.reports.payroll') }}"
+                    href="{{ route('owner.reports.lateness') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.reports.payroll')
+                           {{ request()->routeIs('owner.reports.lateness')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="clock-alert" class="w-5 h-5"></i>
+                    <span>Keterlambatan</span>
+                </a>
+
+
+                <a
+                    href="{{ route('owner.reports.overtime') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs('owner.reports.overtime')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="timer-reset" class="w-5 h-5"></i>
+                    <span>Laporan Lembur</span>
+                </a>
+
+
+                <a
+                    href="{{ route('owner.reports.payroll') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs('owner.reports.payroll')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1948,10 +2092,10 @@
 
 
                 <a
-                    href="{{ route('admin.reports.attendance.recap') }}"
+                    href="{{ route('owner.reports.attendance.recap') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.reports.attendance.recap')
+                           {{ request()->routeIs('owner.reports.attendance.recap')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1975,10 +2119,10 @@
 
 
                 <a
-                    href="{{ route('admin.attendance.face') }}"
+                    href="{{ route('employee.attendance') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.attendance.face')
+                           {{ request()->routeIs('employee.attendance')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -1988,10 +2132,10 @@
 
 
                 <a
-                    href="{{ route('admin.employee-schedules.index') }}"
+                    href="{{ route('employee.schedule') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.employee-schedules.*')
+                           {{ request()->routeIs('employee.schedule')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -2001,10 +2145,10 @@
 
 
                 <a
-                    href="{{ route('admin.attendance.index') }}"
+                    href="{{ route('employee.history') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.attendance.index')
+                           {{ request()->routeIs('employee.history')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
@@ -2021,28 +2165,15 @@
 
 
                 <a
-                    href="{{ route('admin.leave.index') }}"
+                    href="{{ route('employee.leave.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.leave.*')
+                           {{ request()->routeIs('employee.leave.*')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
                     <i data-lucide="calendar-off" class="w-5 h-5"></i>
                     <span>Pengajuan Cuti</span>
-                </a>
-
-
-                <a
-                    href="{{ route('admin.overtime.index') }}"
-                    @click="mobileSidebar = false"
-                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.overtime.*')
-                               ? 'bg-blue-600 text-white'
-                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
-                >
-                    <i data-lucide="timer" class="w-5 h-5"></i>
-                    <span>Pengajuan Lembur</span>
                 </a>
 
 
@@ -2054,15 +2185,35 @@
 
 
                 <a
-                    href="{{ route('admin.employee-salaries.index') }}"
+                    href="{{ route('employee.payroll.index') }}"
                     @click="mobileSidebar = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
-                           {{ request()->routeIs('admin.employee-salaries.*')
+                           {{ request()->routeIs('employee.payroll.*')
                                ? 'bg-blue-600 text-white'
                                : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
                 >
                     <i data-lucide="wallet-cards" class="w-5 h-5"></i>
                     <span>Slip Gaji</span>
+                </a>
+
+
+                <div class="pt-5 pb-2 px-3">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        Akun
+                    </p>
+                </div>
+
+
+                <a
+                    href="{{ route('employee.profile') }}"
+                    @click="mobileSidebar = false"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm
+                           {{ request()->routeIs('employee.profile')
+                               ? 'bg-blue-600 text-white'
+                               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+                >
+                    <i data-lucide="user-round" class="w-5 h-5"></i>
+                    <span>Profil</span>
                 </a>
 
             @endif

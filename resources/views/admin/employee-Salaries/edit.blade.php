@@ -1,5 +1,16 @@
 @extends('layouts.admin')
 
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | Route Gaji Karyawan Berdasarkan Role
+    |--------------------------------------------------------------------------
+    */
+    $salaryRoutePrefix = auth()->user()->role === 'hr'
+        ? 'hr.employee-salaries'
+        : 'admin.employee-salaries';
+@endphp
+
 @section('title', 'Atur Gaji Karyawan')
 
 @section('content')
@@ -8,7 +19,7 @@
     {{-- Header --}}
     <div>
         <a
-            href="{{ route('admin.employee-salaries.index') }}"
+            href="{{ route($salaryRoutePrefix . '.index') }}"
             class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-indigo-600"
         >
             ← Kembali ke Gaji Karyawan
@@ -83,7 +94,7 @@
     {{-- Form --}}
     <form
         method="POST"
-        action="{{ route('admin.employee-salaries.update', $employee) }}"
+        action="{{ route($salaryRoutePrefix . '.update', $employee) }}"
         class="space-y-6"
     >
         @csrf
@@ -407,7 +418,7 @@
         <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
 
             <a
-                href="{{ route('admin.employee-salaries.index') }}"
+                href="{{ route($salaryRoutePrefix . '.index') }}"
                 class="rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-center text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
             >
                 Batal

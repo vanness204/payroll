@@ -2,6 +2,12 @@
 
 @section('content')
 
+@php
+    $attendanceRoutePrefix = request()->routeIs('hr.attendance.*')
+        ? 'hr.attendance'
+        : 'admin.attendance';
+@endphp
+
 <div class="space-y-6">
 
     {{-- HEADER --}}
@@ -23,9 +29,8 @@
     {{-- FILTER --}}
     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
 
-        <form
-            method="GET"
-            action="{{ route('admin.attendance.index') }}"
+        <form method="GET"
+            action="{{ route($attendanceRoutePrefix . '.index') }}"
             class="grid grid-cols-1 md:grid-cols-4 gap-4"
         >
 

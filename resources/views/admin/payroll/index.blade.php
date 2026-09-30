@@ -1,4 +1,40 @@
 @extends('layouts.admin')
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | Route Payroll Berdasarkan Role
+    |--------------------------------------------------------------------------
+    */
+    $payrollRoutePrefix = match (auth()->user()->role) {
+        'hr'      => 'hr.payroll',
+        'manager' => 'manager.payroll',
+        'owner'   => 'owner.payroll',
+        default   => 'admin.payroll',
+    };
+@endphp
+
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | Hak Akses Payroll
+    |--------------------------------------------------------------------------
+    */
+    $role = auth()->user()->role;
+
+    $canManagePayroll = in_array(
+        $role,
+        ['admin', 'hr'],
+        true
+    );
+
+    $canApprovePayroll = in_array(
+        $role,
+        ['admin', 'hr', 'manager'],
+        true
+    );
+
+    $canMarkAsPaid = $role === 'admin';
+@endphp
 
 @section('title', 'Dashboard Payroll')
 
@@ -433,7 +469,7 @@ $viewTotalLateDays =
 
 
     <a
-        href="{{ route('admin.payroll.index') }}"
+        href="{{ route($payrollRoutePrefix . '.index') }}"
         class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
     >
 
@@ -701,7 +737,7 @@ $viewTotalLateDays =
                     {{-- PREVIOUS MONTH --}}
 
                     <a
-                        href="{{ route('admin.payroll.index', [
+                        href="{{ route($payrollRoutePrefix . '.index', [
                             'week_start' => $calendarMonth
                                 ->copy()
                                 ->subMonth()
@@ -737,7 +773,7 @@ $viewTotalLateDays =
                     {{-- NEXT MONTH --}}
 
                     <a
-                        href="{{ route('admin.payroll.index', [
+                        href="{{ route($payrollRoutePrefix . '.index', [
                             'week_start' => $calendarMonth
                                 ->copy()
                                 ->addMonth()
@@ -901,7 +937,7 @@ $viewTotalLateDays =
 
 
                         <a
-                            href="{{ route('admin.payroll.index', array_filter([
+                            href="{{ route($payrollRoutePrefix . '.index', array_filter([
                                 'week_start' =>
                                     $dayWeekStart->format('Y-m-d'),
 
@@ -987,7 +1023,7 @@ $viewTotalLateDays =
                 <div class="border-t border-slate-200 p-3">
 
                     <a
-                        href="{{ route('admin.payroll.index', [
+                        href="{{ route($payrollRoutePrefix . '.index', [
                             'week_start' => now()
                                 ->startOfWeek(\Carbon\Carbon::MONDAY)
                                 ->format('Y-m-d'),
@@ -1484,6 +1520,8 @@ $viewTotalLateDays =
 
 
 
+@if($canManagePayroll)
+
 {{-- =========================================================
      BUAT PERIODE PAYROLL
 ========================================================== --}}
@@ -1517,7 +1555,7 @@ $viewTotalLateDays =
 
 
     <form
-        action="{{ route('admin.payroll.period.store') }}"
+        action="{{ route($payrollRoutePrefix . '.period.store') }}"
         method="POST"
         class="grid grid-cols-1 gap-4 md:grid-cols-2"
     >
@@ -1637,6 +1675,7 @@ $viewTotalLateDays =
 
 </div>
 
+@endif
 
 
 {{-- =========================================================
@@ -1822,7 +1861,7 @@ $viewTotalLateDays =
                         <td class="px-5 py-4 text-right">
 
                             <a
-                                href="{{ route('admin.payroll.index', array_filter([
+                                href="{{ route($payrollRoutePrefix . '.index', array_filter([
                                     'period_id' =>
                                         $period->id,
 
@@ -2004,7 +2043,9 @@ $viewTotalLateDays =
         <div class="flex flex-wrap gap-3 border-b border-slate-200 bg-slate-50/50 p-5">
 
 
-            {{-- HITUNG --}}
+            @if($canManagePayroll)
+
+{{-- HITUNG --}}
 
             @if(
                 in_array(
@@ -2018,7 +2059,7 @@ $viewTotalLateDays =
             )
 
                 <form
-                    action="{{ route('admin.payroll.calculate') }}"
+                    action="{{ route($payrollRoutePrefix . '.calculate') }}"
                     method="POST"
                     onsubmit="return confirm('Perhitungan payroll sebelumnya akan diganti. Lanjutkan?')"
                 >
@@ -2049,8 +2090,12 @@ $viewTotalLateDays =
 
             @endif
 
+@endif
 
-            {{-- APPROVE --}}
+
+@if($canApprovePayroll)
+
+{{-- APPROVE --}}
 
             @if(
                 $selectedPeriod->status
@@ -2058,7 +2103,7 @@ $viewTotalLateDays =
             )
 
                 <form
-                    action="{{ route('admin.payroll.approve') }}"
+                    action="{{ route($payrollRoutePrefix . '.approve') }}"
                     method="POST"
                     onsubmit="return confirm('Setujui payroll periode ini? Setelah disetujui payroll tidak dapat diedit.')"
                 >
@@ -2089,8 +2134,12 @@ $viewTotalLateDays =
 
             @endif
 
+@endif
 
-            {{-- BAYAR --}}
+
+@if($canMarkAsPaid)
+
+{{-- BAYAR --}}
 
             @if(
                 $selectedPeriod->status
@@ -2129,8 +2178,10 @@ $viewTotalLateDays =
 
             @endif
 
+@endif
 
-            {{-- LOCKED --}}
+
+{{-- LOCKED --}}
 
             @if(
                 $selectedPeriod->status
@@ -2606,7 +2657,7 @@ $viewTotalLateDays =
 
                                         <a
                                             href="{{ route(
-                                                'admin.payroll.show',
+                                                $payrollRoutePrefix . '.show',
                                                 $payroll->id
                                             ) }}"
                                             class="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
@@ -2626,7 +2677,7 @@ $viewTotalLateDays =
 
                                         <a
                                             href="{{ route(
-                                                'admin.payroll.slip',
+                                                $payrollRoutePrefix . '.slip',
                                                 $payroll->id
                                             ) }}"
                                             target="_blank"

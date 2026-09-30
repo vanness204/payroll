@@ -29,7 +29,7 @@
 
     $payrollRoute = Route::has('hr.payroll.index')
         ? 'hr.payroll.index'
-        : 'admin.payroll.index';
+        : 'hr.payroll.index';
 
 @endphp
 

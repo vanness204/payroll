@@ -11,6 +11,19 @@ use Illuminate\Support\Facades\Log;
 class EmployeeSalaryController extends Controller
 {
     /**
+     * Menentukan prefix route berdasarkan halaman yang sedang digunakan.
+     *
+     * HR  -> hr.employee-salaries
+     * Admin -> admin.employee-salaries
+     */
+    private function salaryRoutePrefix(): string
+    {
+        return request()->routeIs('hr.employee-salaries.*')
+            ? 'hr.employee-salaries'
+            : 'admin.employee-salaries';
+    }
+
+    /**
      * Daftar gaji karyawan.
      */
     public function index(Request $request)
@@ -178,8 +191,14 @@ class EmployeeSalaryController extends Controller
                 ]);
             });
 
+            /*
+             * Redirect mengikuti role/route yang digunakan.
+             *
+             * HR    -> /hr/gaji-karyawan
+             * Admin -> /admin/gaji-karyawan
+             */
             return redirect()
-                ->route('admin.employee-salaries.index')
+                ->route($this->salaryRoutePrefix() . '.index')
                 ->with(
                     'success',
                     'Data gaji karyawan berhasil disimpan.'

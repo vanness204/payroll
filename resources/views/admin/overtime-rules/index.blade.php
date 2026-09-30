@@ -1,4 +1,9 @@
 @extends('layouts.admin')
+@php
+    $overtimeRuleRoutePrefix = auth()->user()->role === 'hr'
+        ? 'hr.overtime-rules'
+        : 'admin.overtime-rules';
+@endphp
 
 @section('title', 'Aturan Lembur')
 
@@ -17,7 +22,7 @@
             </p>
         </div>
 
-        <a href="{{ route('admin.overtime-rules.create') }}"
+        <a href="{{ route($overtimeRuleRoutePrefix . '.create') }}"
            class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
             <i data-lucide="plus" class="h-4 w-4"></i>
             Tambah Aturan
@@ -58,7 +63,7 @@
                 <p class="mt-1 leading-6">
                     Tarif lembur dihitung berdasarkan gaji pokok harian
                     menggunakan rumus:
-                    <strong>Gaji Pokok × 25 ÷ 173</strong>.
+                    <strong>Gaji Pokok × 25 ÷  173</strong>.
                     Pengali lembur di bawah digunakan oleh sistem
                     berdasarkan jenis hari dan jumlah jam lembur.
                 </p>
@@ -173,13 +178,13 @@
 
                                 <div class="flex items-center justify-end gap-2">
 
-                                    <a href="{{ route('admin.overtime-rules.edit', $rule) }}"
+                                    <a href="{{ route($overtimeRuleRoutePrefix . '.edit', $rule) }}"
                                        class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                                         <i data-lucide="pencil" class="h-4 w-4"></i>
                                         Edit
                                     </a>
 
-                                    <form action="{{ route('admin.overtime-rules.destroy', $rule) }}"
+                                    <form action="{{ route($overtimeRuleRoutePrefix . '.destroy', $rule) }}"
                                           method="POST"
                                           onsubmit="return confirm('Yakin ingin menghapus aturan lembur ini?')">
 
@@ -219,7 +224,7 @@
                                         Silakan tambahkan aturan lembur terlebih dahulu.
                                     </p>
 
-                                    <a href="{{ route('admin.overtime-rules.create') }}"
+                                    <a href="{{ route($overtimeRuleRoutePrefix . '.create') }}"
                                        class="mt-4 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
                                         <i data-lucide="plus" class="h-4 w-4"></i>
                                         Tambah Aturan
@@ -251,3 +256,4 @@
     });
 </script>
 @endpush
+
