@@ -334,13 +334,36 @@
             </a>
 
 
-            {{-- PAYROLL SUBMENU --}}
-            <div
-                x-data="{
-                    open: {{ request()->routeIs('admin.employee-salaries.*') || request()->routeIs(auth()->user()->role === 'hr' ? 'hr.overtime-rules.*' : 'admin.overtime-rules.*') || request()->routeIs($payrollRoutePrefix . '.*') ? 'true' : 'false' }}
-                }"
-            >
+           {{-- PAYROLL SUBMENU --}}
+@php
+    $currentRole = auth()->user()->role ?? 'employee';
 
+    if ($currentRole === 'manager') {
+        $payrollRoutePrefix = 'manager.payroll';
+    } elseif ($currentRole === 'hr') {
+        $payrollRoutePrefix = 'hr.payroll';
+    } elseif ($currentRole === 'owner') {
+        $payrollRoutePrefix = 'owner.payroll';
+    } else {
+        $payrollRoutePrefix = 'admin.payroll';
+    }
+@endphp
+
+<div
+    x-data="{
+        open: {{
+            request()->routeIs('admin.employee-salaries.*')
+            || request()->routeIs(
+                $currentRole === 'hr'
+                    ? 'hr.overtime-rules.*'
+                    : 'admin.overtime-rules.*'
+            )
+            || request()->routeIs($payrollRoutePrefix . '.*')
+            ? 'true'
+            : 'false'
+        }}
+    }"
+>
                 <button
                     type="button"
                     @click="open = !open"
