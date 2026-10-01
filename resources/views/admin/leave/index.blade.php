@@ -9,12 +9,17 @@
     |--------------------------------------------------------------------------
     | ROUTE PREFIX
     |--------------------------------------------------------------------------
-    | HR  -> hr.leave.*
-    | Admin/Manager -> admin.leave.*
+    | Manager -> manager.leave.*
+    | HR      -> hr.leave.*
+    | Admin   -> admin.leave.*
     */
-    $leaveRoutePrefix = request()->routeIs('hr.leave.*')
-        ? 'hr.leave'
-        : 'admin.leave';
+    if (request()->routeIs('manager.leave.*')) {
+        $leaveRoutePrefix = 'manager.leave';
+    } elseif (request()->routeIs('hr.leave.*')) {
+        $leaveRoutePrefix = 'hr.leave';
+    } else {
+        $leaveRoutePrefix = 'admin.leave';
+    }
 
     /*
     |--------------------------------------------------------------------------
@@ -957,7 +962,7 @@
                                                        text-red-700
                                                        text-xs
                                                        font-semibold"
-                                            >
+                                                >
 
                                                 <i
                                                     data-lucide="x"

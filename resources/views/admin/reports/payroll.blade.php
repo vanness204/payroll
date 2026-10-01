@@ -4,6 +4,24 @@
 
 @section('content')
 
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | REPORT ROUTE
+    |--------------------------------------------------------------------------
+    | Admin   → admin.reports
+    | HR      → hr.reports
+    | Manager → manager.reports
+    | Owner   → owner.reports
+    */
+    $reportRoute = match (auth()->user()->role) {
+        'hr'      => 'hr.reports',
+        'manager' => 'manager.reports',
+        'owner'   => 'owner.reports',
+        default   => 'admin.reports',
+    };
+@endphp
+
 <div class="space-y-6">
 
     {{-- HEADER --}}
@@ -22,7 +40,7 @@
         <div class="flex flex-wrap gap-2">
 
             <a
-                href="{{ route('admin.reports.attendance') }}"
+                href="{{ route($reportRoute . '.attendance') }}"
                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl
                        bg-slate-100 hover:bg-slate-200 text-slate-700
                        text-sm font-medium transition"
@@ -33,7 +51,7 @@
 
             @if($periodId)
                 <a
-                    href="{{ route('admin.reports.payroll.excel', request()->query()) }}"
+                    href="{{ route($reportRoute . '.payroll.excel', request()->query()) }}"
                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl
                            bg-emerald-600 hover:bg-emerald-700 text-white
                            text-sm font-medium transition"
@@ -43,7 +61,7 @@
                 </a>
 
                 <a
-                    href="{{ route('admin.reports.payroll.pdf', request()->query()) }}"
+                    href="{{ route($reportRoute . '.payroll.pdf', request()->query()) }}"
                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl
                            bg-red-600 hover:bg-red-700 text-white
                            text-sm font-medium transition"
@@ -62,7 +80,7 @@
 
         <form
             method="GET"
-            action="{{ route('admin.reports.payroll') }}"
+            action="{{ route($reportRoute . '.payroll') }}"
             class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"
         >
 
@@ -148,7 +166,8 @@
                         >
                             {{ $employee->name }}
                             @if($employee->nik)
-                                — {{ $employee->nik }}
+                                —
+                                {{ $employee->nik }}
                             @endif
                         </option>
                     @endforeach
@@ -171,7 +190,7 @@
                 </button>
 
                 <a
-                    href="{{ route('admin.reports.payroll') }}"
+                    href="{{ route($reportRoute . '.payroll') }}"
                     class="inline-flex items-center justify-center
                            px-4 py-2.5 rounded-xl
                            bg-slate-100 hover:bg-slate-200
@@ -466,73 +485,39 @@
                             <tr class="text-left text-xs
                                        font-semibold text-slate-600">
 
-                                <th class="px-4 py-3">
-                                    No
-                                </th>
+                                <th class="px-4 py-3">No</th>
 
-                                <th class="px-4 py-3">
-                                    NIK
-                                </th>
+                                <th class="px-4 py-3">NIK</th>
 
-                                <th class="px-4 py-3">
-                                    Nama
-                                </th>
+                                <th class="px-4 py-3">Nama</th>
 
-                                <th class="px-4 py-3">
-                                    Departemen
-                                </th>
+                                <th class="px-4 py-3">Departemen</th>
 
-                                <th class="px-4 py-3 text-center">
-                                    HK
-                                </th>
+                                <th class="px-4 py-3 text-center">HK</th>
 
-                                <th class="px-4 py-3 text-center">
-                                    Hadir
-                                </th>
+                                <th class="px-4 py-3 text-center">Hadir</th>
 
-                                <th class="px-4 py-3 text-center">
-                                    Terlambat
-                                </th>
+                                <th class="px-4 py-3 text-center">Terlambat</th>
 
-                                <th class="px-4 py-3 text-right">
-                                    Gaji Pokok
-                                </th>
+                                <th class="px-4 py-3 text-right">Gaji Pokok</th>
 
-                                <th class="px-4 py-3 text-right">
-                                    Uang Makan
-                                </th>
+                                <th class="px-4 py-3 text-right">Uang Makan</th>
 
-                                <th class="px-4 py-3 text-right">
-                                    Kesehatan
-                                </th>
+                                <th class="px-4 py-3 text-right">Kesehatan</th>
 
-                                <th class="px-4 py-3 text-right">
-                                    Makan Minggu
-                                </th>
+                                <th class="px-4 py-3 text-right">Makan Minggu</th>
 
-                                <th class="px-4 py-3 text-right">
-                                    Lembur
-                                </th>
+                                <th class="px-4 py-3 text-right">Lembur</th>
 
-                                <th class="px-4 py-3 text-right">
-                                    Total Kotor
-                                </th>
+                                <th class="px-4 py-3 text-right">Total Kotor</th>
 
-                                <th class="px-4 py-3 text-right">
-                                    Potongan
-                                </th>
+                                <th class="px-4 py-3 text-right">Potongan</th>
 
-                                <th class="px-4 py-3 text-right">
-                                    Diterima
-                                </th>
+                                <th class="px-4 py-3 text-right">Diterima</th>
 
-                                <th class="px-4 py-3">
-                                    Rekening
-                                </th>
+                                <th class="px-4 py-3">Rekening</th>
 
-                                <th class="px-4 py-3">
-                                    Keterangan
-                                </th>
+                                <th class="px-4 py-3">Keterangan</th>
 
                             </tr>
 

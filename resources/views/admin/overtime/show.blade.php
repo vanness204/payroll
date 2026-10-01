@@ -1,5 +1,27 @@
 @extends('layouts.admin')
 
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | ROLE & ROUTE PREFIX
+    |--------------------------------------------------------------------------
+    | Manager -> manager.overtime.*
+    | HR      -> hr.overtime.*
+    | Admin   -> admin.overtime.*
+    |--------------------------------------------------------------------------
+    */
+
+    $role = auth()->user()->role ?? 'employee';
+
+    if ($role === 'manager') {
+        $overtimeRoutePrefix = 'manager.overtime';
+    } elseif ($role === 'hr') {
+        $overtimeRoutePrefix = 'hr.overtime';
+    } else {
+        $overtimeRoutePrefix = 'admin.overtime';
+    }
+@endphp
+
 @section('title', 'Detail Lembur')
 
 @section('content')
@@ -14,17 +36,21 @@
         <div>
 
             <div class="mb-2">
+
                 <a
-                    href="{{ route('admin.overtime.index') }}"
+                    href="{{ route($overtimeRoutePrefix . '.index') }}"
                     class="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800"
                 >
                     ← Kembali ke Daftar Lembur
                 </a>
+
             </div>
+
 
             <h1 class="text-2xl font-bold text-gray-900">
                 Detail Lembur
             </h1>
+
 
             <p class="mt-1 text-sm text-gray-500">
                 Informasi lengkap lembur berdasarkan data absensi karyawan.
@@ -60,6 +86,12 @@
                     Dibatalkan
                 </span>
 
+            @else
+
+                <span class="inline-flex rounded-full bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700">
+                    {{ $overtime->status_label ?? ucfirst($overtime->status) }}
+                </span>
+
             @endif
 
         </div>
@@ -78,10 +110,39 @@
 
     @endif
 
+
     @if(session('error'))
 
         <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             {{ session('error') }}
+        </div>
+
+    @endif
+
+
+    {{-- =========================================================
+        VALIDATION ERROR
+    ========================================================== --}}
+    @if($errors->any())
+
+        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+
+            <p class="text-sm font-semibold text-red-700">
+                Terdapat kesalahan:
+            </p>
+
+            <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-red-600">
+
+                @foreach($errors->all() as $error)
+
+                    <li>
+                        {{ $error }}
+                    </li>
+
+                @endforeach
+
+            </ul>
+
         </div>
 
     @endif
@@ -103,7 +164,9 @@
 
         <div class="grid grid-cols-1 gap-5 p-5 md:grid-cols-3">
 
+            {{-- Nama --}}
             <div>
+
                 <p class="text-xs font-medium uppercase tracking-wide text-gray-500">
                     Nama Karyawan
                 </p>
@@ -111,10 +174,13 @@
                 <p class="mt-1 font-semibold text-gray-900">
                     {{ $overtime->employee?->name ?? '-' }}
                 </p>
+
             </div>
 
 
+            {{-- Departemen --}}
             <div>
+
                 <p class="text-xs font-medium uppercase tracking-wide text-gray-500">
                     Departemen
                 </p>
@@ -122,10 +188,13 @@
                 <p class="mt-1 font-semibold text-gray-900">
                     {{ $overtime->employee?->departmentRelation?->name ?? '-' }}
                 </p>
+
             </div>
 
 
+            {{-- Tanggal --}}
             <div>
+
                 <p class="text-xs font-medium uppercase tracking-wide text-gray-500">
                     Tanggal Lembur
                 </p>
@@ -133,6 +202,7 @@
                 <p class="mt-1 font-semibold text-gray-900">
                     {{ $overtime->overtime_date?->format('d F Y') ?? '-' }}
                 </p>
+
             </div>
 
         </div>
@@ -160,7 +230,7 @@
 
         <div class="grid grid-cols-1 gap-5 p-5 md:grid-cols-4">
 
-            {{-- Jadwal --}}
+            {{-- Jadwal Mulai --}}
             <div>
 
                 <p class="text-xs font-medium uppercase tracking-wide text-gray-500">
@@ -387,6 +457,7 @@
 
             <div class="grid grid-cols-1 gap-5 p-5 md:grid-cols-3">
 
+                {{-- Diproses Oleh --}}
                 <div>
 
                     <p class="text-xs font-medium uppercase tracking-wide text-gray-500">
@@ -400,6 +471,7 @@
                 </div>
 
 
+                {{-- Waktu Diproses --}}
                 <div>
 
                     <p class="text-xs font-medium uppercase tracking-wide text-gray-500">
@@ -423,6 +495,7 @@
                 </div>
 
 
+                {{-- Status --}}
                 <div>
 
                     <p class="text-xs font-medium uppercase tracking-wide text-gray-500">
@@ -438,6 +511,7 @@
             </div>
 
 
+            {{-- Alasan --}}
             @if($overtime->correction_reason)
 
                 <div class="border-t border-gray-200 px-5 py-4">
@@ -477,10 +551,12 @@
 
             <div class="mt-5 flex flex-col gap-3 sm:flex-row">
 
-                {{-- APPROVE --}}
+                {{-- =================================================
+                    APPROVE
+                ================================================== --}}
                 <form
                     method="POST"
-                    action="{{ route('admin.overtime.approve', $overtime) }}"
+                    action="{{ route($overtimeRoutePrefix . '.approve', $overtime) }}"
                 >
 
                     @csrf
@@ -496,10 +572,12 @@
                 </form>
 
 
-                {{-- REJECT --}}
+                {{-- =================================================
+                    REJECT
+                ================================================== --}}
                 <form
                     method="POST"
-                    action="{{ route('admin.overtime.reject', $overtime) }}"
+                    action="{{ route($overtimeRoutePrefix . '.reject', $overtime) }}"
                     class="w-full sm:w-auto"
                 >
 
@@ -510,11 +588,13 @@
                         <input
                             type="text"
                             name="correction_reason"
+                            value="{{ old('correction_reason') }}"
                             required
                             maxlength="1000"
                             placeholder="Alasan penolakan..."
                             class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-red-500 focus:ring-red-500 sm:w-72"
                         >
+
 
                         <button
                             type="submit"
@@ -549,6 +629,7 @@
                 </h2>
 
             </div>
+
 
             <div class="p-5">
 

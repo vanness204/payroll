@@ -3,9 +3,13 @@
 @section('content')
 
 @php
-    $attendanceRoutePrefix = request()->routeIs('hr.attendance.*')
-        ? 'hr.attendance'
-        : 'admin.attendance';
+    if (request()->routeIs('manager.attendance.*')) {
+        $attendanceRoutePrefix = 'manager.attendance';
+    } elseif (request()->routeIs('hr.attendance.*')) {
+        $attendanceRoutePrefix = 'hr.attendance';
+    } else {
+        $attendanceRoutePrefix = 'admin.attendance';
+    }
 @endphp
 
 <div class="space-y-6">

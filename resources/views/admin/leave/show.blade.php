@@ -9,21 +9,39 @@
     |--------------------------------------------------------------------------
     | ROUTE PREFIX
     |--------------------------------------------------------------------------
-    | Jika halaman dibuka melalui route HR:
-    |     hr.leave.*
+    | Menentukan prefix route berdasarkan role pengguna.
     |
-    | Maka semua action menggunakan:
-    |     hr.leave.*
+    | ADMIN
+    |   admin.leave.*
     |
-    | Selain itu menggunakan:
-    |     admin.leave.*
+    | HR
+    |   hr.leave.*
+    |
+    | MANAGER
+    |   manager.leave.*
+    |
+    | Dengan begitu halaman detail cuti yang sama dapat digunakan
+    | oleh Admin, HR, maupun Manager tanpa mengarahkan kembali
+    | ke URL /admin/cuti.
     |--------------------------------------------------------------------------
     */
-    $leaveRoutePrefix = request()->routeIs('hr.leave.*')
-        ? 'hr.leave'
-        : 'admin.leave';
-@endphp
 
+    $currentRole = auth()->user()->role ?? null;
+
+    if ($currentRole === 'manager') {
+
+        $leaveRoutePrefix = 'manager.leave';
+
+    } elseif ($currentRole === 'hr') {
+
+        $leaveRoutePrefix = 'hr.leave';
+
+    } else {
+
+        $leaveRoutePrefix = 'admin.leave';
+
+    }
+@endphp
 
 <div class="min-h-screen bg-slate-50 py-6">
 

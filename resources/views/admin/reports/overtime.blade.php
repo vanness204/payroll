@@ -4,6 +4,24 @@
 
 @section('content')
 
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | REPORT ROUTE
+    |--------------------------------------------------------------------------
+    | Admin   → admin.reports
+    | HR      → hr.reports
+    | Manager → manager.reports
+    | Owner   → owner.reports
+    */
+    $reportRoute = match (auth()->user()->role) {
+        'hr'      => 'hr.reports',
+        'manager' => 'manager.reports',
+        'owner'   => 'owner.reports',
+        default   => 'admin.reports',
+    };
+@endphp
+
 <div class="space-y-6">
 
     {{-- HEADER --}}
@@ -22,7 +40,7 @@
         <div class="flex flex-wrap gap-2">
 
             <a
-                href="{{ route('admin.reports.attendance', request()->query()) }}"
+                href="{{ route($reportRoute . '.attendance', request()->query()) }}"
                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl
                        bg-slate-100 hover:bg-slate-200 text-slate-700
                        text-sm font-semibold transition"
@@ -32,7 +50,7 @@
             </a>
 
             <a
-                href="{{ route('admin.reports.lateness', request()->query()) }}"
+                href="{{ route($reportRoute . '.lateness', request()->query()) }}"
                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl
                        bg-slate-100 hover:bg-slate-200 text-slate-700
                        text-sm font-semibold transition"
@@ -42,7 +60,7 @@
             </a>
 
             <a
-                href="{{ route('admin.reports.overtime.excel', request()->query()) }}"
+                href="{{ route($reportRoute . '.overtime.excel', request()->query()) }}"
                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl
                        bg-emerald-600 hover:bg-emerald-700 text-white
                        text-sm font-semibold transition"
@@ -52,7 +70,7 @@
             </a>
 
             <a
-                href="{{ route('admin.reports.overtime.pdf', request()->query()) }}"
+                href="{{ route($reportRoute . '.overtime.pdf', request()->query()) }}"
                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl
                        bg-red-600 hover:bg-red-700 text-white
                        text-sm font-semibold transition"
@@ -100,7 +118,7 @@
 
         <form
             method="GET"
-            action="{{ route('admin.reports.overtime') }}"
+            action="{{ route($reportRoute . '.overtime') }}"
             class="p-6"
         >
 
@@ -307,7 +325,7 @@
                 </button>
 
                 <a
-                    href="{{ route('admin.reports.overtime') }}"
+                    href="{{ route($reportRoute . '.overtime') }}"
                     class="inline-flex items-center gap-2 px-5 py-2.5
                            rounded-xl bg-slate-100 hover:bg-slate-200
                            text-slate-700 text-sm font-semibold transition"

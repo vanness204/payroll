@@ -4,11 +4,76 @@
 
 @section('content')
 
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | ROLE & ROUTE AKUN
+    |--------------------------------------------------------------------------
+    | Route otomatis menyesuaikan role user yang sedang login.
+    |--------------------------------------------------------------------------
+    */
+
+    $currentRole = auth()->user()->role ?? 'admin';
+
+    $accountRoutes = match ($currentRole) {
+
+        'hr' => [
+            'profile'         => 'hr.profile',
+            'settings'        => 'hr.settings',
+            'security'        => 'hr.security',
+            'password_update' => 'hr.password.update',
+        ],
+
+        'manager' => [
+            'profile'         => 'manager.profile',
+            'settings'        => 'manager.settings',
+            'security'        => 'manager.security',
+            'password_update' => 'manager.password.update',
+        ],
+
+        'owner' => [
+            'profile'         => 'owner.profile',
+            'settings'        => 'owner.settings',
+            'security'        => 'owner.security',
+            'password_update' => 'owner.password.update',
+        ],
+
+        default => [
+            'profile'         => 'admin.profile',
+            'settings'        => 'admin.settings',
+            'security'        => 'admin.security',
+            'password_update' => 'admin.password.update',
+        ],
+    };
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | LABEL ROLE
+    |--------------------------------------------------------------------------
+    */
+
+    $roleLabel = match ($currentRole) {
+
+        'admin'   => 'Administrator',
+        'hr'      => 'Human Resources',
+        'manager' => 'Manager',
+        'owner'   => 'Owner',
+
+        default => ucfirst($currentRole),
+
+    };
+
+@endphp
+
+
 <div class="max-w-5xl mx-auto space-y-6">
+
 
     {{-- =========================================================
         HEADER
     ========================================================== --}}
+
     <div>
 
         <div class="flex items-center gap-3">
@@ -31,6 +96,7 @@
 
             </div>
 
+
             <div>
 
                 <h1
@@ -41,12 +107,14 @@
                     Keamanan Akun
                 </h1>
 
+
                 <p
                     class="text-sm
                            text-slate-500
                            mt-1"
                 >
-                    Kelola password dan keamanan akun administrator.
+                    Kelola password dan keamanan akun
+                    {{ $roleLabel }}.
                 </p>
 
             </div>
@@ -56,9 +124,11 @@
     </div>
 
 
+
     {{-- =========================================================
         SUCCESS
     ========================================================== --}}
+
     @if(session('success'))
 
         <div
@@ -78,11 +148,13 @@
                 class="w-5 h-5 shrink-0"
             ></i>
 
+
             <div>
 
                 <p class="font-semibold text-sm">
                     Berhasil
                 </p>
+
 
                 <p class="text-sm mt-0.5">
                     {{ session('success') }}
@@ -95,9 +167,11 @@
     @endif
 
 
+
     {{-- =========================================================
         ERROR
     ========================================================== --}}
+
     @if($errors->any())
 
         <div
@@ -116,11 +190,13 @@
                     class="w-5 h-5 shrink-0"
                 ></i>
 
+
                 <div>
 
                     <p class="font-semibold text-sm">
                         Password belum diperbarui
                     </p>
+
 
                     <ul
                         class="mt-2
@@ -149,9 +225,11 @@
     @endif
 
 
+
     {{-- =========================================================
         SECURITY STATUS
     ========================================================== --}}
+
     <div
         class="bg-white
                border
@@ -176,15 +254,18 @@
                 Status Keamanan
             </h2>
 
+
             <p
                 class="text-sm
                        text-slate-500
                        mt-1"
             >
-                Ringkasan keamanan akun Anda.
+                Ringkasan keamanan akun
+                {{ $roleLabel }}.
             </p>
 
         </div>
+
 
 
         <div class="p-6">
@@ -219,6 +300,7 @@
                 </div>
 
 
+
                 <div>
 
                     <p
@@ -228,6 +310,7 @@
                     >
                         Akun Terlindungi
                     </p>
+
 
                     <p
                         class="text-xs
@@ -247,9 +330,11 @@
     </div>
 
 
+
     {{-- =========================================================
         CHANGE PASSWORD
     ========================================================== --}}
+
     <div
         class="bg-white
                border
@@ -286,6 +371,7 @@
 
                 </div>
 
+
                 <div>
 
                     <h2
@@ -296,12 +382,14 @@
                         Ubah Password
                     </h2>
 
+
                     <p
                         class="text-xs
                                text-slate-500
                                mt-0.5"
                     >
-                        Perbarui password untuk menjaga keamanan akun.
+                        Perbarui password untuk menjaga
+                        keamanan akun.
                     </p>
 
                 </div>
@@ -311,20 +399,31 @@
         </div>
 
 
+
+        {{-- =====================================================
+            PASSWORD FORM
+        ====================================================== --}}
+
         <form
             method="POST"
-            action="{{ route('admin.password.update') }}"
+            action="{{ route($accountRoutes['password_update']) }}"
             class="p-6 space-y-6"
         >
 
             @csrf
+
             @method('PUT')
 
 
-            {{-- CURRENT PASSWORD --}}
+
+            {{-- =================================================
+                CURRENT PASSWORD
+            ================================================== --}}
+
             <div>
 
                 <label
+                    for="current_password"
                     class="block
                            text-sm
                            font-semibold
@@ -334,12 +433,14 @@
                     Password Saat Ini
                 </label>
 
+
                 <div class="relative">
 
                     <input
                         type="password"
                         name="current_password"
                         id="current_password"
+                        autocomplete="current-password"
                         class="w-full
                                rounded-xl
                                border
@@ -355,6 +456,7 @@
                         required
                     >
 
+
                     <button
                         type="button"
                         onclick="togglePassword('current_password', this)"
@@ -363,8 +465,10 @@
                                top-1/2
                                -translate-y-1/2
                                text-slate-400
-                               hover:text-slate-600"
+                               hover:text-slate-600
+                               transition"
                         tabindex="-1"
+                        aria-label="Tampilkan password"
                     >
 
                         <i
@@ -379,10 +483,15 @@
             </div>
 
 
-            {{-- NEW PASSWORD --}}
+
+            {{-- =================================================
+                NEW PASSWORD
+            ================================================== --}}
+
             <div>
 
                 <label
+                    for="password"
                     class="block
                            text-sm
                            font-semibold
@@ -392,12 +501,15 @@
                     Password Baru
                 </label>
 
+
                 <div class="relative">
 
                     <input
                         type="password"
                         name="password"
                         id="password"
+                        autocomplete="new-password"
+                        minlength="8"
                         class="w-full
                                rounded-xl
                                border
@@ -410,9 +522,9 @@
                                focus:ring-2
                                focus:ring-blue-100
                                outline-none"
-                        minlength="8"
                         required
                     >
+
 
                     <button
                         type="button"
@@ -422,8 +534,10 @@
                                top-1/2
                                -translate-y-1/2
                                text-slate-400
-                               hover:text-slate-600"
+                               hover:text-slate-600
+                               transition"
                         tabindex="-1"
+                        aria-label="Tampilkan password"
                     >
 
                         <i
@@ -434,6 +548,7 @@
                     </button>
 
                 </div>
+
 
                 <p
                     class="text-xs
@@ -446,10 +561,15 @@
             </div>
 
 
-            {{-- CONFIRM PASSWORD --}}
+
+            {{-- =================================================
+                CONFIRM PASSWORD
+            ================================================== --}}
+
             <div>
 
                 <label
+                    for="password_confirmation"
                     class="block
                            text-sm
                            font-semibold
@@ -459,12 +579,15 @@
                     Konfirmasi Password Baru
                 </label>
 
+
                 <div class="relative">
 
                     <input
                         type="password"
                         name="password_confirmation"
                         id="password_confirmation"
+                        autocomplete="new-password"
+                        minlength="8"
                         class="w-full
                                rounded-xl
                                border
@@ -477,9 +600,9 @@
                                focus:ring-2
                                focus:ring-blue-100
                                outline-none"
-                        minlength="8"
                         required
                     >
+
 
                     <button
                         type="button"
@@ -489,8 +612,10 @@
                                top-1/2
                                -translate-y-1/2
                                text-slate-400
-                               hover:text-slate-600"
+                               hover:text-slate-600
+                               transition"
                         tabindex="-1"
+                        aria-label="Tampilkan password"
                     >
 
                         <i
@@ -505,7 +630,11 @@
             </div>
 
 
-            {{-- BUTTON --}}
+
+            {{-- =================================================
+                BUTTON
+            ================================================== --}}
+
             <div
                 class="pt-5
                        border-t
@@ -547,11 +676,15 @@
     </div>
 
 
-    {{-- BACK --}}
+
+    {{-- =========================================================
+        BACK TO PROFILE
+    ========================================================== --}}
+
     <div>
 
         <a
-            href="{{ route('admin.profile') }}"
+            href="{{ route($accountRoutes['profile']) }}"
             class="inline-flex
                    items-center
                    gap-2
@@ -576,6 +709,11 @@
 </div>
 
 
+
+{{-- =============================================================
+    PASSWORD TOGGLE SCRIPT
+============================================================== --}}
+
 <script>
 
     function togglePassword(id, button) {
@@ -587,37 +725,48 @@
             return;
         }
 
+
         const icon =
             button.querySelector('i');
+
 
         if (input.type === 'password') {
 
             input.type = 'text';
 
+
             if (icon) {
+
                 icon.setAttribute(
                     'data-lucide',
                     'eye-off'
                 );
+
             }
 
         } else {
 
             input.type = 'password';
 
+
             if (icon) {
+
                 icon.setAttribute(
                     'data-lucide',
                     'eye'
                 );
+
             }
 
         }
 
+
         if (
             typeof lucide !== 'undefined'
         ) {
+
             lucide.createIcons();
+
         }
 
     }

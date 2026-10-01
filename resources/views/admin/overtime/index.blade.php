@@ -3,14 +3,23 @@
 @php
     /*
     |--------------------------------------------------------------------------
-    | Role & Route Prefix
+    | ROLE & ROUTE PREFIX
+    |--------------------------------------------------------------------------
+    | Manager -> manager.overtime.*
+    | HR      -> hr.overtime.*
+    | Admin   -> admin.overtime.*
     |--------------------------------------------------------------------------
     */
+
     $role = auth()->user()->role ?? 'employee';
 
-    $overtimeRoutePrefix = request()->routeIs('hr.overtime.*')
-        ? 'hr.overtime'
-        : 'admin.overtime';
+    if ($role === 'manager') {
+        $overtimeRoutePrefix = 'manager.overtime';
+    } elseif ($role === 'hr') {
+        $overtimeRoutePrefix = 'hr.overtime';
+    } else {
+        $overtimeRoutePrefix = 'admin.overtime';
+    }
 @endphp
 
 @section('title', 'Daftar Lembur')

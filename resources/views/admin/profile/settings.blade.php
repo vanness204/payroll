@@ -5,16 +5,100 @@
 @section('content')
 
 @php
+
+    /*
+    |--------------------------------------------------------------------------
+    | ROLE USER
+    |--------------------------------------------------------------------------
+    */
+
+    $currentRole = auth()->user()->role ?? 'admin';
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ROUTE AKUN
+    |--------------------------------------------------------------------------
+    */
+
+    if ($currentRole === 'hr') {
+
+        $profileRoute = 'hr.profile';
+        $settingsUpdateRoute = 'hr.settings.update';
+        $securityRoute = 'hr.security';
+
+    } elseif ($currentRole === 'manager') {
+
+        $profileRoute = 'manager.profile';
+        $settingsUpdateRoute = 'manager.settings.update';
+        $securityRoute = 'manager.security';
+
+    } elseif ($currentRole === 'owner') {
+
+        $profileRoute = 'owner.profile';
+        $settingsUpdateRoute = 'owner.settings.update';
+        $securityRoute = 'owner.security';
+
+    } else {
+
+        $profileRoute = 'admin.profile';
+        $settingsUpdateRoute = 'admin.settings.update';
+        $securityRoute = 'admin.security';
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ROLE LABEL
+    |--------------------------------------------------------------------------
+    */
+
+    if ($currentRole === 'admin') {
+
+        $roleLabel = 'Administrator';
+
+    } elseif ($currentRole === 'hr') {
+
+        $roleLabel = 'Human Resources';
+
+    } elseif ($currentRole === 'manager') {
+
+        $roleLabel = 'Manager';
+
+    } elseif ($currentRole === 'owner') {
+
+        $roleLabel = 'Owner';
+
+    } else {
+
+        $roleLabel = ucfirst($currentRole);
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | SETTINGS
+    |--------------------------------------------------------------------------
+    */
+
     $settings = session('admin_settings', [
         'timezone' => 'Asia/Jakarta',
         'date_format' => 'd/m/Y',
         'notification_enabled' => true,
     ]);
+
 @endphp
+
 
 <div class="max-w-5xl mx-auto space-y-6">
 
-    {{-- HEADER --}}
+
+    {{-- =========================================================
+        HEADER
+    ========================================================== --}}
+
     <div>
 
         <div class="flex items-center gap-3">
@@ -37,6 +121,7 @@
 
             </div>
 
+
             <div>
 
                 <h1
@@ -47,12 +132,14 @@
                     Pengaturan Akun
                 </h1>
 
+
                 <p
                     class="text-sm
                            text-slate-500
                            mt-1"
                 >
-                    Atur preferensi penggunaan aplikasi.
+                    Atur preferensi penggunaan aplikasi
+                    untuk akun {{ $roleLabel }}.
                 </p>
 
             </div>
@@ -62,7 +149,10 @@
     </div>
 
 
-    {{-- SUCCESS --}}
+    {{-- =========================================================
+        SUCCESS
+    ========================================================== --}}
+
     @if(session('success'))
 
         <div
@@ -82,6 +172,7 @@
                 class="w-5 h-5 shrink-0"
             ></i>
 
+
             <div>
 
                 <p class="font-semibold text-sm">
@@ -99,18 +190,82 @@
     @endif
 
 
-    {{-- SETTINGS --}}
+    {{-- =========================================================
+        VALIDATION ERROR
+    ========================================================== --}}
+
+    @if($errors->any())
+
+        <div
+            class="p-4
+                   rounded-2xl
+                   bg-red-50
+                   border
+                   border-red-200
+                   text-red-700"
+        >
+
+            <div class="flex gap-3">
+
+                <i
+                    data-lucide="circle-alert"
+                    class="w-5 h-5 shrink-0"
+                ></i>
+
+
+                <div>
+
+                    <p class="font-semibold text-sm">
+                        Pengaturan belum disimpan
+                    </p>
+
+
+                    <ul
+                        class="mt-2
+                               text-sm
+                               list-disc
+                               list-inside
+                               space-y-1"
+                    >
+
+                        @foreach($errors->all() as $error)
+
+                            <li>
+                                {{ $error }}
+                            </li>
+
+                        @endforeach
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    @endif
+
+
+    {{-- =========================================================
+        SETTINGS FORM
+    ========================================================== --}}
+
     <form
         method="POST"
-        action="{{ route('admin.settings.update') }}"
+        action="{{ route($settingsUpdateRoute) }}"
         class="space-y-6"
     >
 
         @csrf
+
         @method('PUT')
 
 
-        {{-- GENERAL --}}
+        {{-- =====================================================
+            GENERAL
+        ====================================================== --}}
+
         <div
             class="bg-white
                    border
@@ -147,6 +302,7 @@
 
                     </div>
 
+
                     <div>
 
                         <h2
@@ -156,6 +312,7 @@
                         >
                             Preferensi Umum
                         </h2>
+
 
                         <p
                             class="text-xs
@@ -174,10 +331,13 @@
 
             <div class="p-6 space-y-6">
 
+
                 {{-- TIMEZONE --}}
+
                 <div>
 
                     <label
+                        for="timezone"
                         class="block
                                text-sm
                                font-semibold
@@ -187,8 +347,10 @@
                         Zona Waktu
                     </label>
 
+
                     <select
                         name="timezone"
+                        id="timezone"
                         class="w-full
                                rounded-xl
                                border
@@ -206,34 +368,34 @@
                         <option
                             value="Asia/Jakarta"
                             @selected(
-                                ($settings['timezone'] ?? 'Asia/Jakarta')
-                                === 'Asia/Jakarta'
+                                ($settings['timezone'] ?? 'Asia/Jakarta') === 'Asia/Jakarta'
                             )
                         >
                             WIB — Asia/Jakarta
                         </option>
 
+
                         <option
                             value="Asia/Makassar"
                             @selected(
-                                ($settings['timezone'] ?? '')
-                                === 'Asia/Makassar'
+                                ($settings['timezone'] ?? '') === 'Asia/Makassar'
                             )
                         >
                             WITA — Asia/Makassar
                         </option>
 
+
                         <option
                             value="Asia/Jayapura"
                             @selected(
-                                ($settings['timezone'] ?? '')
-                                === 'Asia/Jayapura'
+                                ($settings['timezone'] ?? '') === 'Asia/Jayapura'
                             )
                         >
                             WIT — Asia/Jayapura
                         </option>
 
                     </select>
+
 
                     <p
                         class="text-xs
@@ -247,9 +409,11 @@
 
 
                 {{-- DATE FORMAT --}}
+
                 <div>
 
                     <label
+                        for="date_format"
                         class="block
                                text-sm
                                font-semibold
@@ -259,8 +423,10 @@
                         Format Tanggal
                     </label>
 
+
                     <select
                         name="date_format"
+                        id="date_format"
                         class="w-full
                                rounded-xl
                                border
@@ -278,18 +444,17 @@
                         <option
                             value="d/m/Y"
                             @selected(
-                                ($settings['date_format'] ?? 'd/m/Y')
-                                === 'd/m/Y'
+                                ($settings['date_format'] ?? 'd/m/Y') === 'd/m/Y'
                             )
                         >
                             24/09/2026
                         </option>
 
+
                         <option
                             value="Y-m-d"
                             @selected(
-                                ($settings['date_format'] ?? '')
-                                === 'Y-m-d'
+                                ($settings['date_format'] ?? '') === 'Y-m-d'
                             )
                         >
                             2026-09-24
@@ -304,7 +469,10 @@
         </div>
 
 
-        {{-- NOTIFICATION --}}
+        {{-- =========================================================
+            NOTIFICATION
+        ========================================================== --}}
+
         <div
             class="bg-white
                    border
@@ -341,6 +509,7 @@
 
                     </div>
 
+
                     <div>
 
                         <h2
@@ -350,6 +519,7 @@
                         >
                             Notifikasi
                         </h2>
+
 
                         <p
                             class="text-xs
@@ -386,6 +556,7 @@
                             Aktifkan notifikasi
                         </p>
 
+
                         <p
                             class="text-xs
                                    text-slate-500
@@ -410,6 +581,7 @@
                             )
                         >
 
+
                         <div
                             class="w-12
                                    h-7
@@ -418,6 +590,7 @@
                                    peer-checked:bg-blue-600
                                    transition"
                         ></div>
+
 
                         <div
                             class="absolute
@@ -441,7 +614,10 @@
         </div>
 
 
-        {{-- BUTTON --}}
+        {{-- =========================================================
+            BUTTON
+        ========================================================== --}}
+
         <div
             class="flex
                    items-center
@@ -450,7 +626,7 @@
         >
 
             <a
-                href="{{ route('admin.profile') }}"
+                href="{{ route($profileRoute) }}"
                 class="px-5
                        py-3
                        rounded-xl

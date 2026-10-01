@@ -9,7 +9,14 @@ use Illuminate\Validation\Rule;
 class AdminProfileController extends Controller
 {
     /**
-     * Pastikan hanya admin yang dapat mengakses halaman akun.
+     * Pastikan hanya akun administratif yang dapat
+     * mengakses halaman akun.
+     *
+     * Role yang diperbolehkan:
+     * - admin
+     * - hr
+     * - manager
+     * - owner
      */
     private function authorizeAccountAccess(): void
     {
@@ -17,10 +24,29 @@ class AdminProfileController extends Controller
 
         abort_unless(
             $user &&
-            $user->role === 'admin',
+            in_array(
+                $user->role,
+                ['admin', 'hr', 'manager', 'owner'],
+                true
+            ),
             403,
             'Anda tidak memiliki akses ke halaman akun.'
         );
+    }
+
+    /**
+     * Mendapatkan prefix route berdasarkan role user.
+     */
+    private function getRoleRoute(): string
+    {
+        $user = auth()->user();
+
+        return match ($user->role) {
+            'hr'      => 'hr',
+            'manager' => 'manager',
+            'owner'   => 'owner',
+            default   => 'admin',
+        };
     }
 
     /**
@@ -32,7 +58,12 @@ class AdminProfileController extends Controller
 
         $user = auth()->user();
 
-        return view('admin.profile.index', compact('user'));
+        $roleRoute = $this->getRoleRoute();
+
+        return view(
+            'admin.profile.index',
+            compact('user', 'roleRoute')
+        );
     }
 
     /**
@@ -73,8 +104,13 @@ class AdminProfileController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.profile')
-            ->with('success', 'Informasi profil berhasil diperbarui.');
+            ->route(
+                $this->getRoleRoute() . '.profile'
+            )
+            ->with(
+                'success',
+                'Informasi profil berhasil diperbarui.'
+            );
     }
 
     /**
@@ -86,15 +122,34 @@ class AdminProfileController extends Controller
 
         $user = auth()->user();
 
-        $settings = session('admin_settings', [
-            'timezone' => config('app.timezone', 'Asia/Jakarta'),
-            'date_format' => 'd/m/Y',
-            'notification_enabled' => true,
-        ]);
+        /*
+        |--------------------------------------------------------------------------
+        | Settings berdasarkan role
+        |--------------------------------------------------------------------------
+        */
+        $settings = session(
+            $this->getRoleRoute() . '_settings',
+            [
+                'timezone' => config(
+                    'app.timezone',
+                    'Asia/Jakarta'
+                ),
+
+                'date_format' => 'd/m/Y',
+
+                'notification_enabled' => true,
+            ]
+        );
+
+        $roleRoute = $this->getRoleRoute();
 
         return view(
             'admin.profile.settings',
-            compact('user', 'settings')
+            compact(
+                'user',
+                'settings',
+                'roleRoute'
+            )
         );
     }
 
@@ -123,25 +178,37 @@ class AdminProfileController extends Controller
                 'boolean',
             ],
         ], [
-            'timezone.required' => 'Zona waktu wajib dipilih.',
+            'timezone.required' =>
+                'Zona waktu wajib dipilih.',
 
-            'date_format.required' => 'Format tanggal wajib dipilih.',
+            'date_format.required' =>
+                'Format tanggal wajib dipilih.',
 
-            'date_format.in' => 'Format tanggal tidak valid.',
+            'date_format.in' =>
+                'Format tanggal tidak valid.',
         ]);
 
+        $roleRoute = $this->getRoleRoute();
+
         session([
-            'admin_settings' => [
-                'timezone' => $validated['timezone'],
-                'date_format' => $validated['date_format'],
-                'notification_enabled' => $request->boolean(
-                    'notification_enabled'
-                ),
+            $roleRoute . '_settings' => [
+                'timezone' =>
+                    $validated['timezone'],
+
+                'date_format' =>
+                    $validated['date_format'],
+
+                'notification_enabled' =>
+                    $request->boolean(
+                        'notification_enabled'
+                    ),
             ],
         ]);
 
         return redirect()
-            ->route('admin.settings')
+            ->route(
+                $roleRoute . '.settings'
+            )
             ->with(
                 'success',
                 'Pengaturan akun berhasil disimpan.'
@@ -157,9 +224,14 @@ class AdminProfileController extends Controller
 
         $user = auth()->user();
 
+        $roleRoute = $this->getRoleRoute();
+
         return view(
             'admin.profile.security',
-            compact('user')
+            compact(
+                'user',
+                'roleRoute'
+            )
         );
     }
 
@@ -208,7 +280,9 @@ class AdminProfileController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.security')
+            ->route(
+                $this->getRoleRoute() . '.security'
+            )
             ->with(
                 'success',
                 'Password berhasil diperbarui.'

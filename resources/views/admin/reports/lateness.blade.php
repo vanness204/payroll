@@ -3,6 +3,25 @@
 @section('title', 'Laporan Keterlambatan')
 
 @section('content')
+
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | REPORT ROUTE
+    |--------------------------------------------------------------------------
+    | Admin   → admin.reports
+    | HR      → hr.reports
+    | Manager → manager.reports
+    | Owner   → owner.reports
+    */
+    $reportRoute = match (auth()->user()->role) {
+        'hr'      => 'hr.reports',
+        'manager' => 'manager.reports',
+        'owner'   => 'owner.reports',
+        default   => 'admin.reports',
+    };
+@endphp
+
 <div class="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
 
     {{-- =========================================================
@@ -41,7 +60,7 @@
 
                 {{-- LAPORAN ABSENSI --}}
                 <a
-                    href="{{ route('admin.reports.attendance', request()->query()) }}"
+                    href="{{ route($reportRoute . '.attendance', request()->query()) }}"
                     class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
                 >
                     <i
@@ -57,7 +76,7 @@
 
                 {{-- EXPORT EXCEL --}}
                 <a
-                    href="{{ route('admin.reports.lateness.excel', request()->query()) }}"
+                    href="{{ route($reportRoute . '.lateness.excel', request()->query()) }}"
                     class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                 >
                     <i
@@ -73,7 +92,7 @@
 
                 {{-- EXPORT PDF --}}
                 <a
-                    href="{{ route('admin.reports.lateness.pdf', request()->query()) }}"
+                    href="{{ route($reportRoute . '.lateness.pdf', request()->query()) }}"
                     class="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500/30"
                 >
                     <i
@@ -127,7 +146,7 @@
         {{-- FILTER FORM --}}
         <form
             method="GET"
-            action="{{ route('admin.reports.lateness') }}"
+            action="{{ route($reportRoute . '.lateness') }}"
             class="p-5"
         >
 
@@ -302,7 +321,7 @@
 
 
                 <a
-                    href="{{ route('admin.reports.lateness') }}"
+                    href="{{ route($reportRoute . '.lateness') }}"
                     class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
                 >
                     <i

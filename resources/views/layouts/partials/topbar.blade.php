@@ -53,6 +53,23 @@
     ========================================================== --}}
     <div class="flex items-center gap-2 sm:gap-4">
 
+        @php
+            /*
+            |--------------------------------------------------------------------------
+            | ROLE ROUTE
+            |--------------------------------------------------------------------------
+            | Admin   → admin.*
+            | HR      → hr.*
+            | Manager → manager.*
+            | Owner   → owner.*
+            */
+            $roleRoute = match (auth()->user()->role) {
+                'hr'      => 'hr',
+                'manager' => 'manager',
+                'owner'   => 'owner',
+                default   => 'admin',
+            };
+        @endphp
 
         {{-- =====================================================
             NOTIFICATION
@@ -579,7 +596,7 @@
 
                     {{-- PROFIL --}}
                     <a
-                        href="{{ route('admin.profile') }}"
+                        href="{{route($roleRoute . '.profile') }}"
                         class="group
                                flex
                                items-center
@@ -644,7 +661,7 @@
 
                     {{-- PENGATURAN AKUN --}}
                     <a
-                        href="{{ route('admin.settings') }}"
+                        href="{{ route($roleRoute . '.settings') }}"
                         class="group
                                flex
                                items-center
@@ -709,7 +726,7 @@
 
                     {{-- KEAMANAN AKUN --}}
                     <a
-                        href="{{ route('admin.security') }}"
+                        href="{{ route($roleRoute . '.security') }}"
                         class="group
                                flex
                                items-center
