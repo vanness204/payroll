@@ -270,8 +270,8 @@ $viewTotalPeriods =
 $viewTotalPayroll =
     $totalPayroll
     ?? (
-        $selectedPeriod
-            ? $selectedPeriod->payrolls->sum('total_received')
+        ($selectedPeriod ?? null)
+            ? ($selectedPeriod->payrolls->sum('total_received') ?? 0)
             : $payrolls->sum('total_received')
     );
 
@@ -279,8 +279,8 @@ $viewTotalPayroll =
 $viewTotalOvertimePay =
     $totalOvertimePay
     ?? (
-        $selectedPeriod
-            ? $selectedPeriod->payrolls->sum('overtime_pay')
+        ($selectedPeriod ?? null)
+            ? ($selectedPeriod->payrolls->sum('overtime_pay') ?? 0)
             : $payrolls->sum('overtime_pay')
     );
 

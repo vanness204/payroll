@@ -789,46 +789,99 @@
 
             {{-- ALREADY --}}
 
-            <div
-                x-show="alreadyAttendance"
-                x-cloak
-                class="already-box"
-            >
+          {{-- =====================================================
+     ABSENSI SUDAH LENGKAP
+====================================================== --}}
 
-                <i
-                    data-lucide="triangle-alert"
-                    class="w-5 h-5 text-amber-600 shrink-0"
-                ></i>
+<div
+    x-show="attendanceMode === 'completed'"
+    x-cloak
+    class="already-box"
+>
+
+    <i
+        data-lucide="circle-check"
+        class="w-5 h-5 text-emerald-600 shrink-0"
+    ></i>
+
+    <div>
+
+        <p class="font-semibold text-emerald-800">
+            Absensi Hari Ini Selesai
+        </p>
+
+        <p class="text-sm text-emerald-700 mt-1">
+            Karyawan ini sudah melakukan absensi masuk dan keluar hari ini.
+        </p>
+
+    </div>
+
+</div>
 
 
-                <div>
+{{-- =====================================================
+     SUDAH CHECK-IN, MENUNGGU CHECK-OUT
+====================================================== --}}
 
-                    <p class="font-semibold text-amber-800">
-                        Sudah Melakukan Absensi
-                    </p>
+<div
+    x-show="attendanceMode === 'check_out'"
+    x-cloak
+    class="already-box"
+    style="background:#eff6ff; border-color:#bfdbfe;"
+>
 
-                    <p class="text-sm text-amber-700 mt-1">
-                        Karyawan ini sudah melakukan absensi hari ini.
-                    </p>
+    <i
+        data-lucide="log-out"
+        class="w-5 h-5 text-blue-600 shrink-0"
+    ></i>
 
-                </div>
+    <div>
 
-            </div>
+        <p class="font-semibold text-blue-800">
+            Sudah Absen Masuk
+        </p>
+
+        <p class="text-sm text-blue-700 mt-1">
+            Karyawan ini sudah melakukan absensi masuk.
+        </p>
+
+        <p
+            x-show="checkInTime"
+            class="text-sm text-blue-700 mt-1 font-medium"
+        >
+            Jam masuk:
+            <span x-text="checkInTime"></span>
+        </p>
+
+        <p class="text-sm text-blue-700 mt-1">
+            Silakan konfirmasi untuk melakukan absensi keluar.
+        </p>
+
+    </div>
+
+</div>
 
 
             {{-- CONFIRM --}}
 
-            <button
-                x-show="!alreadyAttendance"
-                x-cloak
-                type="button"
-                @click="confirmAttendance()"
-                :disabled="confirming"
-                class="btn-confirm"
-                :class="confirming
-                    ? 'btn-confirm-loading'
-                    : ''"
-            >
+           <button
+    x-show="attendanceMode === 'check_in' || attendanceMode === 'check_out'"
+    x-cloak
+    type="button"
+    @click="confirmAttendance()"
+    :disabled="confirming"
+    class="btn-confirm"
+    :class="confirming
+        ? 'btn-confirm-loading'
+        : ''"
+>
+
+    <i
+        :data-lucide="attendanceMode === 'check_out'
+            ? 'log-out'
+            : 'circle-check'"
+        class="w-5 h-5"
+    ></i>
 
                 <i
                     data-lucide="circle-check"
@@ -836,11 +889,13 @@
                 ></i>
 
 
-                <span
-                    x-text="confirming
-                        ? 'Menyimpan Absensi...'
-                        : 'Konfirmasi Absen'"
-                ></span>
+                  <span
+        x-text="confirming
+            ? 'Menyimpan Absensi...'
+            : attendanceMode === 'check_out'
+                ? 'Konfirmasi Absen Pulang'
+                : 'Konfirmasi Absen Masuk'"
+    ></span>
 
             </button>
 
@@ -1689,13 +1744,22 @@ function faceAttendance() {
            RECOGNITION
         ===================================================== */
 
-        recognized: false,
+       recognized: false,
 
         recognizedEmployee: null,
 
         confidence: 0,
 
+        // check_in = belum absen masuk
+        // check_out = sudah absen masuk, belum absen keluar
+        // completed = absen masuk dan keluar sudah lengkap
+        attendanceMode: 'check_in',
+
         alreadyAttendance: false,
+
+        checkInTime: null,
+
+        checkOutTime: null,
 
         capturedImage: null,
 
@@ -2678,31 +2742,93 @@ function faceAttendance() {
                         data.confidence || 0
                     );
 
-                this.alreadyAttendance =
-                    Boolean(
-                        data.already_attendance
-                    );
+               /*
+ * =====================================================
+ * MODE ABSENSI
+ * =====================================================
+ */
+
+this.attendanceMode =
+    data.attendance_mode
+    || 'check_in';
 
 
-                if (this.alreadyAttendance) {
+/*
+ * alreadyAttendance hanya TRUE jika
+ * absensi sudah benar-benar lengkap.
+ *
+ * check_out bukan completed.
+ */
+this.alreadyAttendance =
+    this.attendanceMode === 'completed';
 
-                    this.setStatus(
-                        'Sudah Absen',
-                        `${data.employee.name} sudah melakukan absensi hari ini.`,
-                        'circle-alert',
-                        'warning'
-                    );
 
-                } else {
+/*
+ * Ambil informasi attendance jika dikirim backend.
+ */
+if (data.attendance) {
 
-                    this.setStatus(
-                        'Wajah Berhasil Dikenali',
-                        `${data.employee.name} berhasil diverifikasi. Silakan konfirmasi absensi.`,
-                        'user-check',
-                        'success'
-                    );
+    this.checkInTime =
+        data.attendance.check_in || null;
 
-                }
+    this.checkOutTime =
+        data.attendance.check_out || null;
+
+}
+
+
+/*
+ * =====================================================
+ * CHECK IN
+ * =====================================================
+ */
+
+if (this.attendanceMode === 'check_in') {
+
+    this.setStatus(
+        'Wajah Berhasil Dikenali',
+        `${data.employee.name} berhasil diverifikasi. Silakan konfirmasi absensi masuk.`,
+        'user-check',
+        'success'
+    );
+
+}
+
+
+/*
+ * =====================================================
+ * CHECK OUT
+ * =====================================================
+ */
+
+else if (this.attendanceMode === 'check_out') {
+
+    this.setStatus(
+        'Sudah Absen Masuk',
+        `${data.employee.name} sudah melakukan absensi masuk. Silakan konfirmasi absensi keluar.`,
+        'log-out',
+        'success'
+    );
+
+}
+
+
+/*
+ * =====================================================
+ * COMPLETED
+ * =====================================================
+ */
+
+else {
+
+    this.setStatus(
+        'Absensi Selesai',
+        `${data.employee.name} sudah menyelesaikan absensi masuk dan keluar hari ini.`,
+        'circle-check',
+        'success'
+    );
+
+}
 
 
                 this.refreshIcons();
@@ -2834,14 +2960,29 @@ function faceAttendance() {
                 }
 
 
-                this.success = true;
+              this.success = true;
 
 
-                this.successMessage =
-                    `${data.employee.name} berhasil absen pada ${data.attendance.check_in}.`;
+/*
+ * =====================================================
+ * SUCCESS MESSAGE
+ * =====================================================
+ */
+
+if (this.attendanceMode === 'check_out') {
+
+    this.successMessage =
+        `${data.employee.name} berhasil melakukan absensi keluar pada ${data.attendance.check_out}.`;
+
+} else {
+
+    this.successMessage =
+        `${data.employee.name} berhasil melakukan absensi masuk pada ${data.attendance.check_in}.`;
+
+}
 
 
-                this.message = '';
+this.message = '';
 
 
                 this.stopCamera();
@@ -2882,22 +3023,25 @@ function faceAttendance() {
 
             this.stopCamera();
 
-
             this.recognized = false;
 
             this.recognizedEmployee = null;
 
             this.confidence = 0;
 
+          this.attendanceMode = 'check_in';
+
             this.alreadyAttendance = false;
+
+            this.checkInTime = null;
+
+            this.checkOutTime = null;
 
             this.capturedImage = null;
 
             this.faceDetected = false;
 
-
             this.message = '';
-
 
             setTimeout(() => {
 
