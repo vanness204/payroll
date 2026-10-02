@@ -1885,6 +1885,52 @@ $viewTotalLateDays =
 
                             </a>
 
+                            @if(
+    $canManagePayroll
+    &&
+    $period->status
+        === \App\Models\PayrollPeriod::STATUS_DRAFT
+    &&
+    (int) (
+        $period->payrolls_count
+        ?? 0
+    ) === 0
+)
+
+    <form
+        action="{{ route(
+            $payrollRoutePrefix . '.period.destroy',
+            $period->id
+        ) }}"
+        method="POST"
+        class="inline"
+        onsubmit="return confirm(
+            'Hapus periode payroll ini?\\n\\nPeriode Draft yang belum memiliki data payroll akan dihapus secara permanen.'
+        )"
+    >
+
+        @csrf
+
+        @method('DELETE')
+
+        <button
+            type="submit"
+            class="inline-flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
+        >
+
+            <i
+                data-lucide="trash-2"
+                class="h-4 w-4"
+            ></i>
+
+            Hapus
+
+        </button>
+
+    </form>
+
+@endif
+
                         </td>
 
                     </tr>

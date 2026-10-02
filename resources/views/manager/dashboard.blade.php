@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('content')
 
@@ -370,12 +370,9 @@
 
                 </div>
 
-                @if(Route::has('admin.attendance.index'))
-
-                    <a
-                        href="{{ route('admin.attendance.index') }}"
-                        class="text-sm font-medium text-indigo-600 hover:text-indigo-700"
-                    >
+               @if(Route::has('manager.attendance.index'))
+                <a
+                    href="{{ route('manager.attendance.index') }}"`r`n                    class="text-sm font-medium text-indigo-600 hover:text-indigo-700"`r`n                >
                         Monitoring
                     </a>
 
@@ -451,10 +448,10 @@
 
                 </div>
 
-                @if(Route::has('admin.leave.index'))
+                @if(Route::has('manager.leave.index'))
 
                     <a
-                        href="{{ route('admin.leave.index') }}"
+                        href="{{ route('manager.leave.index') }}"
                         class="text-sm font-medium text-indigo-600 hover:text-indigo-700"
                     >
                         Lihat semua
@@ -513,10 +510,10 @@
 
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
 
-            @if(Route::has('admin.attendance.index'))
+            @if(Route::has('manager.attendance.index'))
 
                 <a
-                    href="{{ route('admin.attendance.index') }}"
+                    href="{{ route('manager.attendance.index') }}"
                     class="rounded-xl bg-white p-4 text-center shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md"
                 >
 
@@ -534,10 +531,10 @@
             @endif
 
 
-            @if(Route::has('admin.leave.index'))
+            @if(Route::has('manager.leave.index'))
 
                 <a
-                    href="{{ route('admin.leave.index') }}"
+                    href="{{ route('manager.leave.index') }}"
                     class="rounded-xl bg-white p-4 text-center shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md"
                 >
 
@@ -555,10 +552,10 @@
             @endif
 
 
-            @if(Route::has('admin.overtime.index'))
+            @if(Route::has('manager.overtime.index'))
 
                 <a
-                    href="{{ route('admin.overtime.index') }}"
+                    href="{{ route('manager.overtime.index') }}"
                     class="rounded-xl bg-white p-4 text-center shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md"
                 >
 
@@ -576,10 +573,10 @@
             @endif
 
 
-            @if(Route::has('admin.payroll.index'))
+           @if(Route::has('manager.payroll.index'))
 
-                <a
-                    href="{{ route('admin.payroll.index') }}"
+         <a
+        href="{{ route('manager.payroll.index') }}"
                     class="rounded-xl bg-white p-4 text-center shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md"
                 >
 
@@ -603,3 +600,7 @@
 </div>
 
 @endsection
+
+
+
+

@@ -450,60 +450,152 @@ class PayrollController extends Controller
         }
     }
 
+    /**
+ * Menghapus periode payroll.
+ *
+ * Hanya periode DRAFT yang belum memiliki
+ * data payroll yang boleh dihapus.
+ */
+public function destroyPeriod(PayrollPeriod $period)
+{
+    try {
+
+        DB::transaction(function () use ($period) {
+
+            /*
+             * Lock periode agar tidak dapat
+             * diubah/dihapus bersamaan.
+             */
+            $period = PayrollPeriod::where(
+                'id',
+                $period->id
+            )
+                ->lockForUpdate()
+                ->firstOrFail();
+
+
+            /*
+             * Hanya DRAFT yang boleh dihapus.
+             */
+            if (
+                $period->status
+                !== PayrollPeriod::STATUS_DRAFT
+            ) {
+
+                throw new \RuntimeException(
+                    'Hanya periode payroll dengan status Draft yang dapat dihapus.'
+                );
+            }
+
+
+            /*
+             * Jangan hapus periode yang sudah
+             * memiliki hasil payroll.
+             */
+            if (
+                $period
+                    ->payrolls()
+                    ->exists()
+            ) {
+
+                throw new \RuntimeException(
+                    'Periode payroll tidak dapat dihapus karena sudah memiliki data payroll.'
+                );
+            }
+
+
+            /*
+             * Hapus periode.
+             */
+            $period->delete();
+        });
+
+
+        return redirect()
+            ->route(
+                $this->payrollRoutePrefix() . '.index'
+            )
+            ->with(
+                'success',
+                'Periode payroll Draft berhasil dihapus.'
+            );
+
+    } catch (\Throwable $e) {
+
+        Log::error(
+            'PAYROLL PERIOD DELETE ERROR',
+            [
+                'period_id' => $period->id,
+                'user_id' => auth()->id(),
+                'message' => $e->getMessage(),
+            ]
+        );
+
+
+        return back()->with(
+            'error',
+            $e->getMessage()
+        );
+    }
+}
+
 
     /**
      * Detail payroll karyawan.
      */
     public function show(Payroll $payroll)
-    {
-        $payroll->load([
-            'employee',
-            'period',
-        ]);
+{
+    $payroll->load([
+        'employee',
+        'period',
+    ]);
 
+    /*
+     * Periode payroll yang sedang dibuka.
+     *
+     * View admin.payroll.index menggunakan variabel
+     * $selectedPeriod untuk menampilkan detail/perhitungan
+     * payroll.
+     */
+    $selectedPeriod = $payroll->period;
 
-        $attendances = $payroll
-            ->employee
-            ->attendances()
-            ->whereBetween(
-                'attendance_date',
-                [
-                    $payroll->period->start_date,
-                    $payroll->period->end_date,
-                ]
-            )
-            ->orderBy(
-                'attendance_date'
-            )
-            ->get();
+    $attendances = $payroll
+        ->employee
+        ->attendances()
+        ->whereBetween(
+            'attendance_date',
+            [
+                $payroll->period->start_date,
+                $payroll->period->end_date,
+            ]
+        )
+        ->orderBy('attendance_date')
+        ->get();
 
+    $overtimes = Overtime::where(
+        'employee_id',
+        $payroll->employee_id
+    )
+        ->whereBetween(
+            'overtime_date',
+            [
+                $payroll->period->start_date,
+                $payroll->period->end_date,
+            ]
+        )
+        ->orderBy('overtime_date')
+        ->get();
 
-        $overtimes = Overtime::where(
-                'employee_id',
-                $payroll->employee_id
-            )
-            ->whereBetween(
-                'overtime_date',
-                [
-                    $payroll->period->start_date,
-                    $payroll->period->end_date,
-                ]
-            )
-            ->orderBy(
-                'overtime_date'
-            )
-            ->get();
-
-
-        return view(
-         'admin.payroll.index',
-            compact(
-                'payroll',
-                'attendances',
-                'overtimes'
-            )
-        );
-    }
+    return view(
+        'admin.payroll.index',
+        compact(
+            'payroll',
+            'attendances',
+            'overtimes',
+            'selectedPeriod'
+        )
+    );
+}
 
 
     /**

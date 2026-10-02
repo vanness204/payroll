@@ -353,6 +353,7 @@ Route::middleware([
     'auth',
     'role:admin,hr',
 ])->group(function () {
+    
 
     /*
     |--------------------------------------------------------------------------
@@ -909,6 +910,16 @@ Route::middleware([
         '/admin/payroll/{payroll}/potongan',
         [PayrollController::class, 'updateDeduction']
     )->name('admin.payroll.deduction.update');
+
+    Route::delete(
+    '/admin/payroll/periode/{period}',
+    [PayrollController::class, 'destroyPeriod']
+)->name('admin.payroll.period.destroy');
+
+Route::delete(
+    '/hr/payroll/periode/{period}',
+    [PayrollController::class, 'destroyPeriod']
+)->name('hr.payroll.period.destroy');
 
 
     /*
