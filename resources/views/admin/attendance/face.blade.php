@@ -1154,6 +1154,57 @@
 }
 
 
+/* =========================================================
+   MOBILE / HP ONLY
+   DESKTOP / LAPTOP TETAP SEPERTI SEMULA
+========================================================= */
+
+@media (max-width: 640px) {
+
+    .camera-container {
+        width: min(100%, 360px);
+        aspect-ratio: 4 / 3;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .camera-video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .face-frame {
+        width: 150px;
+        height: 205px;
+    }
+
+    .face-top-mark {
+        width: 52px;
+        height: 3px;
+    }
+
+    .face-status-position {
+        top: .75rem;
+    }
+
+    .face-status {
+        padding: .45rem .8rem;
+        font-size: .7rem;
+    }
+
+    .camera-bottom-info {
+        bottom: .75rem;
+    }
+
+    .camera-bottom-pill {
+        padding: .45rem .8rem;
+        font-size: .7rem;
+    }
+
+}
+
+
 .camera-overlay {
     position: absolute;
     inset: 0;
@@ -1619,6 +1670,18 @@ function faceAttendance() {
 
         lastDetectionCount: 0,
 
+        /* =====================================================
+           FACE DETECTION STABILITY
+        ===================================================== */
+
+        faceDetectedStreak: 0,
+
+        faceLostStreak: 0,
+
+        faceDetectRequired: 2,
+
+        faceLostRequired: 4,
+
         detecting: false,
 
 
@@ -1962,6 +2025,10 @@ function faceAttendance() {
 
                 this.lastDetectionCount = 0;
 
+                this.faceDetectedStreak = 0;
+
+                this.faceLostStreak = 0;
+
 
                 this.setStatus(
                     'Kamera Aktif',
@@ -2079,6 +2146,10 @@ function faceAttendance() {
 
             this.lastDetectionCount = 0;
 
+            this.faceDetectedStreak = 0;
+
+            this.faceLostStreak = 0;
+
 
             this.refreshIcons();
 
@@ -2146,61 +2217,116 @@ function faceAttendance() {
 
 
                     /*
-                     * SATU WAJAH
+                     * =================================================
+                     * SATU WAJAH TERDETEKSI
+                     * =================================================
+                     *
+                     * Wajah harus terdeteksi beberapa kali berturut-turut
+                     * sebelum status berubah menjadi hijau.
                      */
 
                     if (
                         detections.length === 1
                     ) {
 
-                        if (!this.faceDetected) {
+                        this.faceDetectedStreak++;
+
+                        this.faceLostStreak = 0;
+
+
+                        if (
+                            !this.faceDetected &&
+                            this.faceDetectedStreak >= this.faceDetectRequired
+                        ) {
 
                             console.log(
-                                'FACE DETECTED'
+                                'FACE DETECTED - STABLE'
+                            );
+
+
+                            this.faceDetected = true;
+
+
+                            this.setStatus(
+                                'Wajah Terdeteksi',
+                                'Wajah berhasil terdeteksi. Silakan tekan Scan Wajah.',
+                                'scan-face',
+                                'success'
                             );
 
                         }
-
-
-                        this.faceDetected = true;
-
-
-                        this.setStatus(
-                            'Wajah Terdeteksi',
-                            'Wajah berhasil terdeteksi. Silakan tekan Scan Wajah.',
-                            'scan-face',
-                            'success'
-                        );
 
                     }
 
 
                     /*
+                     * =================================================
                      * TIDAK ADA WAJAH
+                     * =================================================
+                     *
+                     * Beberapa frame gagal tidak langsung menghilangkan
+                     * status hijau.
                      */
 
                     else if (
                         detections.length === 0
                     ) {
 
-                        this.faceDetected = false;
+                        this.faceLostStreak++;
+
+                        this.faceDetectedStreak = 0;
 
 
-                        this.setStatus(
-                            'Mencari Wajah',
-                            'Posisikan satu wajah di tengah frame.',
-                            'scan-face',
-                            'info'
-                        );
+                        if (
+                            this.faceDetected &&
+                            this.faceLostStreak >= this.faceLostRequired
+                        ) {
+
+                            console.log(
+                                'FACE LOST - STABLE'
+                            );
+
+
+                            this.faceDetected = false;
+
+
+                            this.setStatus(
+                                'Mencari Wajah',
+                                'Posisikan satu wajah di tengah frame.',
+                                'scan-face',
+                                'info'
+                            );
+
+                        }
+
+                        else if (
+                            !this.faceDetected &&
+                            this.faceLostStreak >= 2
+                        ) {
+
+                            this.setStatus(
+                                'Mencari Wajah',
+                                'Posisikan satu wajah di tengah frame.',
+                                'scan-face',
+                                'info'
+                            );
+
+                        }
 
                     }
 
 
                     /*
-                     * LEBIH DARI SATU
+                     * =================================================
+                     * LEBIH DARI SATU WAJAH
+                     * =================================================
                      */
 
                     else {
+
+                        this.faceDetectedStreak = 0;
+
+                        this.faceLostStreak = 0;
 
                         this.faceDetected = false;
 

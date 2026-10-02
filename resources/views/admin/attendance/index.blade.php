@@ -3,7 +3,9 @@
 @section('content')
 
 @php
-    if (request()->routeIs('manager.attendance.*')) {
+    if (request()->routeIs('owner.attendance.*')) {
+        $attendanceRoutePrefix = 'owner.attendance';
+    } elseif (request()->routeIs('manager.attendance.*')) {
         $attendanceRoutePrefix = 'manager.attendance';
     } elseif (request()->routeIs('hr.attendance.*')) {
         $attendanceRoutePrefix = 'hr.attendance';
