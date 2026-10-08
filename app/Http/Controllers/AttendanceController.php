@@ -1889,27 +1889,37 @@ class AttendanceController extends Controller
         }
 
 
-        /**
+               /**
          * =====================================================
-         * BATAS TOLERANSI
+         * HITUNG KETERLAMBATAN
          * =====================================================
+         *
+         * Karyawan TETAP BOLEH ABSEN walaupun sudah terlambat.
+         *
+         * Contoh:
+         * Shift       : 08:00
+         * Absen       : 10:30
+         *
+         * Hasil:
+         * late_minutes : 150
+         * status       : terlambat
+         *
+         * Toleransi tidak lagi digunakan untuk menolak absensi.
          */
-        $lateLimit =
-            $scheduleTime
-                ->copy()
-                ->addMinutes(
-                    $lateTolerance
-                );
+
+        $lateMinutes = 0;
+
+        $status = 'hadir';
 
 
         /**
          * =====================================================
-         * SUDAH LEWAT BATAS
+         * CEK APAKAH KARYAWAN TERLAMBAT
          * =====================================================
          */
         if (
             $now->greaterThan(
-                $lateLimit
+                $scheduleTime
             )
         ) {
             $lateMinutes =
@@ -1918,81 +1928,8 @@ class AttendanceController extends Controller
                         $now
                     );
 
-            return response()->json([
-                'status' => false,
-
-                'recognized' => true,
-
-                'geofence' => true,
-
-                'attendance_mode' =>
-                    'check_in',
-
-                'message' =>
-                    'Absensi masuk ditolak. Anda sudah melewati batas toleransi keterlambatan '
-                    . $lateTolerance
-                    . ' menit.',
-
-                'schedule' => [
-                    'schedule_id' =>
-                        $schedule->id,
-
-                    'shift_id' =>
-                        $shift->id,
-
-                    'shift' =>
-                        $shift->name
-                        ?? $shift->code
-                        ?? null,
-
-                    'scheduled_start' =>
-                        $scheduleTime
-                            ->format('H:i'),
-
-                    'attendance_deadline' =>
-                        $lateLimit
-                            ->format('H:i'),
-
-                    'current_time' =>
-                        $now
-                            ->format('H:i'),
-
-                    'late_minutes' =>
-                        $lateMinutes,
-
-                    'tolerance_minutes' =>
-                        $lateTolerance,
-                ],
-
-                'employee' => [
-                    'id' =>
-                        $employee->id,
-
-                    'name' =>
-                        $employee->name,
-
-                    'nik' =>
-                        $employee->nik,
-                ],
-
-                'location' => [
-                    'id' =>
-                        $location->id,
-
-                    'name' =>
-                        $location->name,
-
-                    'distance' =>
-                        $calculatedDistanceRounded,
-
-                    'radius' =>
-                        round(
-                            $location->radius
-                        ),
-                ],
-            ], 422);
+            $status = 'terlambat';
         }
-
 
         /**
          * =====================================================

@@ -269,21 +269,17 @@
 ========================================================= --}}
 
 <div
-    x-data="{ mobileSidebar: false }"
-    x-cloak
+    id="employeeMobileSidebar"
     class="lg:hidden"
 >
-
 
     {{-- =====================================================
          OVERLAY
     ====================================================== --}}
     <div
-        x-show="mobileSidebar"
-        x-transition.opacity
-        @click="mobileSidebar = false"
-        class="fixed inset-0 bg-black/60 z-40"
-    ></div>
+    id="employeeMobileOverlay"
+    class="fixed inset-0 bg-black/60 z-40 hidden"
+></div>
 
 
 
@@ -291,17 +287,14 @@
          MOBILE DRAWER
     ====================================================== --}}
     <aside
-        x-show="mobileSidebar"
-        x-transition:enter="transition ease-out duration-300"
-        x-transition:enter-start="-translate-x-full"
-        x-transition:enter-end="translate-x-0"
-        x-transition:leave="transition ease-in duration-200"
-        x-transition:leave-start="translate-x-0"
-        x-transition:leave-end="-translate-x-full"
-        class="fixed inset-y-0 left-0 z-50 w-72
-               bg-slate-950 text-white shadow-2xl
-               flex flex-col"
-    >
+    id="employeeMobileDrawer"
+    class="fixed inset-y-0 left-0 z-50
+           w-72 bg-slate-950 text-white
+           shadow-2xl flex flex-col
+           -translate-x-full
+           transition-transform
+           duration-300"
+>
 
 
         {{-- =================================================
@@ -351,17 +344,14 @@
 
 
             {{-- Close Button --}}
-            <button
-                type="button"
-                @click="mobileSidebar = false"
-                class="w-9 h-9
-                       rounded-lg
-                       flex items-center justify-center
-                       text-slate-400
-                       hover:bg-slate-900
-                       hover:text-white
-                       transition"
-            >
+           <button
+    type="button"
+    id="employeeMobileCloseButton"
+    class="w-9 h-9 rounded-lg flex items-center justify-center
+           text-slate-400 hover:bg-slate-900
+           hover:text-white transition"
+    aria-label="Tutup menu"
+>
 
                 <i
                     data-lucide="x"

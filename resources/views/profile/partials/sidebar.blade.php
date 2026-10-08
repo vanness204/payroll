@@ -308,18 +308,84 @@
             </div>
 
 
-            {{-- CUTI --}}
-            <a
-                href="{{ route('admin.leave.index') }}"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
-                       {{ request()->routeIs('admin.leave.*')
-                           ? 'bg-blue-600 text-white'
-                           : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
-            >
-                <i data-lucide="calendar-off" class="w-5 h-5"></i>
-                <span>Cuti</span>
-            </a>
+           {{-- CUTI SUBMENU --}}
+@php
+    $leaveMenuOpen = request()->routeIs('admin.leave.*')
+        || request()->routeIs('admin.leave-types.*');
+@endphp
 
+<div class="space-y-1">
+
+    {{-- Tombol utama Cuti --}}
+    <button
+        type="button"
+        onclick="toggleAdminLeaveMenu()"
+        class="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm transition
+               {{ $leaveMenuOpen
+                   ? 'bg-slate-900 text-white'
+                   : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+    >
+        <span class="flex items-center gap-3">
+            <i data-lucide="calendar-off" class="w-5 h-5"></i>
+            <span>Cuti</span>
+        </span>
+
+        <i
+            id="adminLeaveMenuChevron"
+            data-lucide="chevron-down"
+            class="w-4 h-4 transition-transform duration-200 {{ $leaveMenuOpen ? 'rotate-180' : '' }}"
+        ></i>
+    </button>
+
+
+    {{-- Isi submenu --}}
+    <div
+        id="adminLeaveSubmenu"
+        class="ml-8 space-y-1 {{ $leaveMenuOpen ? '' : 'hidden' }}"
+    >
+
+        {{-- Pengajuan Cuti --}}
+        <a
+            href="{{ route('admin.leave.index') }}"
+            class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition
+                   {{ request()->routeIs('admin.leave.*')
+                       ? 'bg-blue-600 text-white'
+                       : 'text-slate-400 hover:bg-slate-900 hover:text-white' }}"
+        >
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>Pengajuan Cuti</span>
+        </a>
+
+
+        {{-- Jenis Cuti --}}
+        <a
+            href="{{ route('admin.leave-types.index') }}"
+            class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition
+                   {{ request()->routeIs('admin.leave-types.*')
+                       ? 'bg-blue-600 text-white'
+                       : 'text-slate-400 hover:bg-slate-900 hover:text-white' }}"
+        >
+            <i data-lucide="list-checks" class="w-4 h-4"></i>
+            <span>Jenis Cuti</span>
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+    function toggleAdminLeaveMenu() {
+        const submenu = document.getElementById('adminLeaveSubmenu');
+        const chevron = document.getElementById('adminLeaveMenuChevron');
+
+        if (!submenu || !chevron) {
+            return;
+        }
+
+        submenu.classList.toggle('hidden');
+        chevron.classList.toggle('rotate-180');
+    }
+</script>
 
             {{-- LEMBUR --}}
             <a
@@ -1224,6 +1290,7 @@
 ========================================================= --}}
 <div
     x-data="{ mobileSidebar: false }"
+    x-on:open-mobile-sidebar.window="mobileSidebar = true"
     x-cloak
     class="lg:hidden"
 >

@@ -971,26 +971,35 @@
     }
 
 
+   /*
+ * ============================================================
+ * MOBILE SIDEBAR
+ * ============================================================
+ */
+
+function openMobileSidebar() {
+
+    const sidebarRoot =
+        document.querySelector(
+            '[x-data*="mobileSidebar"]'
+        );
+
+    if (!sidebarRoot) {
+        console.warn(
+            'Mobile sidebar tidak ditemukan.'
+        );
+
+        return;
+    }
+
     /*
-     * ============================================================
-     * MOBILE SIDEBAR
-     * ============================================================
+     * Jika Alpine tersedia dan sudah menginisialisasi
+     * komponen sidebar
      */
-
-    function openMobileSidebar() {
-
-        const sidebarRoot =
-            document.querySelector(
-                '[x-data*="mobileSidebar"]'
-            );
-
-        if (
-            !sidebarRoot ||
-            !sidebarRoot._x_dataStack ||
-            typeof Alpine === 'undefined'
-        ) {
-            return;
-        }
+    if (
+        typeof Alpine !== 'undefined' &&
+        sidebarRoot._x_dataStack
+    ) {
 
         const data =
             Alpine.$data(sidebarRoot);
@@ -999,10 +1008,24 @@
 
             data.mobileSidebar = true;
 
+            return;
         }
-
     }
 
+    /*
+     * Fallback:
+     * dispatch event ke Alpine
+     */
+    sidebarRoot.dispatchEvent(
+        new CustomEvent(
+            'open-mobile-sidebar',
+            {
+                bubbles: true
+            }
+        )
+    );
+
+}
 
     /*
      * ============================================================

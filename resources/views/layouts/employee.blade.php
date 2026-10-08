@@ -21,6 +21,11 @@
 
     {{-- LUCIDE --}}
     <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+    [x-cloak] {
+        display: none !important;
+    }
+</style>
 
 </head>
 
@@ -75,22 +80,21 @@
 
                 {{-- HAMBURGER --}}
 
-                <button
-                    type="button"
-                    class="p-2
-                           text-slate-600
-                           hover:bg-slate-100
-                           rounded-lg
-                           transition"
-                >
-
-                    <i
-                        data-lucide="menu"
-                        class="w-7 h-7"
-                    ></i>
-
-                </button>
-
+       <button
+    type="button"
+    id="employeeMobileMenuButton"
+    class="p-2
+           text-slate-600
+           hover:bg-slate-100
+           rounded-lg
+           transition"
+    aria-label="Buka menu"
+>
+    <i
+        data-lucide="menu"
+        class="w-7 h-7"
+    ></i>
+</button>
 
                 {{-- TITLE --}}
 
@@ -887,6 +891,206 @@
 
 
     {{-- PAGE SCRIPT --}}
+    <script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    /*
+     * ============================================================
+     * EMPLOYEE MOBILE SIDEBAR
+     * Tidak bergantung pada Alpine.js
+     * ============================================================
+     */
+
+    const menuButton =
+        document.getElementById(
+            'employeeMobileMenuButton'
+        );
+
+    const closeButton =
+        document.getElementById(
+            'employeeMobileCloseButton'
+        );
+
+    const drawer =
+        document.getElementById(
+            'employeeMobileDrawer'
+        );
+
+    const overlay =
+        document.getElementById(
+            'employeeMobileOverlay'
+        );
+
+
+    /*
+     * Pastikan semua element tersedia
+     */
+    if (
+        !menuButton ||
+        !closeButton ||
+        !drawer ||
+        !overlay
+    ) {
+
+        console.warn(
+            'Employee mobile sidebar: element tidak ditemukan.'
+        );
+
+        return;
+    }
+
+
+    /*
+     * ============================================================
+     * OPEN
+     * ============================================================
+     */
+
+    function openEmployeeMobileSidebar() {
+
+        drawer.classList.remove(
+            '-translate-x-full'
+        );
+
+        drawer.classList.add(
+            'translate-x-0'
+        );
+
+        overlay.classList.remove(
+            'hidden'
+        );
+
+        document.body.classList.add(
+            'overflow-hidden'
+        );
+
+    }
+
+
+    /*
+     * ============================================================
+     * CLOSE
+     * ============================================================
+     */
+
+    function closeEmployeeMobileSidebar() {
+
+        drawer.classList.remove(
+            'translate-x-0'
+        );
+
+        drawer.classList.add(
+            '-translate-x-full'
+        );
+
+        overlay.classList.add(
+            'hidden'
+        );
+
+        document.body.classList.remove(
+            'overflow-hidden'
+        );
+
+    }
+
+
+    /*
+     * ============================================================
+     * BUTTON MENU
+     * ============================================================
+     */
+
+    menuButton.addEventListener(
+        'click',
+        function (event) {
+
+            event.preventDefault();
+
+            openEmployeeMobileSidebar();
+
+        }
+    );
+
+
+    /*
+     * ============================================================
+     * BUTTON CLOSE
+     * ============================================================
+     */
+
+    closeButton.addEventListener(
+        'click',
+        function (event) {
+
+            event.preventDefault();
+
+            closeEmployeeMobileSidebar();
+
+        }
+    );
+
+
+    /*
+     * ============================================================
+     * OVERLAY
+     * ============================================================
+     */
+
+    overlay.addEventListener(
+        'click',
+        function () {
+
+            closeEmployeeMobileSidebar();
+
+        }
+    );
+
+
+    /*
+     * ============================================================
+     * ESC
+     * ============================================================
+     */
+
+    document.addEventListener(
+        'keydown',
+        function (event) {
+
+            if (
+                event.key === 'Escape'
+            ) {
+
+                closeEmployeeMobileSidebar();
+
+            }
+
+        }
+    );
+
+
+    /*
+     * ============================================================
+     * LINK MOBILE
+     * ============================================================
+     */
+
+    drawer
+        .querySelectorAll('a')
+        .forEach(function (link) {
+
+            link.addEventListener(
+                'click',
+                function () {
+
+                    closeEmployeeMobileSidebar();
+
+                }
+            );
+
+        });
+
+});
+</script>
 
     @stack('scripts')
 

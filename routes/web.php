@@ -23,6 +23,7 @@ use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\EmployeePayrollController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\LeaveTypeController;
 
 
 /*
@@ -353,7 +354,7 @@ Route::middleware([
     'auth',
     'role:admin,hr',
 ])->group(function () {
-    
+
 
     /*
     |--------------------------------------------------------------------------
@@ -737,6 +738,33 @@ Route::middleware([
     )->name('admin.locations.toggle-status');
 
 
+    Route::prefix('admin/jenis-cuti')
+    ->name('admin.leave-types.')
+    ->middleware('role:admin')
+    ->group(function () {
+        Route::get('/', [LeaveTypeController::class, 'index'])
+            ->name('index');
+
+        Route::get('/create', [LeaveTypeController::class, 'create'])
+            ->name('create');
+
+        Route::post('/', [LeaveTypeController::class, 'store'])
+            ->name('store');
+
+        Route::get('/{leaveType}/edit', [LeaveTypeController::class, 'edit'])
+            ->name('edit');
+
+        Route::put('/{leaveType}', [LeaveTypeController::class, 'update'])
+            ->name('update');
+
+        Route::patch('/{leaveType}/toggle-status', [LeaveTypeController::class, 'toggleStatus'])
+            ->name('toggle-status');
+
+        Route::delete('/{leaveType}', [LeaveTypeController::class, 'destroy'])
+            ->name('destroy');
+    });
+
+
     /*
     |--------------------------------------------------------------------------
     | HR
@@ -756,6 +784,32 @@ Route::middleware([
         '/hr/locations/{location}/toggle-status',
         [LocationController::class, 'toggleStatus']
     )->name('hr.locations.toggle-status');
+
+Route::prefix('hr/jenis-cuti')
+    ->name('hr.leave-types.')
+    ->middleware('role:hr')
+    ->group(function () {
+        Route::get('/', [LeaveTypeController::class, 'index'])
+            ->name('index');
+
+        Route::get('/create', [LeaveTypeController::class, 'create'])
+            ->name('create');
+
+        Route::post('/', [LeaveTypeController::class, 'store'])
+            ->name('store');
+
+        Route::get('/{leaveType}/edit', [LeaveTypeController::class, 'edit'])
+            ->name('edit');
+
+        Route::put('/{leaveType}', [LeaveTypeController::class, 'update'])
+            ->name('update');
+
+        Route::patch('/{leaveType}/toggle-status', [LeaveTypeController::class, 'toggleStatus'])
+            ->name('toggle-status');
+
+        Route::delete('/{leaveType}', [LeaveTypeController::class, 'destroy'])
+            ->name('destroy');
+    });
 
 });
 
