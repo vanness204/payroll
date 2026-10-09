@@ -137,11 +137,12 @@ class ReportController extends Controller
                 ->where('status', 'alpha')
                 ->count();
 
-            $totalLateMinutes = (int) $attendances
-                ->sum('late_minutes');
+           $totalLateMinutes = (int) $attendances
+    ->sum('late_minutes');
 
-            $totalOvertimeMinutes = (int) $attendances
-                ->sum('approved_overtime_minutes');
+// Total lembur aktual, termasuk yang masih menunggu persetujuan.
+$totalOvertimeMinutes = (int) $attendances
+    ->sum('overtime_minutes');
 
             return view(
                 'admin.reports.attendance',

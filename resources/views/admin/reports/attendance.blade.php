@@ -492,7 +492,7 @@
                             <td class="px-4 py-3">
 
                                 @php
-                                    $overtime = (int) ($attendance->approved_overtime_minutes ?? 0);
+                                    $overtime = (int) ($attendance->overtime_minutes ?? 0);
                                 @endphp
 
                                 @if($overtime > 0)

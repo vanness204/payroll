@@ -1,7 +1,8 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Models\Attendance;
+use Carbon\Carbon;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Overtime;
@@ -157,6 +158,253 @@ class OvertimeController extends Controller
             'admin.overtime.show',
             compact('overtime')
         );
+    }
+
+    /**
+     * =========================================================
+     * FORM EDIT LEMBUR
+     * =========================================================
+     */
+    public function edit(Overtime $overtime)
+    {
+        if ($overtime->status !== Overtime::STATUS_PENDING) {
+            return redirect()
+                ->route($this->overtimeRoutePrefix() . '.show', $overtime)
+                ->with('error', 'Hanya lembur berstatus pending yang dapat diedit.');
+        }
+
+        $overtime->load([
+            'employee',
+            'attendance.shift',
+        ]);
+
+        if (!$overtime->attendance) {
+            return redirect()
+                ->route($this->overtimeRoutePrefix() . '.show', $overtime)
+                ->with('error', 'Data absensi yang terhubung dengan lembur tidak ditemukan.');
+        }
+
+        return view('admin.overtime.edit', compact('overtime'));
+    }
+
+    /**
+     * =========================================================
+     * SIMPAN KOREKSI ABSENSI DAN HITUNG ULANG LEMBUR
+     * =========================================================
+     */
+    public function update(Request $request, Overtime $overtime)
+    {
+        $validated = $request->validate(
+            [
+                'check_in' => ['required', 'date'],
+                'check_out' => ['required', 'date', 'after:check_in'],
+                'correction_reason' => ['required', 'string', 'max:1000'],
+            ],
+            [
+                'check_in.required' => 'Jam masuk wajib diisi.',
+                'check_in.date' => 'Format jam masuk tidak valid.',
+                'check_out.required' => 'Jam keluar wajib diisi.',
+                'check_out.date' => 'Format jam keluar tidak valid.',
+                'check_out.after' => 'Jam keluar harus sesudah jam masuk.',
+                'correction_reason.required' => 'Alasan koreksi wajib diisi.',
+                'correction_reason.max' => 'Alasan koreksi maksimal 1000 karakter.',
+            ]
+        );
+
+        try {
+            DB::transaction(function () use ($overtime, $validated) {
+                $lockedOvertime = Overtime::query()
+                    ->lockForUpdate()
+                    ->findOrFail($overtime->id);
+
+                if ($lockedOvertime->status !== Overtime::STATUS_PENDING) {
+                    throw new \RuntimeException(
+                        'Lembur sudah diproses dan tidak dapat dikoreksi.'
+                    );
+                }
+
+                $attendance = Attendance::query()
+                    ->lockForUpdate()
+                    ->findOrFail($lockedOvertime->attendance_id);
+
+                $attendance->load('shift');
+
+                if ((int) $attendance->employee_id !== (int) $lockedOvertime->employee_id) {
+                    throw new \RuntimeException(
+                        'Data karyawan pada lembur tidak cocok dengan data absensi.'
+                    );
+                }
+
+                if (!$attendance->attendance_date) {
+                    throw new \RuntimeException(
+                        'Tanggal absensi tidak tersedia.'
+                    );
+                }
+
+                $checkIn = Carbon::parse($validated['check_in']);
+                $checkOut = Carbon::parse($validated['check_out']);
+
+                $attendanceDate = Carbon::parse(
+                    $attendance->attendance_date
+                )->format('Y-m-d');
+
+                /*
+                 * Untuk saat ini, koreksi hanya mendukung absensi
+                 * masuk dan keluar pada tanggal yang sama.
+                 */
+                if (
+                    $checkIn->format('Y-m-d') !== $attendanceDate ||
+                    $checkOut->format('Y-m-d') !== $attendanceDate
+                ) {
+                    throw new \RuntimeException(
+                        'Tanggal jam masuk dan keluar harus sama dengan tanggal absensi. Koreksi shift lintas tengah malam belum didukung.'
+                    );
+                }
+
+                /*
+                 * Ambil jadwal selesai dari data absensi.
+                 * Jika tidak tersedia, gunakan jadwal shift.
+                 */
+                $scheduledEndValue = $attendance->scheduled_end
+                    ?? $attendance->shift?->end_time;
+
+                if (!$scheduledEndValue) {
+                    throw new \RuntimeException(
+                        'Jadwal selesai tidak ditemukan. Lengkapi jadwal absensi sebelum mengoreksi lembur.'
+                    );
+                }
+
+                $scheduledStartValue = $attendance->scheduled_start
+                    ?? $attendance->shift?->start_time;
+
+                if ($scheduledStartValue) {
+                    $startTime = Carbon::parse($scheduledStartValue)->format('H:i:s');
+                    $endTime = Carbon::parse($scheduledEndValue)->format('H:i:s');
+
+                    if ($endTime < $startTime) {
+                        throw new \RuntimeException(
+                            'Shift melewati tengah malam. Koreksi otomatis untuk shift ini belum didukung.'
+                        );
+                    }
+                }
+
+                $scheduledEnd = Carbon::parse(
+                    $attendanceDate . ' ' .
+                    Carbon::parse($scheduledEndValue)->format('H:i:s')
+                );
+
+               
+/*
+ * Hitung durasi kerja aktual.
+ * Catatan: waktu istirahat belum dikurangi di bagian ini.
+ */
+$workMinutes = max(
+    0,
+    (int) $checkIn->diffInMinutes($checkOut)
+);
+
+/*
+ * Hitung durasi jadwal kerja.
+ */
+$scheduledStart = null;
+
+if ($scheduledStartValue) {
+    $scheduledStart = Carbon::parse(
+        $attendanceDate . ' ' .
+        Carbon::parse($scheduledStartValue)->format('H:i:s')
+    );
+}
+
+if (!$scheduledStart) {
+    throw new \RuntimeException(
+        'Jadwal mulai tidak ditemukan. Lengkapi jadwal sebelum mengoreksi lembur.'
+    );
+}
+
+$scheduledMinutes = max(
+    0,
+    (int) $scheduledStart->diffInMinutes($scheduledEnd)
+);
+
+/*
+ * Lembur = durasi kerja aktual - durasi jadwal.
+ * Contoh: 490 menit - 420 menit = 70 menit.
+ */
+$overtimeMinutes = max(
+    0,
+    $workMinutes - $scheduledMinutes
+);
+                /*
+                 * Perbarui absensi.
+                 */
+                $attendance->check_in = $checkIn;
+                $attendance->check_out = $checkOut;
+                $attendance->work_minutes = max(0, $workMinutes);
+                $attendance->overtime_minutes = max(0, $overtimeMinutes);
+
+                /*
+                 * Koreksi membatalkan nilai persetujuan sebelumnya.
+                 */
+                $attendance->approved_overtime_minutes = 0;
+                $attendance->save();
+
+                /*
+                 * Sinkronkan data lembur.
+                 * Status tetap pending agar perlu diperiksa kembali.
+                 */
+                $lockedOvertime->actual_minutes = max(0, $overtimeMinutes);
+                $lockedOvertime->approved_minutes = 0;
+                $lockedOvertime->status = Overtime::STATUS_PENDING;
+                $lockedOvertime->approved_by = null;
+                $lockedOvertime->approved_at = null;
+                $lockedOvertime->correction_reason = $validated['correction_reason'];
+                $lockedOvertime->save();
+            });
+
+            return redirect()
+                ->route($this->overtimeRoutePrefix() . '.show', $overtime)
+                ->with(
+                    'success',
+                    'Jam absensi berhasil dikoreksi. Durasi lembur sudah dihitung ulang dan menunggu persetujuan kembali.'
+                );
+
+        } catch (\RuntimeException $e) {
+            return back()
+                ->withInput()
+                ->with('error', $e->getMessage());
+
+        } catch (\Throwable $e) {
+            Log::error('OVERTIME UPDATE ERROR', [
+                'overtime_id' => $overtime->id,
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+            return back()
+                ->withInput()
+                ->with('error', 'Gagal mengoreksi absensi. Periksa log Laravel untuk detail kesalahan.');
+        }
+    }
+
+    /**
+     * =========================================================
+     * PREFIX ROUTE SESUAI ROLE
+     * =========================================================
+     */
+    private function overtimeRoutePrefix(): string
+    {
+        $role = auth()->user()->role ?? '';
+
+        if ($role === 'manager') {
+            return 'manager.overtime';
+        }
+
+        if ($role === 'hr') {
+            return 'hr.overtime';
+        }
+
+        return 'admin.overtime';
     }
 
 

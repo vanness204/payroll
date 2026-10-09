@@ -1354,6 +1354,17 @@ Route::middleware([
     )->name('admin.overtime.reject');
 
 
+Route::get(
+    '/admin/lembur/{overtime}/edit',
+    [OvertimeController::class, 'edit']
+)->name('admin.overtime.edit');
+
+Route::put(
+    '/admin/lembur/{overtime}',
+    [OvertimeController::class, 'update']
+)->name('admin.overtime.update');
+
+
     /*
     |--------------------------------------------------------------------------
     | HR
@@ -1379,6 +1390,16 @@ Route::middleware([
         '/hr/lembur/{overtime}/reject',
         [OvertimeController::class, 'reject']
     )->name('hr.overtime.reject');
+
+    Route::get(
+    '/hr/lembur/{overtime}/edit',
+    [OvertimeController::class, 'edit']
+)->name('hr.overtime.edit');
+
+Route::put(
+    '/hr/lembur/{overtime}',
+    [OvertimeController::class, 'update']
+)->name('hr.overtime.update');
 
 
     /*
@@ -1406,6 +1427,16 @@ Route::middleware([
         '/manager/lembur/{overtime}/reject',
         [OvertimeController::class, 'reject']
     )->name('manager.overtime.reject');
+
+    Route::get(
+    '/manager/lembur/{overtime}/edit',
+    [OvertimeController::class, 'edit']
+)->name('manager.overtime.edit');
+
+Route::put(
+    '/manager/lembur/{overtime}',
+    [OvertimeController::class, 'update']
+)->name('manager.overtime.update');
 
 });
 

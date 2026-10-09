@@ -1888,71 +1888,27 @@ class AttendanceController extends Controller
             ], 422);
         }
 
+        /**
+         * =====================================================
+         * BATAS KETERLAMBATAN
+         * =====================================================
+         */
+        $lateLimit = $scheduleTime
+            ->copy()
+            ->addMinutes($lateTolerance);
 
                /**
-         * =====================================================
-         * HITUNG KETERLAMBATAN
-         * =====================================================
-         *
-         * Karyawan TETAP BOLEH ABSEN walaupun sudah terlambat.
-         *
-         * Contoh:
-         * Shift       : 08:00
-         * Absen       : 10:30
-         *
-         * Hasil:
-         * late_minutes : 150
-         * status       : terlambat
-         *
-         * Toleransi tidak lagi digunakan untuk menolak absensi.
-         */
+ * =====================================================
+ * HITUNG KETERLAMBATAN
+ * =====================================================
+ */
+$lateMinutes = 0;
+$status = 'hadir';
 
-        $lateMinutes = 0;
-
-        $status = 'hadir';
-
-
-        /**
-         * =====================================================
-         * CEK APAKAH KARYAWAN TERLAMBAT
-         * =====================================================
-         */
-        if (
-            $now->greaterThan(
-                $scheduleTime
-            )
-        ) {
-            $lateMinutes =
-                $scheduleTime
-                    ->diffInMinutes(
-                        $now
-                    );
-
-            $status = 'terlambat';
-        }
-
-        /**
-         * =====================================================
-         * STATUS
-         * =====================================================
-         */
-        $lateMinutes = 0;
-        $status = 'hadir';
-
-        if (
-            $now->greaterThan(
-                $scheduleTime
-            )
-        ) {
-            $lateMinutes =
-                $scheduleTime
-                    ->diffInMinutes(
-                        $now
-                    );
-
-            $status =
-                'terlambat';
-        }
+if ($now->greaterThan($scheduleTime)) {
+    $lateMinutes = (int) $scheduleTime->diffInMinutes($now);
+    $status = 'terlambat';
+}
 
 
         /**
