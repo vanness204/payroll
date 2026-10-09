@@ -224,6 +224,27 @@
                 <span>Jadwal Karyawan</span>
             </a>
 
+            
+            {{-- MASTER BAGIAN KERJA --}}
+            <a
+                href="{{ route('admin.work-sections.index') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+                    {{ request()->routeIs('admin.work-sections.*')
+                        ? 'bg-blue-600 text-white'
+                        : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+            >
+                <i data-lucide="layers" class="w-5 h-5"></i>
+                <span>Master Bagian Kerja</span>
+            </a>
+
+            
+<a href="{{ route('admin.work-assignments.index') }}"
+   class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition
+   {{ request()->routeIs('admin.work-assignments.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-100' }}">
+    <i data-lucide="clipboard-list" class="h-5 w-5"></i>
+    <span>Penugasan Bagian Kerja</span>
+</a>
+
 
             {{-- LOKASI --}}
             <a
@@ -651,6 +672,27 @@
                 <span>Jadwal Karyawan</span>
             </a>
 
+
+{{-- MASTER BAGIAN KERJA --}}
+<a
+    href="{{ route('hr.work-sections.index') }}"
+    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+           {{ request()->routeIs('hr.work-sections.*')
+               ? 'bg-blue-600 text-white'
+               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+>
+    <i data-lucide="layers" class="w-5 h-5"></i>
+    <span>Master Bagian Kerja</span>
+</a>
+
+{{-- Penugasan Bagian Kerja --}}
+<a href="{{ route('hr.work-assignments.index') }}"
+   class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition
+   {{ request()->routeIs('hr.work-assignments.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-100' }}">
+    <i data-lucide="clipboard-list" class="h-5 w-5"></i>
+    <span>Penugasan Bagian Kerja</span>
+</a>
+```
 
             <a
                 href="{{ route('hr.locations.index') }}"
@@ -1463,6 +1505,28 @@
                     <span>Jadwal Karyawan</span>
                 </a>
 
+                
+{{-- MASTER BAGIAN KERJA --}}
+<a
+    href="{{ route('admin.work-sections.index') }}"
+    @click="mobileSidebar = false"
+    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+           {{ request()->routeIs('admin.work-sections.*')
+               ? 'bg-blue-600 text-white'
+               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+>
+    <i data-lucide="layers" class="w-5 h-5"></i>
+    <span>Master Bagian Kerja</span>
+</a>
+
+
+<a href="{{ route('admin.work-assignments.index') }}"
+   class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition
+   {{ request()->routeIs('admin.work-assignments.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-100' }}">
+    <i data-lucide="clipboard-list" class="h-5 w-5"></i>
+    <span>Penugasan Bagian Kerja</span>
+</a>
+
 
                 <a
                     href="{{ route('admin.locations.index') }}"
@@ -1731,6 +1795,29 @@
                     <i data-lucide="calendar-days" class="w-5 h-5"></i>
                     <span>Jadwal Karyawan</span>
                 </a>
+
+
+                
+{{-- MASTER BAGIAN KERJA --}}
+<a
+    href="{{ route('hr.work-sections.index') }}"
+    @click="mobileSidebar = false"
+    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+           {{ request()->routeIs('hr.work-sections.*')
+               ? 'bg-blue-600 text-white'
+               : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}"
+>
+    <i data-lucide="layers" class="w-5 h-5"></i>
+    <span>Master Bagian Kerja</span>
+</a>
+
+
+<a href="{{ route('hr.work-assignments.index') }}"
+   class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition
+   {{ request()->routeIs('hr.work-assignments.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-100' }}">
+    <i data-lucide="clipboard-list" class="h-5 w-5"></i>
+    <span>Penugasan Bagian Kerja</span>
+</a>
 
 
                 <a

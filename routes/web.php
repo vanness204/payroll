@@ -24,6 +24,8 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\EmployeePayrollController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LeaveTypeController;
+use App\Http\Controllers\WorkSectionController;
+use App\Http\Controllers\EmployeeWorkAssignmentController;
 
 
 /*
@@ -494,6 +496,65 @@ Route::middleware([
         [EmployeeScheduleController::class, 'destroy']
     )->name('admin.employee-schedules.destroy');
 
+    /*
+    |----------------------------------------------------------------------
+    | MASTER BAGIAN KERJA - ADMIN
+    |----------------------------------------------------------------------
+    */
+
+    Route::get('/admin/work-sections', [WorkSectionController::class, 'index'])
+        ->name('admin.work-sections.index');
+
+    Route::get('/admin/work-sections/create', [WorkSectionController::class, 'create'])
+        ->name('admin.work-sections.create');
+
+    Route::post('/admin/work-sections', [WorkSectionController::class, 'store'])
+        ->name('admin.work-sections.store');
+
+    Route::get('/admin/work-sections/{workSection}/edit', [WorkSectionController::class, 'edit'])
+        ->name('admin.work-sections.edit');
+
+    Route::put('/admin/work-sections/{workSection}', [WorkSectionController::class, 'update'])
+        ->name('admin.work-sections.update');
+
+    Route::delete('/admin/work-sections/{workSection}', [WorkSectionController::class, 'destroy'])
+        ->name('admin.work-sections.destroy');
+
+    /*
+    |--------------------------------------------------------------------------
+    | PENUGASAN BAGIAN KERJA - ADMIN
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/admin/work-assignments',
+        [EmployeeWorkAssignmentController::class, 'index']
+    )->name('admin.work-assignments.index');
+
+    Route::get(
+        '/admin/work-assignments/create',
+        [EmployeeWorkAssignmentController::class, 'create']
+    )->name('admin.work-assignments.create');
+
+    Route::post(
+        '/admin/work-assignments',
+        [EmployeeWorkAssignmentController::class, 'store']
+    )->name('admin.work-assignments.store');
+
+    Route::get(
+        '/admin/work-assignments/{workAssignment}/edit',
+        [EmployeeWorkAssignmentController::class, 'edit']
+    )->name('admin.work-assignments.edit');
+
+    Route::put(
+        '/admin/work-assignments/{workAssignment}',
+        [EmployeeWorkAssignmentController::class, 'update']
+    )->name('admin.work-assignments.update');
+
+    Route::delete(
+        '/admin/work-assignments/{workAssignment}',
+        [EmployeeWorkAssignmentController::class, 'destroy']
+    )->name('admin.work-assignments.destroy');
 
     /*
     |--------------------------------------------------------------------------
@@ -515,6 +576,66 @@ Route::middleware([
         '/hr/employee-schedules/{employee_schedule}',
         [EmployeeScheduleController::class, 'destroy']
     )->name('hr.employee-schedules.destroy');
+
+    /*
+    |----------------------------------------------------------------------
+    | MASTER BAGIAN KERJA - HR
+    |----------------------------------------------------------------------
+    */
+
+    Route::get('/hr/work-sections', [WorkSectionController::class, 'index'])
+        ->name('hr.work-sections.index');
+
+    Route::get('/hr/work-sections/create', [WorkSectionController::class, 'create'])
+        ->name('hr.work-sections.create');
+
+    Route::post('/hr/work-sections', [WorkSectionController::class, 'store'])
+        ->name('hr.work-sections.store');
+
+    Route::get('/hr/work-sections/{workSection}/edit', [WorkSectionController::class, 'edit'])
+        ->name('hr.work-sections.edit');
+
+    Route::put('/hr/work-sections/{workSection}', [WorkSectionController::class, 'update'])
+        ->name('hr.work-sections.update');
+
+    Route::delete('/hr/work-sections/{workSection}', [WorkSectionController::class, 'destroy'])
+        ->name('hr.work-sections.destroy');
+
+        /*
+    |--------------------------------------------------------------------------
+    | PENUGASAN BAGIAN KERJA - HR
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/hr/work-assignments',
+        [EmployeeWorkAssignmentController::class, 'index']
+    )->name('hr.work-assignments.index');
+
+    Route::get(
+        '/hr/work-assignments/create',
+        [EmployeeWorkAssignmentController::class, 'create']
+    )->name('hr.work-assignments.create');
+
+    Route::post(
+        '/hr/work-assignments',
+        [EmployeeWorkAssignmentController::class, 'store']
+    )->name('hr.work-assignments.store');
+
+    Route::get(
+        '/hr/work-assignments/{workAssignment}/edit',
+        [EmployeeWorkAssignmentController::class, 'edit']
+    )->name('hr.work-assignments.edit');
+
+    Route::put(
+        '/hr/work-assignments/{workAssignment}',
+        [EmployeeWorkAssignmentController::class, 'update']
+    )->name('hr.work-assignments.update');
+
+    Route::delete(
+        '/hr/work-assignments/{workAssignment}',
+        [EmployeeWorkAssignmentController::class, 'destroy']
+    )->name('hr.work-assignments.destroy');
 
 });
 
