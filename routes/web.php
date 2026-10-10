@@ -556,6 +556,11 @@ Route::middleware([
         [EmployeeWorkAssignmentController::class, 'destroy']
     )->name('admin.work-assignments.destroy');
 
+    Route::post(
+    '/admin/work-assignments/bulk',
+    [EmployeeWorkAssignmentController::class, 'bulkStore']
+    )->name('admin.work-assignments.bulk');
+
     /*
     |--------------------------------------------------------------------------
     | HR
@@ -637,8 +642,12 @@ Route::middleware([
         [EmployeeWorkAssignmentController::class, 'destroy']
     )->name('hr.work-assignments.destroy');
 
-});
+    Route::post(
+    '/hr/work-assignments/bulk',
+    [EmployeeWorkAssignmentController::class, 'bulkStore']
+    )->name('hr.work-assignments.bulk');        
 
+});
 
 /*
 |--------------------------------------------------------------------------

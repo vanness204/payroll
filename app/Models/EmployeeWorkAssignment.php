@@ -10,9 +10,12 @@ class EmployeeWorkAssignment extends Model
 {
     use HasFactory;
 
+    protected $table = 'employee_work_assignments';
+
     protected $fillable = [
         'employee_id',
         'work_section_id',
+        'shift_id',
         'assignment_date',
         'assigned_by',
         'note',
@@ -23,6 +26,7 @@ class EmployeeWorkAssignment extends Model
         return [
             'employee_id' => 'integer',
             'work_section_id' => 'integer',
+            'shift_id' => 'integer',
             'assigned_by' => 'integer',
             'assignment_date' => 'date',
         ];
@@ -38,8 +42,14 @@ class EmployeeWorkAssignment extends Model
         return $this->belongsTo(WorkSection::class);
     }
 
+    public function shift(): BelongsTo
+    {
+        return $this->belongsTo(Shift::class);
+    }
+
     public function assignedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_by');
     }
 }
+
