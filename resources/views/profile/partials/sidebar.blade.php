@@ -224,7 +224,7 @@
                 <span>Jadwal Karyawan</span>
             </a>
 
-            
+
             {{-- MASTER BAGIAN KERJA --}}
             <a
                 href="{{ route('admin.work-sections.index') }}"
@@ -237,10 +237,10 @@
                 <span>Master Bagian Kerja</span>
             </a>
 
-            
+
 <a href="{{ route('admin.work-assignments.index') }}"
    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition
-   {{ request()->routeIs('admin.work-assignments.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-100' }}">
+   {{ request()->routeIs('admin.work-assignments.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-white hover:bg-white/10' }}">
     <i data-lucide="clipboard-list" class="h-5 w-5"></i>
     <span>Penugasan Bagian Kerja</span>
 </a>
@@ -688,12 +688,10 @@
 {{-- Penugasan Bagian Kerja --}}
 <a href="{{ route('hr.work-assignments.index') }}"
    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition
-   {{ request()->routeIs('hr.work-assignments.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-100' }}">
+   {{ request()->routeIs('hr.work-assignments.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-white hover:bg-white/10' }}">
     <i data-lucide="clipboard-list" class="h-5 w-5"></i>
     <span>Penugasan Bagian Kerja</span>
 </a>
-```
-
             <a
                 href="{{ route('hr.locations.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
@@ -1505,7 +1503,7 @@
                     <span>Jadwal Karyawan</span>
                 </a>
 
-                
+
 {{-- MASTER BAGIAN KERJA --}}
 <a
     href="{{ route('admin.work-sections.index') }}"
@@ -1519,14 +1517,12 @@
     <span>Master Bagian Kerja</span>
 </a>
 
-
 <a href="{{ route('admin.work-assignments.index') }}"
    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition
-   {{ request()->routeIs('admin.work-assignments.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-100' }}">
+   {{ request()->routeIs('admin.work-assignments.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-white hover:bg-white/10' }}">
     <i data-lucide="clipboard-list" class="h-5 w-5"></i>
     <span>Penugasan Bagian Kerja</span>
 </a>
-
 
                 <a
                     href="{{ route('admin.locations.index') }}"
@@ -1797,7 +1793,7 @@
                 </a>
 
 
-                
+
 {{-- MASTER BAGIAN KERJA --}}
 <a
     href="{{ route('hr.work-sections.index') }}"
@@ -1811,13 +1807,13 @@
     <span>Master Bagian Kerja</span>
 </a>
 
-
 <a href="{{ route('hr.work-assignments.index') }}"
    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition
-   {{ request()->routeIs('hr.work-assignments.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-100' }}">
+   {{ request()->routeIs('hr.work-assignments.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-white hover:bg-white/10' }}">
     <i data-lucide="clipboard-list" class="h-5 w-5"></i>
     <span>Penugasan Bagian Kerja</span>
 </a>
+
 
 
                 <a

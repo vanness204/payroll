@@ -7,24 +7,31 @@
 @php
     /*
     |--------------------------------------------------------------------------
-    | REPORT ROUTE
+    | ROUTE LAPORAN BERDASARKAN ROLE
     |--------------------------------------------------------------------------
-    | Admin   → admin.reports
-    | HR      → hr.reports
-    | Manager → manager.reports
-    | Owner   → owner.reports
     */
-    $reportRoute = match (auth()->user()->role) {
+    $userRole = auth()->user()->role ?? 'admin';
+
+    $reportRoute = match ($userRole) {
         'hr'      => 'hr.reports',
         'manager' => 'manager.reports',
         'owner'   => 'owner.reports',
         default   => 'admin.reports',
     };
+
+    /*
+    |--------------------------------------------------------------------------
+    | DATA FILTER DEFAULT
+    |--------------------------------------------------------------------------
+    */
+    $selectedWorkSectionId = $workSectionId ?? request('work_section_id');
 @endphp
 
 <div class="space-y-6">
 
-    {{-- HEADER --}}
+    {{-- =========================================================
+         HEADER
+    ========================================================== --}}
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
 
         <div>
@@ -37,7 +44,7 @@
             </p>
         </div>
 
-        {{-- EXPORT BUTTON --}}
+        {{-- TOMBOL EXPORT --}}
         <div class="flex flex-wrap items-center gap-2">
 
             {{-- EXPORT EXCEL --}}
@@ -62,7 +69,6 @@
 
                 Export Excel
             </a>
-
 
             {{-- EXPORT PDF --}}
             <a
@@ -93,22 +99,28 @@
     </div>
 
 
-    {{-- FILTER --}}
+    {{-- =========================================================
+         FILTER LAPORAN
+    ========================================================== --}}
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
 
         <form
             method="GET"
             action="{{ route($reportRoute . '.attendance') }}"
-            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4"
         >
 
             {{-- TANGGAL MULAI --}}
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                    for="start_date"
+                    class="block text-sm font-medium text-gray-700 mb-1"
+                >
                     Dari Tanggal
                 </label>
 
                 <input
+                    id="start_date"
                     type="date"
                     name="start_date"
                     value="{{ $startDate->format('Y-m-d') }}"
@@ -116,14 +128,17 @@
                 >
             </div>
 
-
             {{-- TANGGAL AKHIR --}}
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                    for="end_date"
+                    class="block text-sm font-medium text-gray-700 mb-1"
+                >
                     Sampai Tanggal
                 </label>
 
                 <input
+                    id="end_date"
                     type="date"
                     name="end_date"
                     value="{{ $endDate->format('Y-m-d') }}"
@@ -131,14 +146,17 @@
                 >
             </div>
 
-
             {{-- DEPARTEMEN --}}
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                    for="department_id"
+                    class="block text-sm font-medium text-gray-700 mb-1"
+                >
                     Departemen
                 </label>
 
                 <select
+                    id="department_id"
                     name="department_id"
                     class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
                 >
@@ -147,26 +165,58 @@
                     </option>
 
                     @foreach($departments as $department)
-
                         <option
                             value="{{ $department->id }}"
-                            @selected($departmentId == $department->id)
+                            @selected(($departmentId ?? '') == $department->id)
                         >
                             {{ $department->name }}
                         </option>
-
                     @endforeach
+
                 </select>
             </div>
 
+            {{-- BAGIAN KERJA --}}
+            <div>
+                <label
+                    for="work_section_id"
+                    class="block text-sm font-medium text-gray-700 mb-1"
+                >
+                    Bagian Kerja
+                </label>
+
+                <select
+                    id="work_section_id"
+                    name="work_section_id"
+                    class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+                >
+                    <option value="">
+                        Semua Bagian Kerja
+                    </option>
+
+                    @foreach(($workSections ?? collect()) as $section)
+                        <option
+                            value="{{ $section->id }}"
+                            @selected($selectedWorkSectionId == $section->id)
+                        >
+                            {{ $section->name }}
+                        </option>
+                    @endforeach
+
+                </select>
+            </div>
 
             {{-- KARYAWAN --}}
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                    for="employee_id"
+                    class="block text-sm font-medium text-gray-700 mb-1"
+                >
                     Karyawan
                 </label>
 
                 <select
+                    id="employee_id"
                     name="employee_id"
                     class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
                 >
@@ -175,26 +225,28 @@
                     </option>
 
                     @foreach($employees as $employee)
-
                         <option
                             value="{{ $employee->id }}"
-                            @selected($employeeId == $employee->id)
+                            @selected(($employeeId ?? '') == $employee->id)
                         >
                             {{ $employee->name }}
                         </option>
-
                     @endforeach
+
                 </select>
             </div>
 
-
             {{-- SHIFT --}}
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                    for="shift_id"
+                    class="block text-sm font-medium text-gray-700 mb-1"
+                >
                     Shift
                 </label>
 
                 <select
+                    id="shift_id"
                     name="shift_id"
                     class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
                 >
@@ -203,32 +255,30 @@
                     </option>
 
                     @foreach($shifts as $shift)
-
                         <option
                             value="{{ $shift->id }}"
-                            @selected($shiftId == $shift->id)
+                            @selected(($shiftId ?? '') == $shift->id)
                         >
                             {{ $shift->name }}
                         </option>
-
                     @endforeach
+
                 </select>
             </div>
 
-
-            {{-- BUTTON --}}
-            <div class="lg:col-span-5 flex justify-end gap-2">
+            {{-- TOMBOL FILTER --}}
+            <div class="xl:col-span-6 flex flex-wrap justify-end gap-2">
 
                 <a
                     href="{{ route($reportRoute . '.attendance') }}"
-                    class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition"
+                    class="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition"
                 >
                     Reset
                 </a>
 
                 <button
                     type="submit"
-                    class="px-5 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition"
+                    class="inline-flex items-center justify-center px-5 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition"
                 >
                     Tampilkan Laporan
                 </button>
@@ -240,10 +290,13 @@
     </div>
 
 
-    {{-- REKAP --}}
+    {{-- =========================================================
+         KARTU REKAP
+    ========================================================== --}}
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
 
-        <div class="bg-white rounded-xl border p-4">
+        {{-- TOTAL --}}
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
             <p class="text-sm text-gray-500">
                 Total
             </p>
@@ -253,8 +306,8 @@
             </p>
         </div>
 
-
-        <div class="bg-white rounded-xl border p-4">
+        {{-- HADIR --}}
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
             <p class="text-sm text-gray-500">
                 Hadir
             </p>
@@ -264,8 +317,8 @@
             </p>
         </div>
 
-
-        <div class="bg-white rounded-xl border p-4">
+        {{-- TERLAMBAT --}}
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
             <p class="text-sm text-gray-500">
                 Terlambat
             </p>
@@ -275,8 +328,8 @@
             </p>
         </div>
 
-
-        <div class="bg-white rounded-xl border p-4">
+        {{-- IZIN --}}
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
             <p class="text-sm text-gray-500">
                 Izin
             </p>
@@ -286,8 +339,8 @@
             </p>
         </div>
 
-
-        <div class="bg-white rounded-xl border p-4">
+        {{-- CUTI --}}
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
             <p class="text-sm text-gray-500">
                 Cuti
             </p>
@@ -297,8 +350,8 @@
             </p>
         </div>
 
-
-        <div class="bg-white rounded-xl border p-4">
+        {{-- ALPHA --}}
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
             <p class="text-sm text-gray-500">
                 Alpha
             </p>
@@ -311,32 +364,35 @@
     </div>
 
 
-    {{-- INFORMASI TAMBAHAN --}}
+    {{-- =========================================================
+         TOTAL KETERLAMBATAN DAN LEMBUR
+    ========================================================== --}}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-        <div class="bg-white rounded-xl border p-4">
+        {{-- KETERLAMBATAN --}}
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
 
             <p class="text-sm text-gray-500">
                 Total Keterlambatan
             </p>
 
             <p class="text-xl font-bold text-gray-800 mt-1">
-                {{ intdiv($totalLateMinutes, 60) }} jam
-                {{ $totalLateMinutes % 60 }} menit
+                {{ intdiv((int) $totalLateMinutes, 60) }} jam
+                {{ (int) $totalLateMinutes % 60 }} menit
             </p>
 
         </div>
 
-
-        <div class="bg-white rounded-xl border p-4">
+        {{-- LEMBUR --}}
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
 
             <p class="text-sm text-gray-500">
                 Total Lembur Disetujui
             </p>
 
             <p class="text-xl font-bold text-gray-800 mt-1">
-                {{ intdiv($totalOvertimeMinutes, 60) }} jam
-                {{ $totalOvertimeMinutes % 60 }} menit
+                {{ intdiv((int) $totalOvertimeMinutes, 60) }} jam
+                {{ (int) $totalOvertimeMinutes % 60 }} menit
             </p>
 
         </div>
@@ -344,25 +400,26 @@
     </div>
 
 
-    {{-- TABEL --}}
+    {{-- =========================================================
+         TABEL DETAIL ABSENSI
+    ========================================================== --}}
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
 
-        <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+        {{-- JUDUL TABEL --}}
+        <div class="px-5 py-4 border-b border-gray-200">
 
-            <div>
-                <h2 class="font-semibold text-gray-800">
-                    Detail Absensi
-                </h2>
+            <h2 class="font-semibold text-gray-800">
+                Detail Absensi
+            </h2>
 
-                <p class="text-xs text-gray-500 mt-1">
-                    {{ $startDate->format('d/m/Y') }}
-                    -
-                    {{ $endDate->format('d/m/Y') }}
-                </p>
-            </div>
+            <p class="text-xs text-gray-500 mt-1">
+                Periode:
+                {{ $startDate->format('d/m/Y') }}
+                -
+                {{ $endDate->format('d/m/Y') }}
+            </p>
 
         </div>
-
 
         <div class="overflow-x-auto">
 
@@ -371,149 +428,167 @@
                 <thead class="bg-gray-50">
 
                     <tr>
-
-                        <th class="px-4 py-3 text-left">
+                        <th class="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">
                             Tanggal
                         </th>
 
-                        <th class="px-4 py-3 text-left">
+                        <th class="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">
                             Karyawan
                         </th>
 
-                        <th class="px-4 py-3 text-left">
+                        <th class="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">
                             Departemen
                         </th>
 
-                        <th class="px-4 py-3 text-left">
+                        <th class="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">
+                            Bagian Kerja
+                        </th>
+
+                        <th class="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">
                             Shift
                         </th>
 
-                        <th class="px-4 py-3 text-left">
+                        <th class="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">
                             Jam Masuk
                         </th>
 
-                        <th class="px-4 py-3 text-left">
+                        <th class="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">
                             Jam Pulang
                         </th>
 
-                        <th class="px-4 py-3 text-left">
+                        <th class="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">
                             Terlambat
                         </th>
 
-                        <th class="px-4 py-3 text-left">
+                        <th class="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">
                             Lembur
                         </th>
 
-                        <th class="px-4 py-3 text-left">
+                        <th class="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">
                             Status
                         </th>
-
                     </tr>
 
                 </thead>
-
 
                 <tbody class="divide-y divide-gray-100">
 
                     @forelse($attendances as $attendance)
 
+                        @php
+                            /*
+                             * Penugasan harus sudah dilampirkan
+                             * oleh ReportController.
+                             */
+                            $workAssignment = $attendance->workAssignment ?? null;
+
+                            $workSectionName = data_get(
+                                $workAssignment,
+                                'workSection.name',
+                                '-'
+                            ) ?: '-';
+
+                            $shiftName = data_get(
+                                $workAssignment,
+                                'shift.name'
+                            ) ?: data_get(
+                                $attendance,
+                                'shift.name',
+                                '-'
+                            );
+
+                            $late = (int) ($attendance->late_minutes ?? 0);
+
+                            $overtime = (int) ($attendance->overtime_minutes ?? 0);
+
+                            $status = strtolower(
+                                trim($attendance->status ?? '')
+                            );
+                        @endphp
+
                         <tr class="hover:bg-gray-50">
 
+                            {{-- TANGGAL --}}
                             <td class="px-4 py-3 whitespace-nowrap">
-                                {{ Carbon\Carbon::parse($attendance->attendance_date)->format('d/m/Y') }}
+                                {{ \Carbon\Carbon::parse($attendance->attendance_date)->format('d/m/Y') }}
                             </td>
 
-
-                            <td class="px-4 py-3">
-
-                                <div class="font-medium text-gray-800">
-                                    {{ $attendance->employee->name ?? '-' }}
-                                </div>
-
-                            </td>
-
-
-                            <td class="px-4 py-3">
-
-                                {{ $attendance->employee->departmentRelation->name ?? '-' }}
-
-                            </td>
-
-
-                            <td class="px-4 py-3">
-
-                                {{ $attendance->shift->name ?? '-' }}
-
-                            </td>
-
-
+                            {{-- KARYAWAN --}}
                             <td class="px-4 py-3 whitespace-nowrap">
+                                <span class="font-medium text-gray-800">
+                                    {{ data_get($attendance, 'employee.name', '-') ?: '-' }}
+                                </span>
+                            </td>
 
+                            {{-- DEPARTEMEN --}}
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                {{ data_get($attendance, 'employee.departmentRelation.name', '-') ?: '-' }}
+                            </td>
+
+                            {{-- BAGIAN KERJA --}}
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                {{ $workSectionName }}
+                            </td>
+
+                            {{-- SHIFT --}}
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                {{ $shiftName ?: '-' }}
+                            </td>
+
+                            {{-- JAM MASUK --}}
+                            <td class="px-4 py-3 whitespace-nowrap">
                                 @if($attendance->check_in)
-                                    {{ Carbon\Carbon::parse($attendance->check_in)->format('H:i:s') }}
+                                    {{ \Carbon\Carbon::parse($attendance->check_in)->format('H:i:s') }}
                                 @else
                                     -
                                 @endif
-
                             </td>
 
-
+                            {{-- JAM PULANG --}}
                             <td class="px-4 py-3 whitespace-nowrap">
-
                                 @if($attendance->check_out)
-                                    {{ Carbon\Carbon::parse($attendance->check_out)->format('H:i:s') }}
+                                    {{ \Carbon\Carbon::parse($attendance->check_out)->format('H:i:s') }}
                                 @else
                                     -
                                 @endif
-
                             </td>
 
-
-                            <td class="px-4 py-3">
-
-                                @php
-                                    $late = (int) ($attendance->late_minutes ?? 0);
-                                @endphp
-
+                            {{-- TERLAMBAT --}}
+                            <td class="px-4 py-3 whitespace-nowrap">
                                 @if($late > 0)
 
-                                    {{ intdiv($late, 60) > 0 ? intdiv($late, 60) . ' jam ' : '' }}
-                                    {{ $late % 60 }} menit
+                                    @if(intdiv($late, 60) > 0)
+                                        {{ intdiv($late, 60) }} jam
+                                    @endif
+
+                                    @if($late % 60 > 0)
+                                        {{ $late % 60 }} menit
+                                    @endif
 
                                 @else
-
                                     -
-
                                 @endif
-
                             </td>
 
-
-                            <td class="px-4 py-3">
-
-                                @php
-                                    $overtime = (int) ($attendance->overtime_minutes ?? 0);
-                                @endphp
-
+                            {{-- LEMBUR --}}
+                            <td class="px-4 py-3 whitespace-nowrap">
                                 @if($overtime > 0)
 
-                                    {{ intdiv($overtime, 60) > 0 ? intdiv($overtime, 60) . ' jam ' : '' }}
-                                    {{ $overtime % 60 }} menit
+                                    @if(intdiv($overtime, 60) > 0)
+                                        {{ intdiv($overtime, 60) }} jam
+                                    @endif
+
+                                    @if($overtime % 60 > 0)
+                                        {{ $overtime % 60 }} menit
+                                    @endif
 
                                 @else
-
                                     -
-
                                 @endif
-
                             </td>
 
-
-                            <td class="px-4 py-3">
-
-                                @php
-                                    $status = strtolower($attendance->status ?? '');
-                                @endphp
+                            {{-- STATUS --}}
+                            <td class="px-4 py-3 whitespace-nowrap">
 
                                 @if($status === 'hadir')
 
@@ -566,14 +641,12 @@
                     @empty
 
                         <tr>
-
                             <td
-                                colspan="9"
+                                colspan="10"
                                 class="px-4 py-10 text-center text-gray-500"
                             >
                                 Tidak ada data absensi pada periode yang dipilih.
                             </td>
-
                         </tr>
 
                     @endforelse

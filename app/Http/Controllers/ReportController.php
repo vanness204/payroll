@@ -15,6 +15,8 @@ use App\Models\Shift;
 use App\Models\Overtime;
 use App\Models\Payroll;
 use App\Models\PayrollPeriod;
+use App\Models\WorkSection;
+use Illuminate\Support\Facades\DB;
 
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -30,165 +32,13 @@ class ReportController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    /**
-     * Laporan Absensi
-     */
-    public function attendance(Request $request)
-    {
-        try {
-            $startDate = $request->filled('start_date')
-                ? Carbon::parse($request->start_date)->startOfDay()
-                : now()->startOfMonth();
 
-            $endDate = $request->filled('end_date')
-                ? Carbon::parse($request->end_date)->endOfDay()
-                : now()->endOfMonth();
-
-            $departmentId = $request->department_id;
-            $employeeId = $request->employee_id;
-            $shiftId = $request->shift_id;
-
-            $departments = Department::orderBy('name')->get();
-
-            $employees = Employee::with([
-                'departmentRelation',
-            ])
-                ->orderBy('name')
-                ->get();
-
-            $shifts = Shift::orderBy('name')->get();
-
-            $attendances = Attendance::with([
-                'employee',
-                'employee.departmentRelation',
-                'employee.location',
-                'shift',
-                'employeeSchedule',
-                'location',
-            ])
-                ->whereBetween(
-                    'attendance_date',
-                    [
-                        $startDate->format('Y-m-d'),
-                        $endDate->format('Y-m-d'),
-                    ]
-                )
-                ->when(
-                    $departmentId,
-                    function ($query) use ($departmentId) {
-                        $query->whereHas(
-                            'employee',
-                            function ($q) use ($departmentId) {
-                                $q->where(
-                                    'department_id',
-                                    $departmentId
-                                );
-                            }
-                        );
-                    }
-                )
-                ->when(
-                    $employeeId,
-                    function ($query) use ($employeeId) {
-                        $query->where(
-                            'employee_id',
-                            $employeeId
-                        );
-                    }
-                )
-                ->when(
-                    $shiftId,
-                    function ($query) use ($shiftId) {
-                        $query->where(
-                            'shift_id',
-                            $shiftId
-                        );
-                    }
-                )
-                ->orderBy(
-                    'attendance_date',
-                    'desc'
-                )
-                ->get();
-
-            $total = $attendances->count();
-
-            $hadir = $attendances
-                ->where('status', 'hadir')
-                ->count();
-
-            $terlambat = $attendances
-                ->where('status', 'terlambat')
-                ->count();
-
-            $izin = $attendances
-                ->where('status', 'izin')
-                ->count();
-
-            $cuti = $attendances
-                ->where('status', 'cuti')
-                ->count();
-
-            $sakit = $attendances
-                ->where('status', 'sakit')
-                ->count();
-
-            $alpha = $attendances
-                ->where('status', 'alpha')
-                ->count();
-
-           $totalLateMinutes = (int) $attendances
-    ->sum('late_minutes');
-
-// Total lembur aktual, termasuk yang masih menunggu persetujuan.
-$totalOvertimeMinutes = (int) $attendances
-    ->sum('overtime_minutes');
-
-            return view(
-                'admin.reports.attendance',
-                compact(
-                    'startDate',
-                    'endDate',
-                    'departmentId',
-                    'employeeId',
-                    'shiftId',
-                    'departments',
-                    'employees',
-                    'shifts',
-                    'attendances',
-                    'total',
-                    'hadir',
-                    'terlambat',
-                    'izin',
-                    'cuti',
-                    'sakit',
-                    'alpha',
-                    'totalLateMinutes',
-                    'totalOvertimeMinutes'
-                )
-            );
-        } catch (\Throwable $e) {
-            Log::error(
-                'Attendance report error',
-                [
-                    'message' => $e->getMessage(),
-                    'file' => $e->getFile(),
-                    'line' => $e->getLine(),
-                ]
-            );
-
-            return back()->with(
-                'error',
-                'Gagal memuat laporan absensi.'
-            );
-        }
-    }
-
-    /**
-     * Export Laporan Absensi ke Excel
-     */
-    public function attendanceExcel(Request $request)
-    {
+/**
+ * Laporan Absensi
+ */
+public function attendance(Request $request)
+{
+    try {
         $startDate = $request->filled('start_date')
             ? Carbon::parse($request->start_date)->startOfDay()
             : now()->startOfMonth();
@@ -200,115 +50,286 @@ $totalOvertimeMinutes = (int) $attendances
         $departmentId = $request->department_id;
         $employeeId = $request->employee_id;
         $shiftId = $request->shift_id;
+        $workSectionId = $request->work_section_id;
 
-        $filename = 'laporan-absensi-'
-            . $startDate->format('Y-m-d')
-            . '-'
-            . $endDate->format('Y-m-d')
-            . '.xlsx';
+        $departments = Department::orderBy('name')->get();
 
-        return Excel::download(
-            new AttendanceReportExport(
-                $startDate,
-                $endDate,
-                $departmentId,
-                $employeeId,
-                $shiftId
-            ),
-            $filename
-        );
-    }
+        $employees = Employee::with('departmentRelation')
+            ->orderBy('name')
+            ->get();
 
-    /**
-     * Export Laporan Absensi ke PDF
-     */
-    public function attendancePdf(Request $request)
-    {
-        $startDate = $request->filled('start_date')
-            ? Carbon::parse($request->start_date)->startOfDay()
-            : now()->startOfMonth();
+        $shifts = Shift::orderBy('name')->get();
 
-        $endDate = $request->filled('end_date')
-            ? Carbon::parse($request->end_date)->endOfDay()
-            : now()->endOfMonth();
-
-        $departmentId = $request->department_id;
-        $employeeId = $request->employee_id;
-        $shiftId = $request->shift_id;
+        $workSections = WorkSection::where('status', 'active')
+            ->orderBy('name')
+            ->get();
 
         $attendances = Attendance::with([
             'employee',
             'employee.departmentRelation',
+            'employee.location',
             'shift',
             'employeeSchedule',
+            'location',
         ])
-            ->whereBetween(
-                'attendance_date',
-                [
-                    $startDate->format('Y-m-d'),
-                    $endDate->format('Y-m-d'),
-                ]
-            )
-            ->when(
-                $departmentId,
-                function ($query) use ($departmentId) {
-                    $query->whereHas(
-                        'employee',
-                        function ($q) use ($departmentId) {
-                            $q->where(
-                                'department_id',
-                                $departmentId
-                            );
-                        }
-                    );
-                }
-            )
-            ->when(
-                $employeeId,
-                function ($query) use ($employeeId) {
-                    $query->where(
-                        'employee_id',
-                        $employeeId
-                    );
-                }
-            )
-            ->when(
-                $shiftId,
-                function ($query) use ($shiftId) {
-                    $query->where(
-                        'shift_id',
-                        $shiftId
-                    );
-                }
-            )
-            ->orderBy(
-                'attendance_date',
-                'desc'
-            )
+            ->whereBetween('attendance_date', [
+                $startDate->toDateString(),
+                $endDate->toDateString(),
+            ])
+            ->when($departmentId, function ($query) use ($departmentId) {
+                $query->whereHas('employee', function ($q) use ($departmentId) {
+                    $q->where('department_id', $departmentId);
+                });
+            })
+            ->when($employeeId, function ($query) use ($employeeId) {
+                $query->where('employee_id', $employeeId);
+            })
+            ->when($shiftId, function ($query) use ($shiftId) {
+                $query->where(function ($q) use ($shiftId) {
+                    $q->where('shift_id', $shiftId)
+                        ->orWhereExists(function ($sub) use ($shiftId) {
+                            $sub->select(DB::raw(1))
+                                ->from('employee_work_assignments as ewa')
+                                ->whereColumn('ewa.employee_id', 'attendances.employee_id')
+                                ->whereColumn('ewa.assignment_date', 'attendances.attendance_date')
+                                ->where('ewa.shift_id', $shiftId);
+                        });
+                });
+            })
+            ->when($workSectionId, function ($query) use ($workSectionId) {
+                $query->whereExists(function ($sub) use ($workSectionId) {
+                    $sub->select(DB::raw(1))
+                        ->from('employee_work_assignments as ewa')
+                        ->whereColumn('ewa.employee_id', 'attendances.employee_id')
+                        ->whereColumn('ewa.assignment_date', 'attendances.attendance_date')
+                        ->where('ewa.work_section_id', $workSectionId);
+                });
+            })
+            ->orderByDesc('attendance_date')
             ->get();
 
-        $pdf = Pdf::loadView(
-            'admin.reports.attendance-pdf',
-            compact(
-                'startDate',
-                'endDate',
-                'attendances'
-            )
-        );
+        /*
+         * Ambil penugasan berdasarkan karyawan dan tanggal absensi.
+         * Hasilnya disimpan sebagai atribut sementara pada setiap data absensi.
+         */
+        $assignmentKeys = $attendances->map(function ($attendance) {
+            return $attendance->employee_id . '|' .
+                Carbon::parse($attendance->attendance_date)->toDateString();
+        })->unique()->values();
 
-        $pdf->setPaper(
-            'A4',
-            'landscape'
-        );
+        $assignments = collect();
 
-        return $pdf->download(
-            'laporan-absensi-'
-            . $startDate->format('Y-m-d')
-            . '-'
-            . $endDate->format('Y-m-d')
-            . '.pdf'
-        );
+        if ($assignmentKeys->isNotEmpty()) {
+            $employeeIds = $attendances->pluck('employee_id')->unique();
+            $dates = $attendances->map(function ($attendance) {
+                return Carbon::parse($attendance->attendance_date)->toDateString();
+            })->unique();
+
+            $assignments = \App\Models\EmployeeWorkAssignment::with([
+                'workSection',
+                'shift',
+            ])
+                ->whereIn('employee_id', $employeeIds)
+                ->whereIn('assignment_date', $dates)
+                ->get()
+                ->keyBy(function ($assignment) {
+                    return $assignment->employee_id . '|' .
+                        Carbon::parse($assignment->assignment_date)->toDateString();
+                });
+        }
+
+        foreach ($attendances as $attendance) {
+            $key = $attendance->employee_id . '|' .
+                Carbon::parse($attendance->attendance_date)->toDateString();
+
+            $attendance->setRelation(
+                'workAssignment',
+                $assignments->get($key)
+            );
+        }
+
+        $total = $attendances->count();
+        $hadir = $attendances->where('status', 'hadir')->count();
+        $terlambat = $attendances->where('status', 'terlambat')->count();
+        $izin = $attendances->where('status', 'izin')->count();
+        $cuti = $attendances->where('status', 'cuti')->count();
+        $sakit = $attendances->where('status', 'sakit')->count();
+        $alpha = $attendances->where('status', 'alpha')->count();
+
+       $totalLateMinutes = (int) $attendances->sum(
+    fn ($attendance) => max(0, (int) ($attendance->late_minutes ?? 0))
+);
+
+// Total lembur yang SUDAH DISETUJUI.
+// Ini berbeda dari total lembur aktual.
+$totalOvertimeMinutes = (int) $attendances->sum(
+    fn ($attendance) => max(
+        0,
+        (int) ($attendance->approved_overtime_minutes ?? 0)
+    )
+);
+
+        return view('admin.reports.attendance', compact(
+            'startDate',
+            'endDate',
+            'departmentId',
+            'employeeId',
+            'shiftId',
+            'workSectionId',
+            'departments',
+            'employees',
+            'shifts',
+            'workSections',
+            'attendances',
+            'total',
+            'hadir',
+            'terlambat',
+            'izin',
+            'cuti',
+            'sakit',
+            'alpha',
+            'totalLateMinutes',
+            'totalOvertimeMinutes'
+        ));
+    } catch (\Throwable $e) {
+        Log::error('Attendance report error', [
+            'message' => $e->getMessage(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine(),
+        ]);
+
+        return back()->with('error', 'Gagal memuat laporan absensi.');
     }
+}
+
+/**
+ * Export Laporan Absensi ke Excel
+ */
+public function attendanceExcel(Request $request)
+{
+    $startDate = $request->filled('start_date')
+        ? Carbon::parse($request->start_date)->startOfDay()
+        : now()->startOfMonth();
+
+    $endDate = $request->filled('end_date')
+        ? Carbon::parse($request->end_date)->endOfDay()
+        : now()->endOfMonth();
+
+    $filename = 'laporan-absensi-' .
+        $startDate->format('Y-m-d') . '-' .
+        $endDate->format('Y-m-d') . '.xlsx';
+
+    return Excel::download(
+        new AttendanceReportExport(
+            $startDate,
+            $endDate,
+            $request->department_id,
+            $request->employee_id,
+            $request->shift_id,
+            $request->work_section_id
+        ),
+        $filename
+    );
+}
+
+/**
+ * Export Laporan Absensi ke PDF
+ */
+public function attendancePdf(Request $request)
+{
+    $startDate = $request->filled('start_date')
+        ? Carbon::parse($request->start_date)->startOfDay()
+        : now()->startOfMonth();
+
+    $endDate = $request->filled('end_date')
+        ? Carbon::parse($request->end_date)->endOfDay()
+        : now()->endOfMonth();
+
+    $departmentId = $request->department_id;
+    $employeeId = $request->employee_id;
+    $shiftId = $request->shift_id;
+    $workSectionId = $request->work_section_id;
+
+    /*
+     * Gunakan query dan filter yang sama dengan laporan browser.
+     */
+    $query = Attendance::with([
+        'employee',
+        'employee.departmentRelation',
+        'shift',
+        'employeeSchedule',
+    ])
+        ->whereBetween('attendance_date', [
+            $startDate->toDateString(),
+            $endDate->toDateString(),
+        ])
+        ->when($departmentId, function ($query) use ($departmentId) {
+            $query->whereHas('employee', function ($q) use ($departmentId) {
+                $q->where('department_id', $departmentId);
+            });
+        })
+        ->when($employeeId, function ($query) use ($employeeId) {
+            $query->where('employee_id', $employeeId);
+        })
+        ->when($shiftId, function ($query) use ($shiftId) {
+            $query->where(function ($q) use ($shiftId) {
+                $q->where('shift_id', $shiftId)
+                    ->orWhereExists(function ($sub) use ($shiftId) {
+                        $sub->select(DB::raw(1))
+                            ->from('employee_work_assignments as ewa')
+                            ->whereColumn('ewa.employee_id', 'attendances.employee_id')
+                            ->whereColumn('ewa.assignment_date', 'attendances.attendance_date')
+                            ->where('ewa.shift_id', $shiftId);
+                    });
+            });
+        })
+        ->when($workSectionId, function ($query) use ($workSectionId) {
+            $query->whereExists(function ($sub) use ($workSectionId) {
+                $sub->select(DB::raw(1))
+                    ->from('employee_work_assignments as ewa')
+                    ->whereColumn('ewa.employee_id', 'attendances.employee_id')
+                    ->whereColumn('ewa.assignment_date', 'attendances.attendance_date')
+                    ->where('ewa.work_section_id', $workSectionId);
+            });
+        })
+        ->orderByDesc('attendance_date');
+
+    $attendances = $query->get();
+
+    $assignments = \App\Models\EmployeeWorkAssignment::with([
+        'workSection',
+        'shift',
+    ])
+        ->whereIn('employee_id', $attendances->pluck('employee_id')->unique())
+        ->whereIn('assignment_date', $attendances->map(function ($attendance) {
+            return Carbon::parse($attendance->attendance_date)->toDateString();
+        })->unique())
+        ->get()
+        ->keyBy(function ($assignment) {
+            return $assignment->employee_id . '|' .
+                Carbon::parse($assignment->assignment_date)->toDateString();
+        });
+
+    foreach ($attendances as $attendance) {
+        $key = $attendance->employee_id . '|' .
+            Carbon::parse($attendance->attendance_date)->toDateString();
+
+        $attendance->setRelation('workAssignment', $assignments->get($key));
+    }
+
+    $pdf = Pdf::loadView(
+        'admin.reports.attendance-pdf',
+        compact('startDate', 'endDate', 'attendances')
+    );
+
+    $pdf->setPaper('A4', 'landscape');
+
+    return $pdf->download(
+        'laporan-absensi-' .
+        $startDate->format('Y-m-d') . '-' .
+        $endDate->format('Y-m-d') . '.pdf'
+    );
+}
 
     /*
     |--------------------------------------------------------------------------

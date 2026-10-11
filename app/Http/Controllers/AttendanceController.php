@@ -1905,11 +1905,17 @@ class AttendanceController extends Controller
 $lateMinutes = 0;
 $status = 'hadir';
 
-if ($now->greaterThan($scheduleTime)) {
-    $lateMinutes = (int) $scheduleTime->diffInMinutes($now);
+// Bandingkan jam masuk sampai tingkat menit.
+// Contoh: 15:00:59 tetap dianggap 15:00.
+$actualCheckInMinute = $now->copy()->startOfMinute();
+
+if ($actualCheckInMinute->greaterThan($scheduleTime)) {
+    $lateMinutes = (int) $scheduleTime->diffInMinutes(
+        $actualCheckInMinute
+    );
+
     $status = 'terlambat';
 }
-
 
         /**
          * =====================================================
