@@ -645,7 +645,7 @@ Route::middleware([
     Route::post(
     '/hr/work-assignments/bulk',
     [EmployeeWorkAssignmentController::class, 'bulkStore']
-    )->name('hr.work-assignments.bulk');        
+    )->name('hr.work-assignments.bulk');
 
 });
 
@@ -772,6 +772,30 @@ Route::middleware([
 
 });
 
+
+
+/*
+|--------------------------------------------------------------------------
+| KOREKSI DETAIL ABSENSI
+|--------------------------------------------------------------------------
+| Hanya admin dan HR yang boleh mengubah detail absensi.
+*/
+
+Route::middleware([
+    'auth',
+    'role:admin,hr',
+])->group(function () {
+
+  Route::get(
+        '/admin/attendance/{attendance}/edit-details',
+        [AttendanceController::class, 'editDetails']
+    )->name('admin.attendance.edit-details');
+    
+    Route::put(
+        '/admin/attendance/{attendance}/update-details',
+        [AttendanceController::class, 'updateDetails']
+    )->name('admin.attendance.update-details');
+});
 
 /*
 |--------------------------------------------------------------------------

@@ -166,6 +166,212 @@ class AttendanceController extends Controller
 
     /**
      * =========================================================
+     * KOREKSI JAM MASUK OLEH ADMIN / HR
+     * =========================================================
+     */
+
+public function editDetails(Attendance $attendance)
+{
+    $attendance->load(['employee', 'shift', 'overtime']);
+
+    return view(
+        'admin.reports.attendance-edit',
+        compact('attendance')
+    );
+}
+
+public function updateDetails(Request $request, Attendance $attendance)
+{
+    $validated = $request->validate([
+        'attendance_date' => ['required', 'date_format:Y-m-d'],
+        'check_in' => ['required', 'date_format:Y-m-d\TH:i'],
+        'check_out' => ['nullable', 'date_format:Y-m-d\TH:i'],
+        'note' => ['nullable', 'string', 'max:2000'],
+    ], [
+        'attendance_date.required' => 'Tanggal absensi wajib diisi.',
+        'attendance_date.date_format' => 'Format tanggal absensi tidak valid.',
+        'check_in.required' => 'Tanggal dan jam masuk wajib diisi.',
+        'check_in.date_format' => 'Format tanggal dan jam masuk tidak valid.',
+        'check_out.date_format' => 'Format tanggal dan jam pulang tidak valid.',
+        'note.max' => 'Catatan maksimal 2000 karakter.',
+    ]);
+
+    if (!in_array($attendance->status, ['hadir', 'terlambat'], true)) {
+        return redirect()
+            ->route('admin.reports.attendance')
+            ->with('error', 'Hanya absensi hadir atau terlambat yang dapat dikoreksi.');
+    }
+
+    if (!$attendance->scheduled_start) {
+        return redirect()
+            ->route('admin.reports.attendance')
+            ->with('error', 'Jadwal masuk tidak tersedia. Koreksi tidak disimpan.');
+    }
+
+    try {
+        // Input datetime-local sudah mencakup tanggal dan jam.
+        $checkIn = Carbon::createFromFormat(
+            'Y-m-d\TH:i',
+            $validated['check_in']
+        )->startOfMinute();
+
+        $checkOut = null;
+
+        if (!empty($validated['check_out'])) {
+            $checkOut = Carbon::createFromFormat(
+                'Y-m-d\TH:i',
+                $validated['check_out']
+            )->startOfMinute();
+
+            if ($checkOut->lessThanOrEqualTo($checkIn)) {
+                return back()
+                    ->withInput()
+                    ->with(
+                        'error',
+                        'Tanggal dan jam pulang harus setelah tanggal dan jam masuk.'
+                    );
+            }
+        }
+
+        $attendanceDate = Carbon::createFromFormat(
+            'Y-m-d',
+            $validated['attendance_date']
+        )->startOfDay();
+
+        $scheduledStart = Carbon::parse(
+            $attendanceDate->format('Y-m-d') . ' ' . $attendance->scheduled_start
+        )->startOfMinute();
+
+        $scheduledEnd = null;
+
+        if ($attendance->scheduled_end) {
+            $scheduledEnd = Carbon::parse(
+                $attendanceDate->format('Y-m-d') . ' ' . $attendance->scheduled_end
+            )->startOfMinute();
+
+            $shift = $attendance->shift;
+
+            if (
+                ($shift && $shift->isOvernight()) ||
+                $scheduledEnd->lessThanOrEqualTo($scheduledStart)
+            ) {
+                $scheduledEnd->addDay();
+            }
+        }
+
+        // Hitung keterlambatan.
+        $lateMinutes = $checkIn->greaterThan($scheduledStart)
+            ? (int) $scheduledStart->diffInMinutes($checkIn)
+            : 0;
+
+        // Hitung durasi kerja.
+        $workMinutes = $checkOut
+            ? (int) $checkIn->diffInMinutes($checkOut)
+            : 0;
+
+        // Hitung lembur berdasarkan jadwal selesai.
+        $overtimeMinutes = 0;
+
+        if (
+            $checkOut &&
+            $scheduledEnd &&
+            $checkOut->greaterThan($scheduledEnd)
+        ) {
+            $overtimeMinutes = (int) $scheduledEnd->diffInMinutes($checkOut);
+        }
+
+        DB::transaction(function () use (
+            $attendance,
+            $attendanceDate,
+            $checkIn,
+            $checkOut,
+            $lateMinutes,
+            $workMinutes,
+            $overtimeMinutes,
+            $validated
+        ) {
+            $lockedAttendance = Attendance::whereKey($attendance->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $overtime = Overtime::where(
+                'attendance_id',
+                $lockedAttendance->id
+            )->lockForUpdate()->first();
+
+            // Lindungi data lembur yang sudah diproses.
+            if (
+                $overtime &&
+                $overtime->status !== Overtime::STATUS_PENDING
+            ) {
+                throw new \RuntimeException(
+                    'Koreksi dibatalkan karena lembur sudah diproses. Periksa status lembur terlebih dahulu.'
+                );
+            }
+
+            $lockedAttendance->attendance_date = $attendanceDate->format('Y-m-d');
+            $lockedAttendance->check_in = $checkIn;
+            $lockedAttendance->check_out = $checkOut;
+            $lockedAttendance->late_minutes = $lateMinutes;
+            $lockedAttendance->work_minutes = $workMinutes;
+            $lockedAttendance->overtime_minutes = $overtimeMinutes;
+            $lockedAttendance->status = $lateMinutes > 0
+                ? 'terlambat'
+                : 'hadir';
+            $lockedAttendance->note = $validated['note'] ?? null;
+
+            $lockedAttendance->save();
+
+            if ($overtime) {
+                $overtime->overtime_date = $attendanceDate->format('Y-m-d');
+                $overtime->actual_minutes = $overtimeMinutes;
+                $overtime->day_type = $lockedAttendance->is_sunday
+                    ? 'sunday'
+                    : 'normal';
+                $overtime->save();
+            } elseif ($overtimeMinutes > 0) {
+                Overtime::create([
+                    'employee_id' => $lockedAttendance->employee_id,
+                    'attendance_id' => $lockedAttendance->id,
+                    'overtime_date' => $attendanceDate->format('Y-m-d'),
+                    'actual_minutes' => $overtimeMinutes,
+                    'approved_minutes' => 0,
+                    'day_type' => $lockedAttendance->is_sunday
+                        ? 'sunday'
+                        : 'normal',
+                    'status' => Overtime::STATUS_PENDING,
+                    'note' => 'Lembur dibuat dari koreksi detail absensi.',
+                ]);
+            }
+        });
+
+        return redirect()
+            ->route('admin.reports.attendance')
+            ->with('success', 'Koreksi absensi berhasil disimpan.');
+
+    } catch (\RuntimeException $e) {
+        return back()
+            ->withInput()
+            ->with('error', $e->getMessage());
+
+    } catch (\Throwable $e) {
+        Log::error('Gagal mengoreksi detail absensi', [
+            'attendance_id' => $attendance->id,
+            'message' => $e->getMessage(),
+        ]);
+
+        return back()
+            ->withInput()
+            ->with(
+                'error',
+                'Gagal menyimpan koreksi absensi. Periksa storage/logs/laravel.log.'
+            );
+    }
+}
+
+
+    /**
+     * =========================================================
      * HALAMAN ABSEN WAJAH ADMIN
      * =========================================================
      */

@@ -467,6 +467,11 @@
                         <th class="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">
                             Status
                         </th>
+
+                        <th class="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">
+                            Aksi
+                        </th>
+
                     </tr>
 
                 </thead>
@@ -636,13 +641,28 @@
 
                             </td>
 
-                        </tr>
+{{-- AKSI EDIT DETAIL ABSENSI --}}
+<td class="px-4 py-3 whitespace-nowrap">
+    @if(
+        in_array(auth()->user()->role ?? '', ['admin', 'hr'], true)
+        && in_array($status, ['hadir', 'terlambat'], true)
+    )
+        <a
+            href="{{ route('admin.attendance.edit-details', $attendance->id) }}"
+            class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+        >
+            Edit
+        </a>
+    @else
+        <span class="text-gray-400">-</span>
+    @endif
+</td>                        </tr>
 
                     @empty
 
                         <tr>
                             <td
-                                colspan="10"
+                                colspan="11"
                                 class="px-4 py-10 text-center text-gray-500"
                             >
                                 Tidak ada data absensi pada periode yang dipilih.
@@ -660,5 +680,127 @@
     </div>
 
 </div>
+
+
+
+{{-- MODAL EDIT DETAIL ABSENSI --}}
+<div
+    id="attendanceEditModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"
+>
+    <div class="w-full max-w-lg rounded-xl bg-white shadow-xl">
+        <div class="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+            <h2 class="text-lg font-semibold text-gray-800">
+                Edit Detail Absensi
+            </h2>
+
+            <button
+                type="button"
+                onclick="closeAttendanceEditModal()"
+                class="text-2xl text-gray-400 hover:text-gray-700"
+                aria-label="Tutup"
+            >
+                &times;
+            </button>
+        </div>
+
+        <form id="attendanceEditForm" method="POST">
+            @csrf
+            @method('PUT')
+
+            <div class="space-y-4 p-5">
+                <div>
+                    <label for="edit_check_in"
+                        class="mb-1 block text-sm font-medium text-gray-700">
+                        Jam Masuk
+                    </label>
+                    <input
+                        id="edit_check_in"
+                        name="check_in"
+                        type="time"
+                        required
+                        class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+                    >
+                </div>
+
+                <div>
+                    <label for="edit_check_out"
+                        class="mb-1 block text-sm font-medium text-gray-700">
+                        Jam Pulang
+                    </label>
+                    <input
+                        id="edit_check_out"
+                        name="check_out"
+                        type="time"
+                        class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+                    >
+                    <p class="mt-1 text-xs text-gray-500">
+                        Kosongkan jika belum ada jam pulang.
+                    </p>
+                </div>
+
+                <div>
+                    <label for="edit_note"
+                        class="mb-1 block text-sm font-medium text-gray-700">
+                        Catatan Koreksi
+                    </label>
+                    <textarea
+                        id="edit_note"
+                        name="note"
+                        rows="3"
+                        maxlength="2000"
+                        class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+                        placeholder="Alasan koreksi absensi..."
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 border-t border-gray-200 px-5 py-4">
+                <button
+                    type="button"
+                    onclick="closeAttendanceEditModal()"
+                    class="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                >
+                    Batal
+                </button>
+
+                <button
+                    type="submit"
+                    class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                >
+                    Simpan Perubahan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openAttendanceEditModal(id, checkIn, checkOut, note) {
+        const modal = document.getElementById('attendanceEditModal');
+        const form = document.getElementById('attendanceEditForm');
+
+        form.action = '/admin/attendance/' + id + '/update-details';
+
+        document.getElementById('edit_check_in').value = checkIn || '';
+        document.getElementById('edit_check_out').value = checkOut || '';
+        document.getElementById('edit_note').value = note || '';
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeAttendanceEditModal() {
+        const modal = document.getElementById('attendanceEditModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    document.getElementById('attendanceEditModal').addEventListener('click', function (event) {
+        if (event.target === this) {
+            closeAttendanceEditModal();
+        }
+    });
+</script>
 
 @endsection
