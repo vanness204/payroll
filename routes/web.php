@@ -17,6 +17,7 @@ use App\Http\Controllers\EmployeeLeaveController;
 use App\Http\Controllers\AdminLeaveController;
 use App\Http\Controllers\AdminProfileController;
 use App\Http\Controllers\OvertimeController;
+use App\Http\Controllers\OvertimeScheduleController;
 use App\Http\Controllers\EmployeeSalaryController;
 use App\Http\Controllers\OvertimeRuleController;
 use App\Http\Controllers\PayrollController;
@@ -734,6 +735,12 @@ Route::middleware([
         [AttendanceController::class, 'index']
     )->name('admin.attendance.index');
 
+    // HALAMAN DETAIL ABSENSI
+    Route::get(
+        '/admin/attendance/{attendance}',
+        [AttendanceController::class, 'showDetails']
+    )->name('admin.attendance.show');
+
 
     /*
     |--------------------------------------------------------------------------
@@ -790,7 +797,7 @@ Route::middleware([
         '/admin/attendance/{attendance}/edit-details',
         [AttendanceController::class, 'editDetails']
     )->name('admin.attendance.edit-details');
-    
+
     Route::put(
         '/admin/attendance/{attendance}/update-details',
         [AttendanceController::class, 'updateDetails']
@@ -2093,6 +2100,21 @@ Route::middleware([
 
         })->name('attendance');
 
+        
+Route::post('/absensi/lembur/mulai', [
+    \App\Http\Controllers\AttendanceController::class,
+    'startOvertimeSession',
+])->name('overtime.start');
+
+Route::post('/absensi/lembur/selesai', [
+    \App\Http\Controllers\AttendanceController::class,
+    'finishOvertimeSession',
+])->name('overtime.finish');
+
+Route::get('/absensi/lembur/options', [
+    \App\Http\Controllers\AttendanceController::class,
+    'employeeOvertimeOptions',
+])->name('overtime.options');
 
         /*
         |--------------------------------------------------------------------------
@@ -2271,3 +2293,22 @@ Route::middleware([
 */
 
 require __DIR__.'/auth.php';
+
+/*
+|--------------------------------------------------------------------------
+| JADWAL LEMBUR BARU — ADMIN DAN HR
+|--------------------------------------------------------------------------
+| Terpisah dari sistem lembur lama agar payroll tetap aman.
+*/
+
+Route::middleware(['auth', 'role:admin,hr'])
+    ->prefix('admin/jadwal-lembur')
+    ->name('admin.overtime-schedules.')
+    ->controller(OvertimeScheduleController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/buat', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::post('/{overtimeSchedule}/publikasikan', 'publish')->name('publish');
+        Route::get('/{overtimeSchedule}', 'show')->name('show');
+    });

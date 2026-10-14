@@ -350,6 +350,78 @@
 
     </div>
 
+    
+{{-- PANEL ABSENSI LEMBUR --}}
+<div id="overtimePanel"
+     class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+
+    <h3 class="text-lg font-bold text-slate-800">
+        Absensi Lembur
+    </h3>
+
+    <p class="mt-1 text-sm text-slate-600">
+        Gunakan kamera dan GPS yang sama. Sesi lembur dicatat terpisah dari absensi reguler.
+    </p>
+
+    <label for="overtimeSource"
+           class="mt-4 block text-sm font-semibold text-slate-700">
+        Jenis lembur
+    </label>
+
+    <select id="overtimeSource"
+            class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3">
+        <option value="scheduled">Lembur sesuai jadwal</option>
+        <option value="ad_hoc">Lembur di luar jadwal</option>
+    </select>
+
+    <div id="overtimeScheduleWrapper" class="mt-3">
+        <label for="overtimeSchedule"
+               class="block text-sm font-semibold text-slate-700">
+            Jadwal lembur
+        </label>
+
+        <select id="overtimeSchedule"
+                class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3">
+            <option value="">Memuat jadwal...</option>
+        </select>
+    </div>
+
+    <div id="overtimeReasonWrapper" class="mt-3 hidden">
+        <label for="overtimeReason"
+               class="block text-sm font-semibold text-slate-700">
+            Alasan lembur
+        </label>
+
+        <textarea id="overtimeReason"
+                  rows="3"
+                  maxlength="5000"
+                  class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3"
+                  placeholder="Jelaskan alasan lembur di luar jadwal"></textarea>
+    </div>
+
+    <p id="overtimeActiveStatus"
+       class="mt-4 text-sm font-medium text-slate-700">
+        Memeriksa sesi lembur...
+    </p>
+
+    <div class="mt-4 flex flex-col gap-3 sm:flex-row">
+        <button id="btnStartOvertime"
+                type="button"
+                class="rounded-xl bg-amber-600 px-5 py-3 font-semibold text-white hover:bg-amber-700 disabled:cursor-not-allowed disabled:bg-slate-300">
+            Mulai Lembur
+        </button>
+
+        <button id="btnFinishOvertime"
+                type="button"
+                disabled
+                class="rounded-xl bg-rose-600 px-5 py-3 font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:bg-slate-300">
+            Selesai Lembur
+        </button>
+    </div>
+
+    <p id="overtimeMessage" class="mt-3 text-sm" role="status"></p>
+</div>
+
 
     {{-- RESULT --}}
     <div
@@ -2456,6 +2528,227 @@ function formatDuration(minutes) {
         });
 
     }
+
+
+/*
+|--------------------------------------------------------------------------
+| ABSENSI LEMBUR
+|--------------------------------------------------------------------------
+*/
+
+const overtimeSource = document.getElementById('overtimeSource');
+const overtimeSchedule = document.getElementById('overtimeSchedule');
+const overtimeScheduleWrapper = document.getElementById('overtimeScheduleWrapper');
+const overtimeReasonWrapper = document.getElementById('overtimeReasonWrapper');
+const overtimeReason = document.getElementById('overtimeReason');
+const btnStartOvertime = document.getElementById('btnStartOvertime');
+const btnFinishOvertime = document.getElementById('btnFinishOvertime');
+const overtimeActiveStatus = document.getElementById('overtimeActiveStatus');
+const overtimeMessage = document.getElementById('overtimeMessage');
+
+let overtimeSessionActive = false;
+let overtimeBusy = false;
+
+function updateOvertimeSourceUI() {
+    const adHoc = overtimeSource.value === 'ad_hoc';
+
+    overtimeReasonWrapper.classList.toggle('hidden', !adHoc);
+    overtimeScheduleWrapper.classList.toggle('hidden', adHoc);
+}
+
+function setOvertimeMessage(message, success = false) {
+    overtimeMessage.textContent = message;
+    overtimeMessage.className = success
+        ? 'mt-3 text-sm font-medium text-green-700'
+        : 'mt-3 text-sm font-medium text-red-700';
+}
+
+function updateOvertimeButtons() {
+    const ready = cameraReady && gpsReady && !processing && !overtimeBusy;
+
+    btnStartOvertime.disabled = !ready || overtimeSessionActive;
+    btnFinishOvertime.disabled = !ready || !overtimeSessionActive;
+
+    overtimeSource.disabled = overtimeSessionActive || overtimeBusy;
+    overtimeSchedule.disabled = overtimeSessionActive || overtimeBusy;
+    overtimeReason.disabled = overtimeSessionActive || overtimeBusy;
+
+    overtimeActiveStatus.textContent = overtimeSessionActive
+        ? 'Sesi lembur sedang berjalan. Tekan Selesai Lembur ketika pekerjaan selesai.'
+        : 'Belum ada sesi lembur aktif.';
+}
+
+async function loadOvertimeOptions() {
+    try {
+        const response = await fetch(
+            '{{ route("employee.overtime.options") }}',
+            {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.status) {
+            throw new Error(data.message || 'Gagal memuat jadwal lembur.');
+        }
+
+        overtimeSchedule.replaceChildren();
+
+        if (!data.schedules || data.schedules.length === 0) {
+            const option = document.createElement('option');
+            option.value = '';
+            option.textContent = 'Tidak ada jadwal lembur aktif hari ini';
+            overtimeSchedule.appendChild(option);
+        } else {
+            data.schedules.forEach(schedule => {
+                const option = document.createElement('option');
+                option.value = schedule.id;
+                option.textContent =
+                    `${schedule.title} — ${schedule.start_date} ${schedule.start_time} sampai ${schedule.end_date} ${schedule.end_time}`;
+                overtimeSchedule.appendChild(option);
+            });
+        }
+
+        overtimeSessionActive = Boolean(data.active_session);
+
+        if (overtimeSessionActive) {
+            overtimeActiveStatus.textContent =
+                `Sesi lembur aktif sejak ${data.active_session.started_at}.`;
+        }
+
+        updateOvertimeSourceUI();
+        updateOvertimeButtons();
+    } catch (error) {
+        setOvertimeMessage(error.message || 'Gagal memuat jadwal lembur.');
+        updateOvertimeButtons();
+    }
+}
+
+async function submitOvertime(action) {
+    if (overtimeBusy) return;
+
+    if (!cameraReady || !gpsReady ||
+        currentLatitude === null || currentLongitude === null) {
+        setOvertimeMessage('Pastikan kamera dan GPS aktif sebelum melakukan absensi lembur.');
+        return;
+    }
+
+    if (processing) {
+        setOvertimeMessage('Tunggu sampai proses absensi reguler selesai.');
+        return;
+    }
+
+    const source = overtimeSource.value;
+
+    if (action === 'start' &&
+        source === 'scheduled' &&
+        !overtimeSchedule.value) {
+        setOvertimeMessage('Tidak ada jadwal lembur yang dapat dipilih. Pilih lembur di luar jadwal jika memang tidak terjadwal.');
+        return;
+    }
+
+    if (action === 'start' &&
+        source === 'ad_hoc' &&
+        !overtimeReason.value.trim()) {
+        setOvertimeMessage('Alasan lembur wajib diisi.');
+        overtimeReason.focus();
+        return;
+    }
+
+    const canvas = captureImage();
+
+    if (!canvas) {
+        setOvertimeMessage('Foto kamera gagal diambil. Periksa kamera dan coba lagi.');
+        return;
+    }
+
+    overtimeBusy = true;
+    btnStartOvertime.disabled = true;
+    btnFinishOvertime.disabled = true;
+    setOvertimeMessage('Memverifikasi wajah dan GPS...');
+
+    try {
+        const payload = {
+            image: canvas.toDataURL('image/jpeg', 0.90),
+            latitude: currentLatitude,
+            longitude: currentLongitude
+        };
+
+        if (action === 'start') {
+            payload.source = source;
+            payload.reason = source === 'ad_hoc'
+                ? overtimeReason.value.trim()
+                : '';
+
+            if (source === 'scheduled') {
+                payload.schedule_employee_id = Number(overtimeSchedule.value);
+            }
+        }
+
+        const url = action === 'start'
+            ? '{{ route("employee.overtime.start") }}'
+            : '{{ route("employee.overtime.finish") }}';
+
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.status) {
+            throw new Error(data.message || 'Permintaan lembur gagal.');
+        }
+
+        if (action === 'start') {
+            overtimeSessionActive = true;
+            overtimeReason.value = '';
+            setOvertimeMessage(data.message, true);
+        } else {
+            overtimeSessionActive = false;
+
+            const minutes = Number(data.session?.actual_minutes || 0);
+            const hours = Math.floor(minutes / 60);
+            const remainder = minutes % 60;
+
+            setOvertimeMessage(
+                `${data.message} Durasi aktual: ${hours} jam ${remainder} menit. Menunggu persetujuan Admin/HR.`,
+                true
+            );
+        }
+
+        await loadOvertimeOptions();
+    } catch (error) {
+        setOvertimeMessage(error.message || 'Terjadi kesalahan saat memproses lembur.');
+    } finally {
+        overtimeBusy = false;
+        updateOvertimeButtons();
+    }
+}
+
+overtimeSource.addEventListener('change', updateOvertimeSourceUI);
+
+btnStartOvertime.addEventListener('click', function () {
+    submitOvertime('start');
+});
+
+btnFinishOvertime.addEventListener('click', function () {
+    submitOvertime('finish');
+});
+
+loadOvertimeOptions();
+updateOvertimeSourceUI();
+updateOvertimeButtons();
 
 
     /*

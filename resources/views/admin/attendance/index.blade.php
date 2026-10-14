@@ -621,41 +621,24 @@
                             </td>
 
 
-                        {{-- AKSI --}}
-                        <td class="px-5 py-4">
-                            @if(
-                                in_array(auth()->user()->role, ['admin', 'hr'], true)
-                                && $attendance
-                                && $attendance->check_in
-                                && in_array($attendance->status, ['hadir', 'terlambat'], true)
-                            )
-                                <form
-                                    method="POST"
-                                    action="{{ route('admin.attendance.update-check-in', $attendance->id) }}"
-                                    class="flex items-center gap-2"
-                                >
-                                    @csrf
 
-                                    <input
-                                        type="time"
-                                        name="check_in"
-                                        value="{{ $attendance->check_in->format('H:i') }}"
-                                        required
-                                        class="w-28 rounded-lg border border-slate-300 px-2 py-2 text-sm"
-                                    >
+{{-- AKSI: DETAIL SAJA --}}
+<td class="px-5 py-4">
+    @if ($attendance)
+        <a
+            href="{{ route('admin.attendance.show', $attendance->id) }}"
+            class="inline-flex items-center gap-2 rounded-lg
+                   bg-indigo-600 px-3 py-2 text-xs font-semibold
+                   text-white transition hover:bg-indigo-700"
+        >
+            <i data-lucide="eye" class="h-4 w-4"></i>
+            Detail
+        </a>
+    @else
+        <span class="text-sm text-slate-400">Belum ada absensi</span>
+    @endif
+</td>
 
-                                    <button
-                                        type="submit"
-                                        onclick="return confirm('Simpan koreksi jam masuk ini?')"
-                                        class="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-                                    >
-                                        Simpan
-                                    </button>
-                                </form>
-                            @else
-                                <span class="text-slate-400">-</span>
-                            @endif
-                        </td>
                         </tr>
 
                     @empty
