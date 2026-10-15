@@ -713,11 +713,11 @@
                                     <tr class="hover:bg-slate-50">
 
                                         <td class="whitespace-nowrap px-5 py-4 font-semibold text-slate-700">
-                                            {{ $schedule->schedule_date->format('d-m-Y') }}
+                                            {{ $schedule->schedule_date ? \Carbon\Carbon::parse($schedule->schedule_date)->format('d-m-Y') : '-' }}
                                         </td>
 
                                         <td class="whitespace-nowrap px-5 py-4 text-slate-500">
-                                            {{ $schedule->schedule_date->translatedFormat('l') }}
+                                            {{ $schedule->schedule_date ? \Carbon\Carbon::parse($schedule->schedule_date)->translatedFormat('l') : '-' }}
                                         </td>
 
                                         <td class="px-5 py-4">
@@ -824,11 +824,11 @@
                                     <div>
 
                                         <p class="font-bold text-slate-800">
-                                            {{ $schedule->schedule_date->translatedFormat('l') }}
+                                            {{ $schedule->date ? $schedule->date->translatedFormat('l') : '-' }}
                                         </p>
 
                                         <p class="text-sm text-slate-400">
-                                            {{ $schedule->schedule_date->format('d-m-Y') }}
+                                            {{ $schedule->date ? $schedule->date->format('d-m-Y') : '-' }}
                                         </p>
 
                                     </div>
@@ -923,4 +923,4 @@
 
 </div>
 
-@endsection 
+@endsection

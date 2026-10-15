@@ -1077,65 +1077,37 @@ public function updateDetails(Request $request, Attendance $attendance)
              * CEK ATTENDANCE AKTIF
              * =====================================================
              */
-            $attendanceNow =
-                $this->getAttendanceNow();
+           $attendanceNow = $this->getAttendanceNow();
 
-            $attendanceDate =
-                $attendanceNow
-                    ->copy()
-                    ->startOfDay();
+$attendanceDate = $attendanceNow
+    ->copy()
+    ->startOfDay();
 
-            $todayAttendance =
-                Attendance::with('shift')
-                    ->where(
-                        'employee_id',
-                        $employee->id
-                    )
-                    ->whereDate(
-                        'attendance_date',
-                        $attendanceDate
-                    )
-                    ->latest('id')
-                    ->first();
+// Prioritaskan absensi shift malam sebelumnya
+// yang masih belum memiliki waktu pulang.
+$activeAttendance = Attendance::with('shift')
+    ->where('employee_id', $employee->id)
+    ->whereDate(
+        'attendance_date',
+        $attendanceDate->copy()->subDay()
+    )
+    ->whereNull('check_out')
+    ->latest('id')
+    ->get()
+    ->first(function ($attendance) {
+        return $attendance->shift
+            && $attendance->shift->isOvernight();
+    });
 
-            $activeAttendance =
-                $todayAttendance;
-
-
-            /**
-             * SHIFT MALAM DARI HARI SEBELUMNYA
-             */
-            if (!$activeAttendance) {
-                $yesterdayAttendance =
-                    Attendance::with('shift')
-                        ->where(
-                            'employee_id',
-                            $employee->id
-                        )
-                        ->whereDate(
-                            'attendance_date',
-                            $attendanceDate
-                                ->copy()
-                                ->subDay()
-                        )
-                        ->whereNull('check_out')
-                        ->latest('id')
-                        ->first();
-
-                if (
-                    $yesterdayAttendance
-                    &&
-                    $yesterdayAttendance->shift
-                    &&
-                    $yesterdayAttendance
-                        ->shift
-                        ->isOvernight()
-                ) {
-                    $activeAttendance =
-                        $yesterdayAttendance;
-                }
-            }
-
+// Jika tidak ada shift malam terbuka,
+// gunakan absensi pada tanggal hari ini.
+if (!$activeAttendance) {
+    $activeAttendance = Attendance::with('shift')
+        ->where('employee_id', $employee->id)
+        ->whereDate('attendance_date', $attendanceDate)
+        ->latest('id')
+        ->first();
+}
 
             /**
              * =====================================================
@@ -1563,61 +1535,37 @@ public function updateDetails(Request $request, Attendance $attendance)
             }
 
 
-            /**
+                    /**
              * =====================================================
              * ATTENDANCE YANG SUDAH ADA
              * =====================================================
              */
-            $existingAttendance =
-                Attendance::with('shift')
-                    ->where(
-                        'employee_id',
-                        $employee->id
-                    )
-                    ->whereDate(
-                        'attendance_date',
-                        $attendanceToday
-                    )
+
+            // Prioritaskan absensi shift malam dari hari sebelumnya
+            // yang masih belum memiliki waktu pulang.
+            $existingAttendance = Attendance::with('shift')
+                ->where('employee_id', $employee->id)
+                ->whereDate(
+                    'attendance_date',
+                    $attendanceToday->copy()->subDay()
+                )
+                ->whereNull('check_out')
+                ->latest('id')
+                ->get()
+                ->first(function ($attendance) {
+                    return $attendance->shift
+                        && $attendance->shift->isOvernight();
+                });
+
+            // Jika tidak ada shift malam terbuka,
+            // gunakan absensi pada tanggal hari ini.
+            if (!$existingAttendance) {
+                $existingAttendance = Attendance::with('shift')
+                    ->where('employee_id', $employee->id)
+                    ->whereDate('attendance_date', $attendanceToday)
                     ->latest('id')
                     ->first();
-
-
-            /**
-             * =====================================================
-             * CEK SHIFT MALAM HARI SEBELUMNYA
-             * =====================================================
-             */
-            if (!$existingAttendance) {
-                $yesterdayAttendance =
-                    Attendance::with('shift')
-                        ->where(
-                            'employee_id',
-                            $employee->id
-                        )
-                        ->whereDate(
-                            'attendance_date',
-                            $attendanceToday
-                                ->copy()
-                                ->subDay()
-                        )
-                        ->whereNull('check_out')
-                        ->latest('id')
-                        ->first();
-
-                if (
-                    $yesterdayAttendance
-                    &&
-                    $yesterdayAttendance->shift
-                    &&
-                    $yesterdayAttendance
-                        ->shift
-                        ->isOvernight()
-                ) {
-                    $existingAttendance =
-                        $yesterdayAttendance;
-                }
             }
-
 
             /**
              * =====================================================
@@ -4601,7 +4549,7 @@ if (
             $c;
     }
 
-    
+
 /**
  * MULAI SESI LEMBUR KARYAWAN
  */

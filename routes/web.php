@@ -735,11 +735,15 @@ Route::middleware([
         [AttendanceController::class, 'index']
     )->name('admin.attendance.index');
 
+
     // HALAMAN DETAIL ABSENSI
     Route::get(
         '/admin/attendance/{attendance}',
         [AttendanceController::class, 'showDetails']
-    )->name('admin.attendance.show');
+    )
+        ->whereNumber('attendance')
+        ->name('admin.attendance.show');
+
 
 
     /*

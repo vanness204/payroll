@@ -154,9 +154,18 @@ class Shift extends Model
      * is_overnight = true
      */
     public function isOvernight(): bool
-    {
+{
+    if (!$this->start_time || !$this->end_time) {
         return (bool) $this->is_overnight;
     }
+
+    $start = strtotime($this->start_time);
+    $end = strtotime($this->end_time);
+
+    // Shift melewati tengah malam jika jam selesai
+    // lebih awal daripada jam mulai.
+    return (bool) $this->is_overnight || $end < $start;
+}
 
     /**
      * Mengecek apakah shift mempunyai waktu istirahat.
