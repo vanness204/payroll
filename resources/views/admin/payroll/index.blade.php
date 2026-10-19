@@ -171,12 +171,15 @@ $weeklyOvertimeMinutes =
     $weeklyAttendances
         ->sum(function ($attendance) {
 
-            return (int) (
-                $attendance->approved_overtime_minutes
-                ?? $attendance->overtime_minutes
-                ?? 0
+            $approved = (int) (
+                $attendance->approved_overtime_minutes ?? 0
             );
 
+            $actual = (int) (
+                $attendance->overtime_minutes ?? 0
+            );
+
+            return $approved > 0 ? $approved : $actual;
         });
 
 
@@ -1300,12 +1303,16 @@ $viewTotalLateDays =
                                 $workMinutes % 60;
 
 
-                            $attendanceOvertimeMinutes =
-                                (int) (
-                                    $attendance->approved_overtime_minutes
-                                    ?? $attendance->overtime_minutes
-                                    ?? 0
-                                );
+                           $approved = (int) (
+    $attendance->approved_overtime_minutes ?? 0
+);
+
+$actual = (int) (
+    $attendance->overtime_minutes ?? 0
+);
+
+$attendanceOvertimeMinutes =
+    $approved > 0 ? $approved : $actual;
 
                         @endphp
 
@@ -1445,14 +1452,8 @@ $viewTotalLateDays =
 
                                 @if($attendanceOvertimeMinutes > 0)
 
-                                    {{ number_format(
-                                        $attendanceOvertimeMinutes / 60,
-                                        2,
-                                        ',',
-                                        '.'
-                                    ) }}
-
-                                    jam
+                                {{ intdiv($attendanceOvertimeMinutes, 60) }} jam
+                                {{ $attendanceOvertimeMinutes % 60 }} menit
 
                                 @else
 
@@ -2356,37 +2357,30 @@ $viewTotalLateDays =
         <div class="grid grid-cols-1 gap-4 px-5 pb-5 md:grid-cols-3">
 
 
-            {{-- LEMBUR --}}
 
-            <div class="rounded-xl border border-slate-200 p-4">
 
-                <div class="flex items-center gap-2 text-slate-500">
+{{-- LEMBUR --}}
 
-                    <i
-                        data-lucide="clock"
-                        class="h-4 w-4"
-                    ></i>
+<div class="rounded-xl border border-slate-200 p-4">
 
-                    <span class="text-sm">
-                        Total Jam Lembur
-                    </span>
+    <div class="flex items-center gap-2 text-slate-500">
+        <i data-lucide="clock" class="h-4 w-4"></i>
+        <span class="text-sm">Total Jam Lembur</span>
+    </div>
 
-                </div>
+    @php
+        $totalMenitLembur = (int) ($payroll->overtime_minutes ?? 0);
+        $jamLembur = intdiv($totalMenitLembur, 60);
+        $menitLembur = $totalMenitLembur % 60;
+    @endphp
 
-                <p class="mt-2 text-xl font-bold text-slate-800">
+    <p class="mt-2 text-xl font-bold text-slate-800">
+        {{ $jamLembur }} jam {{ $menitLembur }} menit
+    </p>
 
-                    {{ number_format(
-                        $viewTotalOvertimeHours,
-                        2,
-                        ',',
-                        '.'
-                    ) }}
+</div>
 
-                    jam
 
-                </p>
-
-            </div>
 
 
             {{-- HADIR --}}
@@ -2634,15 +2628,13 @@ $viewTotalLateDays =
 
                                 <td class="whitespace-nowrap px-5 py-4 text-sm text-slate-600">
 
-                                    {{ number_format(
-                                        $payroll->overtime_hours,
-                                        2,
-                                        ',',
-                                        '.'
-                                    ) }}
+@php
+    $totalMenitLembur = (int) ($payroll->overtime_minutes ?? 0);
+    $jamLembur = intdiv($totalMenitLembur, 60);
+    $menitLembur = $totalMenitLembur % 60;
+@endphp
 
-                                    jam
-
+{{ $jamLembur }} jam {{ $menitLembur }} menit
                                 </td>
 
 

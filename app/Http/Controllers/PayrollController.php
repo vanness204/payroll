@@ -730,49 +730,45 @@ public function destroyPeriod(PayrollPeriod $period)
                                 ->count();
 
 
-                        /*
-                         * Lembur approved.
-                         */
+   /*
+ * Ambil data lembur yang sudah disetujui
+ * untuk periode payroll yang dipilih.
+ */
+$overtimes = Overtime::where(
+    'employee_id',
+    $employee->id
+)
+    ->whereBetween(
+        'overtime_date',
+        [
+            $period->start_date,
+            $period->end_date,
+        ]
+    )
+    ->where(
+        'status',
+        Overtime::STATUS_APPROVED
+    )
+    ->get();
 
-                        $overtimes =
-                            Overtime::where(
-                                'employee_id',
-                                $employee->id
-                            )
-                            ->whereBetween(
-                                'overtime_date',
-                                [
-                                    $period->start_date,
-                                    $period->end_date,
-                                ]
-                            )
-                            ->where(
-                                'status',
-                                Overtime::STATUS_APPROVED
-                            )
-                            ->get();
+/*
+ * Total menit lembur berdasarkan data
+ * lembur yang sudah disetujui.
+ */
+$overtimeMinutes = (int) $overtimes->sum(
+    fn ($overtime) => max(
+        0,
+        (int) $overtime->approved_minutes
+    )
+);
 
-
-                        /*
-                         * Total menit lembur.
-                         */
-
-                        $overtimeMinutes =
-                            $overtimes->sum(
-                                'approved_minutes'
-                            );
-
-
-                        /*
-                         * Total jam lembur.
-                         */
-
-                        $overtimeHours =
-                            round(
-                                $overtimeMinutes / 60,
-                                2
-                            );
-
+/*
+ * Total jam lembur dalam format desimal.
+ */
+$overtimeHours = round(
+    $overtimeMinutes / 60,
+    2
+);
 
                         /*
                          * Tarif lembur:

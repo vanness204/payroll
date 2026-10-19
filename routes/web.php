@@ -2104,7 +2104,7 @@ Route::middleware([
 
         })->name('attendance');
 
-        
+
 Route::post('/absensi/lembur/mulai', [
     \App\Http\Controllers\AttendanceController::class,
     'startOvertimeSession',
@@ -2232,8 +2232,8 @@ Route::get('/absensi/lembur/options', [
         | PAYROLL SAYA
         |--------------------------------------------------------------------------
         */
-
-        Route::get(
+/*
+     Route::get(
             '/payroll',
             [
                 EmployeePayrollController::class,
@@ -2256,6 +2256,8 @@ Route::get('/absensi/lembur/options', [
                 'slip',
             ]
         )->name('payroll.slip');
+
+     */
 
 
         /*
