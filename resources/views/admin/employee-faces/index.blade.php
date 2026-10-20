@@ -3827,4 +3827,4 @@ SMALL MOBILE
 
 </style>
 
-@endsectionphp artisan optimize:clear
+@endsection

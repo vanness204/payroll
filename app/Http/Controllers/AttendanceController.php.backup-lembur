@@ -8,6 +8,8 @@ use App\Models\Employee;
 use App\Models\EmployeeFace;
 use App\Models\EmployeeSchedule;
 use App\Models\Overtime;
+use App\Models\OvertimeSession;
+use App\Models\OvertimeScheduleEmployee;
 use App\Models\Shift;
 use App\Models\User;
 use App\Notifications\AttendanceNotification;
@@ -1075,65 +1077,37 @@ public function updateDetails(Request $request, Attendance $attendance)
              * CEK ATTENDANCE AKTIF
              * =====================================================
              */
-            $attendanceNow =
-                $this->getAttendanceNow();
+           $attendanceNow = $this->getAttendanceNow();
 
-            $attendanceDate =
-                $attendanceNow
-                    ->copy()
-                    ->startOfDay();
+$attendanceDate = $attendanceNow
+    ->copy()
+    ->startOfDay();
 
-            $todayAttendance =
-                Attendance::with('shift')
-                    ->where(
-                        'employee_id',
-                        $employee->id
-                    )
-                    ->whereDate(
-                        'attendance_date',
-                        $attendanceDate
-                    )
-                    ->latest('id')
-                    ->first();
+// Prioritaskan absensi shift malam sebelumnya
+// yang masih belum memiliki waktu pulang.
+$activeAttendance = Attendance::with('shift')
+    ->where('employee_id', $employee->id)
+    ->whereDate(
+        'attendance_date',
+        $attendanceDate->copy()->subDay()
+    )
+    ->whereNull('check_out')
+    ->latest('id')
+    ->get()
+    ->first(function ($attendance) {
+        return $attendance->shift
+            && $attendance->shift->isOvernight();
+    });
 
-            $activeAttendance =
-                $todayAttendance;
-
-
-            /**
-             * SHIFT MALAM DARI HARI SEBELUMNYA
-             */
-            if (!$activeAttendance) {
-                $yesterdayAttendance =
-                    Attendance::with('shift')
-                        ->where(
-                            'employee_id',
-                            $employee->id
-                        )
-                        ->whereDate(
-                            'attendance_date',
-                            $attendanceDate
-                                ->copy()
-                                ->subDay()
-                        )
-                        ->whereNull('check_out')
-                        ->latest('id')
-                        ->first();
-
-                if (
-                    $yesterdayAttendance
-                    &&
-                    $yesterdayAttendance->shift
-                    &&
-                    $yesterdayAttendance
-                        ->shift
-                        ->isOvernight()
-                ) {
-                    $activeAttendance =
-                        $yesterdayAttendance;
-                }
-            }
-
+// Jika tidak ada shift malam terbuka,
+// gunakan absensi pada tanggal hari ini.
+if (!$activeAttendance) {
+    $activeAttendance = Attendance::with('shift')
+        ->where('employee_id', $employee->id)
+        ->whereDate('attendance_date', $attendanceDate)
+        ->latest('id')
+        ->first();
+}
 
             /**
              * =====================================================
@@ -1561,61 +1535,37 @@ public function updateDetails(Request $request, Attendance $attendance)
             }
 
 
-            /**
+                    /**
              * =====================================================
              * ATTENDANCE YANG SUDAH ADA
              * =====================================================
              */
-            $existingAttendance =
-                Attendance::with('shift')
-                    ->where(
-                        'employee_id',
-                        $employee->id
-                    )
-                    ->whereDate(
-                        'attendance_date',
-                        $attendanceToday
-                    )
+
+            // Prioritaskan absensi shift malam dari hari sebelumnya
+            // yang masih belum memiliki waktu pulang.
+            $existingAttendance = Attendance::with('shift')
+                ->where('employee_id', $employee->id)
+                ->whereDate(
+                    'attendance_date',
+                    $attendanceToday->copy()->subDay()
+                )
+                ->whereNull('check_out')
+                ->latest('id')
+                ->get()
+                ->first(function ($attendance) {
+                    return $attendance->shift
+                        && $attendance->shift->isOvernight();
+                });
+
+            // Jika tidak ada shift malam terbuka,
+            // gunakan absensi pada tanggal hari ini.
+            if (!$existingAttendance) {
+                $existingAttendance = Attendance::with('shift')
+                    ->where('employee_id', $employee->id)
+                    ->whereDate('attendance_date', $attendanceToday)
                     ->latest('id')
                     ->first();
-
-
-            /**
-             * =====================================================
-             * CEK SHIFT MALAM HARI SEBELUMNYA
-             * =====================================================
-             */
-            if (!$existingAttendance) {
-                $yesterdayAttendance =
-                    Attendance::with('shift')
-                        ->where(
-                            'employee_id',
-                            $employee->id
-                        )
-                        ->whereDate(
-                            'attendance_date',
-                            $attendanceToday
-                                ->copy()
-                                ->subDay()
-                        )
-                        ->whereNull('check_out')
-                        ->latest('id')
-                        ->first();
-
-                if (
-                    $yesterdayAttendance
-                    &&
-                    $yesterdayAttendance->shift
-                    &&
-                    $yesterdayAttendance
-                        ->shift
-                        ->isOvernight()
-                ) {
-                    $existingAttendance =
-                        $yesterdayAttendance;
-                }
             }
-
 
             /**
              * =====================================================
@@ -4598,6 +4548,512 @@ if (
             *
             $c;
     }
+
+
+/**
+ * MULAI SESI LEMBUR KARYAWAN
+ */
+public function startOvertimeSession(Request $request)
+{
+    $verified = $this->verifyOvertimeRequest($request);
+
+    if ($verified instanceof \Illuminate\Http\JsonResponse) {
+        return $verified;
+    }
+
+    [
+        'employee' => $employee,
+        'binary' => $binary,
+        'latitude' => $latitude,
+        'longitude' => $longitude,
+        'distance' => $distance,
+    ] = $verified;
+
+    $validator = Validator::make($request->all(), [
+        'source' => ['required', 'in:scheduled,ad_hoc'],
+        'schedule_employee_id' => ['nullable', 'integer'],
+        'reason' => ['nullable', 'string', 'max:5000'],
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Data lembur tidak valid.',
+            'errors' => $validator->errors(),
+        ], 422);
+    }
+
+    $source = $request->input('source');
+
+    if ($source === OvertimeSession::SOURCE_AD_HOC
+        && !trim((string) $request->input('reason'))) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Alasan lembur di luar jadwal wajib diisi.',
+        ], 422);
+    }
+
+    $scheduleEmployee = null;
+
+    if ($source === OvertimeSession::SOURCE_SCHEDULED) {
+        if (!$request->filled('schedule_employee_id')) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Pilih jadwal lembur yang ditugaskan kepada Anda.',
+            ], 422);
+        }
+
+        $scheduleEmployee = OvertimeScheduleEmployee::query()
+            ->with('schedule')
+            ->whereKey($request->integer('schedule_employee_id'))
+            ->where('employee_id', $employee->id)
+            ->where('status', 'assigned')
+            ->whereHas('schedule', function ($query) {
+                $query->where('status', 'published');
+            })
+            ->first();
+
+        if (!$scheduleEmployee || !$scheduleEmployee->schedule) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Jadwal lembur tidak ditemukan atau belum dipublikasikan.',
+            ], 422);
+        }
+
+        $schedule = $scheduleEmployee->schedule;
+        $today = $this->getAttendanceNow()->toDateString();
+
+        if ($today < $schedule->start_date->toDateString()
+            || $today > $schedule->end_date->toDateString()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Hari ini berada di luar tanggal jadwal lembur.',
+            ], 422);
+        }
+    }
+
+    $photoPath = null;
+
+    try {
+        $now = $this->getAttendanceNow();
+
+        $session = DB::transaction(function () use (
+            $employee,
+            $scheduleEmployee,
+            $source,
+            $request,
+            $binary,
+            $latitude,
+            $longitude,
+            $distance,
+            $now,
+            &$photoPath
+        ) {
+            $activeSession = OvertimeSession::query()
+                ->where('employee_id', $employee->id)
+                ->where('status', OvertimeSession::STATUS_IN_PROGRESS)
+                ->lockForUpdate()
+                ->first();
+
+            if ($activeSession) {
+                throw new \RuntimeException(
+                    'Anda masih memiliki sesi lembur yang belum diselesaikan.'
+                );
+            }
+
+            $photoPath = $this->saveAttendancePhoto(
+                $binary,
+                'in',
+                (int) $employee->id
+            );
+
+            if (!$photoPath) {
+                throw new \RuntimeException(
+                    'Foto mulai lembur gagal disimpan.'
+                );
+            }
+
+            return OvertimeSession::create([
+                'employee_id' => $employee->id,
+                'overtime_schedule_employee_id' => $scheduleEmployee?->id,
+                'started_at' => $now,
+                'ended_at' => null,
+                'actual_minutes' => 0,
+                'approved_minutes' => 0,
+                'source' => $source,
+                'status' => OvertimeSession::STATUS_IN_PROGRESS,
+                'day_type' => 'normal',
+                'check_in_photo' => $photoPath,
+                'check_in_latitude' => $latitude,
+                'check_in_longitude' => $longitude,
+                'check_in_distance' => (int) round($distance),
+                'check_in_face_verified' => true,
+                'reason' => $request->input('reason'),
+                'note' => 'Sesi lembur dimulai melalui verifikasi wajah.',
+            ]);
+        });
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Mulai lembur berhasil dicatat. Jangan lupa melakukan selesai lembur.',
+            'session' => [
+                'id' => $session->id,
+                'started_at' => $session->started_at?->format('Y-m-d H:i:s'),
+                'status' => $session->status,
+                'source' => $session->source,
+            ],
+        ]);
+    } catch (\RuntimeException $e) {
+        if ($photoPath) {
+            $fullPath = public_path($photoPath);
+            if (is_file($fullPath)) {
+                @unlink($fullPath);
+            }
+        }
+
+        return response()->json([
+            'status' => false,
+            'message' => $e->getMessage(),
+        ], 422);
+    } catch (\Throwable $e) {
+        if ($photoPath) {
+            $fullPath = public_path($photoPath);
+            if (is_file($fullPath)) {
+                @unlink($fullPath);
+            }
+        }
+
+        Log::error('Gagal memulai sesi lembur.', [
+            'employee_id' => $employee->id,
+            'error' => $e->getMessage(),
+        ]);
+
+        return response()->json([
+            'status' => false,
+            'message' => 'Terjadi kesalahan saat memulai lembur.',
+        ], 500);
+    }
+}
+
+/**
+ * SELESAI SESI LEMBUR KARYAWAN
+ */
+public function finishOvertimeSession(Request $request)
+{
+    $verified = $this->verifyOvertimeRequest($request);
+
+    if ($verified instanceof \Illuminate\Http\JsonResponse) {
+        return $verified;
+    }
+
+    [
+        'employee' => $employee,
+        'binary' => $binary,
+        'latitude' => $latitude,
+        'longitude' => $longitude,
+        'distance' => $distance,
+    ] = $verified;
+
+    $photoPath = null;
+
+    try {
+        $now = $this->getAttendanceNow();
+
+        $session = DB::transaction(function () use (
+            $employee,
+            $binary,
+            $latitude,
+            $longitude,
+            $distance,
+            $now,
+            &$photoPath
+        ) {
+            $session = OvertimeSession::query()
+                ->where('employee_id', $employee->id)
+                ->where('status', OvertimeSession::STATUS_IN_PROGRESS)
+                ->whereNull('ended_at')
+                ->lockForUpdate()
+                ->latest('started_at')
+                ->first();
+
+            if (!$session) {
+                throw new \RuntimeException(
+                    'Tidak ada sesi lembur aktif untuk diselesaikan.'
+                );
+            }
+
+            if ($now->lessThan($session->started_at)) {
+                throw new \RuntimeException(
+                    'Waktu server tidak valid. Sesi lembur tidak dapat diselesaikan.'
+                );
+            }
+
+            $photoPath = $this->saveAttendancePhoto(
+                $binary,
+                'out',
+                (int) $employee->id
+            );
+
+            if (!$photoPath) {
+                throw new \RuntimeException(
+                    'Foto selesai lembur gagal disimpan.'
+                );
+            }
+
+            $actualMinutes = (int) floor(
+                $session->started_at->diffInSeconds($now) / 60
+            );
+
+            $session->ended_at = $now;
+            $session->actual_minutes = max(0, $actualMinutes);
+            $session->approved_minutes = 0;
+            $session->status = OvertimeSession::STATUS_PENDING;
+            $session->check_out_photo = $photoPath;
+            $session->check_out_latitude = $latitude;
+            $session->check_out_longitude = $longitude;
+            $session->check_out_distance = (int) round($distance);
+            $session->check_out_face_verified = true;
+            $session->note = 'Sesi selesai; menunggu pemeriksaan dan persetujuan Admin/HR.';
+            $session->save();
+
+            return $session;
+        });
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Selesai lembur berhasil dicatat dan menunggu persetujuan Admin/HR.',
+            'session' => [
+                'id' => $session->id,
+                'started_at' => $session->started_at?->format('Y-m-d H:i:s'),
+                'ended_at' => $session->ended_at?->format('Y-m-d H:i:s'),
+                'actual_minutes' => $session->actual_minutes,
+                'status' => $session->status,
+            ],
+        ]);
+    } catch (\RuntimeException $e) {
+        if ($photoPath) {
+            $fullPath = public_path($photoPath);
+            if (is_file($fullPath)) {
+                @unlink($fullPath);
+            }
+        }
+
+        return response()->json([
+            'status' => false,
+            'message' => $e->getMessage(),
+        ], 422);
+    } catch (\Throwable $e) {
+        if ($photoPath) {
+            $fullPath = public_path($photoPath);
+            if (is_file($fullPath)) {
+                @unlink($fullPath);
+            }
+        }
+
+        Log::error('Gagal menyelesaikan sesi lembur.', [
+            'employee_id' => $employee->id,
+            'error' => $e->getMessage(),
+        ]);
+
+        return response()->json([
+            'status' => false,
+            'message' => 'Terjadi kesalahan saat menyelesaikan lembur.',
+        ], 500);
+    }
+}
+
+/**
+ * VALIDASI WAJAH, FOTO, DAN GEOFENCE UNTUK SESI LEMBUR
+ *
+ * Mengembalikan data terverifikasi atau respons JSON jika gagal.
+ */
+private function verifyOvertimeRequest(Request $request): array|\Illuminate\Http\JsonResponse
+{
+    $validator = Validator::make($request->all(), [
+        'image' => ['required', 'string'],
+        'latitude' => ['required', 'numeric', 'between:-90,90'],
+        'longitude' => ['required', 'numeric', 'between:-180,180'],
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Foto dan koordinat GPS wajib dikirim.',
+            'errors' => $validator->errors(),
+        ], 422);
+    }
+
+    $user = auth()->user();
+
+    if (!$user) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Silakan login kembali.',
+        ], 401);
+    }
+
+    // Identitas karyawan selalu diambil dari akun yang sedang login.
+    $employee = $this->findEmployeeFromUser($user);
+
+    if (!$employee) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Akun ini belum terhubung dengan data karyawan.',
+        ], 422);
+    }
+
+    $image = $request->input('image');
+
+    if (!preg_match('/^data:image\/jpeg;base64,/', $image)) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Foto harus berupa gambar JPEG hasil kamera.',
+        ], 422);
+    }
+
+    $base64 = substr($image, strpos($image, ',') + 1);
+    $binary = base64_decode($base64, true);
+
+    if ($binary === false || strlen($binary) === 0 || strlen($binary) > 6 * 1024 * 1024) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Data foto tidak valid atau melebihi batas 6 MB.',
+        ], 422);
+    }
+
+    $imageInfo = @getimagesizefromstring($binary);
+
+    if (!$imageInfo || ($imageInfo['mime'] ?? '') !== 'image/jpeg') {
+        return response()->json([
+            'status' => false,
+            'message' => 'File yang dikirim bukan gambar JPEG yang valid.',
+        ], 422);
+    }
+
+    $face = $this->verifyAttendanceFace($binary, (int) $employee->id);
+
+    if (!($face['success'] ?? false)) {
+        return response()->json([
+            'status' => false,
+            'message' => $face['message'] ?? 'Verifikasi wajah gagal.',
+        ], 422);
+    }
+
+    $employee->loadMissing('location');
+    $location = $employee->location;
+
+    if (!$location || !$location->isActive()) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Lokasi kerja karyawan tidak tersedia atau tidak aktif.',
+        ], 422);
+    }
+
+    if (
+        $location->latitude === null ||
+        $location->longitude === null ||
+        $location->radius === null ||
+        (float) $location->radius <= 0
+    ) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Koordinat atau radius geofence belum dikonfigurasi.',
+        ], 422);
+    }
+
+    $latitude = (float) $request->input('latitude');
+    $longitude = (float) $request->input('longitude');
+
+    $distance = $this->calculateDistance(
+        $latitude,
+        $longitude,
+        (float) $location->latitude,
+        (float) $location->longitude
+    );
+
+    if ($distance > (float) $location->radius) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Anda berada di luar radius lokasi kerja.',
+            'distance' => (int) round($distance),
+            'radius' => (int) $location->radius,
+        ], 422);
+    }
+
+    return [
+        'employee' => $employee,
+        'binary' => $binary,
+        'latitude' => $latitude,
+        'longitude' => $longitude,
+        'distance' => $distance,
+    ];
+}
+
+
+public function employeeOvertimeOptions()
+{
+    $user = auth()->user();
+
+    if (!$user) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Silakan login kembali.',
+        ], 401);
+    }
+
+    $employee = $this->findEmployeeFromUser($user);
+
+    if (!$employee) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Akun belum terhubung dengan data karyawan.',
+        ], 422);
+    }
+
+    $today = $this->getAttendanceNow()->toDateString();
+
+    $assignments = OvertimeScheduleEmployee::query()
+        ->with('schedule')
+        ->where('employee_id', $employee->id)
+        ->where('status', 'assigned')
+        ->whereHas('schedule', function ($query) use ($today) {
+            $query->where('status', 'published')
+                ->whereDate('start_date', '<=', $today)
+                ->whereDate('end_date', '>=', $today);
+        })
+        ->get()
+        ->filter(fn ($assignment) => $assignment->schedule !== null)
+        ->values()
+        ->map(function ($assignment) {
+            $schedule = $assignment->schedule;
+
+            return [
+                'id' => $assignment->id,
+                'title' => $schedule->title,
+                'start_date' => $schedule->start_date->toDateString(),
+                'start_time' => substr((string) $schedule->start_time, 0, 5),
+                'end_date' => $schedule->end_date->toDateString(),
+                'end_time' => substr((string) $schedule->end_time, 0, 5),
+            ];
+        });
+
+    $activeSession = OvertimeSession::query()
+        ->where('employee_id', $employee->id)
+        ->where('status', OvertimeSession::STATUS_IN_PROGRESS)
+        ->whereNull('ended_at')
+        ->latest('started_at')
+        ->first();
+
+    return response()->json([
+        'status' => true,
+        'schedules' => $assignments,
+        'active_session' => $activeSession ? [
+            'id' => $activeSession->id,
+            'started_at' => $activeSession->started_at?->format('Y-m-d H:i:s'),
+            'source' => $activeSession->source,
+        ] : null,
+    ]);
+}
 
 /**
  * Menampilkan halaman detail absensi.

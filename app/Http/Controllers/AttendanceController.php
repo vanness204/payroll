@@ -9,6 +9,7 @@ use App\Models\EmployeeFace;
 use App\Models\EmployeeSchedule;
 use App\Models\Overtime;
 use App\Models\OvertimeSession;
+use App\Models\OvertimeSchedule;
 use App\Models\OvertimeScheduleEmployee;
 use App\Models\Shift;
 use App\Models\User;
@@ -1540,7 +1541,6 @@ if (!$activeAttendance) {
              * ATTENDANCE YANG SUDAH ADA
              * =====================================================
              */
-
             // Prioritaskan absensi shift malam dari hari sebelumnya
             // yang masih belum memiliki waktu pulang.
             $existingAttendance = Attendance::with('shift')
@@ -1953,115 +1953,130 @@ if (!$activeAttendance) {
         bool &$transactionStarted,
         ?string &$savedPhotoPath
     ) {
-        /**
-         * =====================================================
-         * CARI JADWAL
-         * =====================================================
-         */
-        $schedule =
-            EmployeeSchedule::with([
-                'shift',
-            ])
-                ->where(
-                    'employee_id',
-                    $employee->id
-                )
-                ->whereDate(
-                    'date',
-                    $attendanceToday
-                )
-                ->first();
 
-        if (!$schedule) {
-            return response()->json([
-                'status' => false,
+/**
+ * =====================================================
+ * CARI JADWAL REGULER
+ * =====================================================
+ */
+$schedule = EmployeeSchedule::with(['shift'])
+    ->where('employee_id', $employee->id)
+    ->whereDate('date', $attendanceToday)
+    ->first();
 
-                'attendance_mode' =>
-                    'check_in',
+/**
+ * =====================================================
+ * TENTUKAN JADWAL REGULER ATAU LEMBUR
+ * =====================================================
+ */
+$isRegularSchedule = $schedule
+    && strtolower(trim((string) ($schedule->status ?? ''))) !== 'off';
 
-                'message' =>
-                    'Anda tidak memiliki jadwal kerja hari ini. Absensi masuk tidak dapat dilakukan.',
-            ], 422);
-        }
+$overtimeSchedule = null;
 
+/**
+ * =====================================================
+ * CARI JADWAL LEMBUR YANG SUDAH DITERBITKAN
+ * =====================================================
+ */
+if (!$isRegularSchedule) {
+    $overtimeAssignment = OvertimeScheduleEmployee::with('schedule')
+        ->where('employee_id', $employee->id)
+        ->where('status', 'assigned')
+        ->whereHas('schedule', function ($query) use ($attendanceToday) {
+            $query->where('status', 'published')
+                ->whereDate('start_date', '<=', $attendanceToday)
+                ->whereDate('end_date', '>=', $attendanceToday);
+        })
+        ->get()
+        ->first(function ($assignment) use ($now) {
+            $overtime = $assignment->schedule;
 
-        /**
-         * =====================================================
-         * OFF
-         * =====================================================
-         */
-        if (
-            strtolower(
-                trim(
-                    (string)
-                    ($schedule->status ?? '')
-                )
-            ) === 'off'
-        ) {
-            return response()->json([
-                'status' => false,
+            if (!$overtime) {
+                return false;
+            }
 
-                'attendance_mode' =>
-                    'check_in',
-
-                'message' =>
-                    'Hari ini Anda memiliki jadwal OFF. Absensi tidak dapat dilakukan.',
-            ], 422);
-        }
-
-
-        /**
-         * =====================================================
-         * SHIFT
-         * =====================================================
-         */
-        $shift =
-            $schedule->shift;
-
-        if (!$shift) {
-            return response()->json([
-                'status' => false,
-
-                'attendance_mode' =>
-                    'check_in',
-
-                'message' =>
-                    'Shift pada jadwal Anda belum dikonfigurasi. Silakan hubungi Admin/HR.',
-            ], 422);
-        }
-
-        $shiftId =
-            $schedule->shift_id;
-
-
-        /**
-         * =====================================================
-         * JAM SHIFT
-         * =====================================================
-         */
-        $scheduledStart =
-            $this->getScheduleTime(
-                $schedule,
-                $shift,
-                [
-                    'start_time',
-                    'scheduled_start',
-                    'time_in',
-                    'jam_masuk',
-                ]
+            $start = Carbon::parse(
+                $overtime->start_date->format('Y-m-d')
+                . ' ' . $overtime->start_time
             );
 
-        $scheduledEnd =
-            $this->getScheduleTime(
-                $schedule,
-                $shift,
-                [
-                    'end_time',
-                    'scheduled_end',
-                    'time_out',
-                    'jam_pulang',
-                ]
+            $end = Carbon::parse(
+                $overtime->end_date->format('Y-m-d')
+                . ' ' . $overtime->end_time
             );
+
+            return $now->betweenIncluded($start, $end);
+        });
+
+    $overtimeSchedule = $overtimeAssignment?->schedule;
+}
+
+/**
+ * =====================================================
+ * VALIDASI JADWAL
+ * =====================================================
+ */
+if (!$isRegularSchedule && !$overtimeSchedule) {
+    return response()->json([
+        'status' => false,
+        'attendance_mode' => 'check_in',
+        'message' => $schedule
+            ? 'Hari ini Anda memiliki jadwal OFF dan tidak memiliki jadwal lembur aktif pada waktu ini.'
+            : 'Anda tidak memiliki jadwal kerja atau jadwal lembur aktif pada waktu ini.',
+    ], 422);
+}
+
+/**
+ * =====================================================
+ * TENTUKAN SHIFT DAN JAM KERJA
+ * =====================================================
+ */
+if ($isRegularSchedule) {
+    $shift = $schedule->shift;
+
+    if (!$shift) {
+        return response()->json([
+            'status' => false,
+            'attendance_mode' => 'check_in',
+            'message' => 'Shift pada jadwal Anda belum dikonfigurasi. Silakan hubungi Admin/HR.',
+        ], 422);
+    }
+
+    $shiftId = $schedule->shift_id;
+
+    $scheduledStart = $this->getScheduleTime(
+        $schedule,
+        $shift,
+        ['start_time', 'scheduled_start', 'time_in', 'jam_masuk']
+    );
+
+    $scheduledEnd = $this->getScheduleTime(
+        $schedule,
+        $shift,
+        ['end_time', 'scheduled_end', 'time_out', 'jam_pulang']
+    );
+} else {
+    // Jadwal lembur tanpa jadwal reguler.
+    $shift = null;
+    $shiftId = null;
+
+    $scheduledStart = $overtimeSchedule->start_time;
+    $scheduledEnd = $overtimeSchedule->end_time;
+}
+
+/**
+ * =====================================================
+ * VALIDASI JAM MASUK
+ * =====================================================
+ */
+if (!$scheduledStart) {
+    return response()->json([
+        'status' => false,
+        'attendance_mode' => 'check_in',
+        'message' => 'Jam masuk pada jadwal belum dikonfigurasi. Silakan hubungi Admin/HR.',
+    ], 422);
+}
 
 
         /**
@@ -2082,69 +2097,56 @@ if (!$activeAttendance) {
         }
 
 
-        /**
-         * =====================================================
-         * TOLERANSI
-         * =====================================================
-         */
-        $lateTolerance =
-            $this->getLateTolerance(
-                $shift
-            );
 
+/**
+ * =====================================================
+ * TOLERANSI KETERLAMBATAN
+ * =====================================================
+ */
+$lateTolerance = $isRegularSchedule
+    ? $this->getLateTolerance($shift)
+    : 0;
 
-        /**
-         * =====================================================
-         * PARSE JAM MASUK
-         * =====================================================
-         */
-        try {
-            $scheduleTime =
-                Carbon::parse(
-                    $attendanceToday
-                        ->format('Y-m-d')
-                    . ' '
-                    . $scheduledStart
-                );
-        } catch (\Throwable $e) {
-            Log::error(
-                'INVALID SHIFT START TIME',
-                [
-                    'employee_id' =>
-                        $employee->id,
+/**
+ * =====================================================
+ * PARSE JAM MASUK
+ * =====================================================
+ */
+try {
+    if ($isRegularSchedule) {
+        $scheduleTime = Carbon::parse(
+            $attendanceToday->format('Y-m-d') . ' ' . $scheduledStart
+        );
+    } else {
+        $scheduleTime = Carbon::parse(
+            $overtimeSchedule->start_date->format('Y-m-d')
+            . ' ' . $overtimeSchedule->start_time
+        );
+    }
+} catch (\Throwable $e) {
+    Log::error('INVALID ATTENDANCE START TIME', [
+        'employee_id' => $employee->id,
+        'schedule_id' => $schedule?->id,
+        'overtime_schedule_id' => $overtimeSchedule?->id,
+        'scheduled_start' => $scheduledStart,
+        'error' => $e->getMessage(),
+    ]);
 
-                    'schedule_id' =>
-                        $schedule->id,
+    return response()->json([
+        'status' => false,
+        'attendance_mode' => 'check_in',
+        'message' => 'Format jam masuk pada jadwal tidak valid. Silakan hubungi Admin/HR.',
+    ], 422);
+}
 
-                    'scheduled_start' =>
-                        $scheduledStart,
+/**
+ * =====================================================
+ * BATAS KETERLAMBATAN
+ * =====================================================
+ */
+$lateLimit = $scheduleTime->copy()->addMinutes($lateTolerance);
 
-                    'error' =>
-                        $e->getMessage(),
-                ]
-            );
-
-            return response()->json([
-                'status' => false,
-
-                'attendance_mode' =>
-                    'check_in',
-
-                'message' =>
-                    'Format jam masuk pada jadwal shift tidak valid. Silakan hubungi Admin/HR.',
-            ], 422);
-        }
-
-        /**
-         * =====================================================
-         * BATAS KETERLAMBATAN
-         * =====================================================
-         */
-        $lateLimit = $scheduleTime
-            ->copy()
-            ->addMinutes($lateTolerance);
-
-               /**
+/**
  * =====================================================
  * HITUNG KETERLAMBATAN
  * =====================================================
@@ -2152,11 +2154,9 @@ if (!$activeAttendance) {
 $lateMinutes = 0;
 $status = 'hadir';
 
-// Bandingkan jam masuk sampai tingkat menit.
-// Contoh: 15:00:59 tetap dianggap 15:00.
 $actualCheckInMinute = $now->copy()->startOfMinute();
 
-if ($actualCheckInMinute->greaterThan($scheduleTime)) {
+if ($isRegularSchedule && $actualCheckInMinute->greaterThan($lateLimit)) {
     $lateMinutes = (int) $scheduleTime->diffInMinutes(
         $actualCheckInMinute
     );
