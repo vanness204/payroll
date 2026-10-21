@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class OvertimeScheduleEmployee extends Model
 {
@@ -23,20 +22,17 @@ class OvertimeScheduleEmployee extends Model
     {
         return $this->belongsTo(
             OvertimeSchedule::class,
-            'overtime_schedule_id'
+            'overtime_schedule_id',
+            'id'
         );
     }
 
     public function employee(): BelongsTo
     {
-        return $this->belongsTo(Employee::class, 'employee_id');
-    }
-
-    public function sessions(): HasMany
-    {
-        return $this->hasMany(
-            OvertimeSession::class,
-            'overtime_schedule_employee_id'
+        return $this->belongsTo(
+            Employee::class,
+            'employee_id',
+            'id'
         );
     }
 }

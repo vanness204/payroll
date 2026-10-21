@@ -2010,6 +2010,24 @@ if (!$isRegularSchedule) {
         });
 
     $overtimeSchedule = $overtimeAssignment?->schedule;
+
+    Log::info('OVERTIME CHECK-IN DIAGNOSTIC', [
+    'employee_id' => $employee->id,
+    'attendance_today' => $attendanceToday->format('Y-m-d'),
+    'now' => $now->format('Y-m-d H:i:s'),
+    'timezone' => $now->timezoneName,
+    'regular_schedule_id' => $schedule?->id,
+    'regular_schedule_status' => $schedule?->status,
+    'is_regular_schedule' => $isRegularSchedule,
+    'overtime_assignment_id' => $overtimeAssignment?->id,
+    'overtime_assignment_status' => $overtimeAssignment?->status,
+    'overtime_schedule_id' => $overtimeSchedule?->id,
+    'overtime_status' => $overtimeSchedule?->status,
+    'overtime_start_date' => $overtimeSchedule?->start_date?->format('Y-m-d'),
+    'overtime_start_time' => $overtimeSchedule?->start_time,
+    'overtime_end_date' => $overtimeSchedule?->end_date?->format('Y-m-d'),
+    'overtime_end_time' => $overtimeSchedule?->end_time,
+]);
 }
 
 /**
@@ -2269,94 +2287,67 @@ if ($isRegularSchedule && $actualCheckInMinute->greaterThan($lateLimit)) {
             ], 409);
         }
 
+              /**
+         * =====================================================
+         * SIMPAN DATA ABSENSI MASUK
+         * Mendukung jadwal reguler dan lembur tanpa jadwal reguler
+         * =====================================================
+         */
+        $attendance = Attendance::create([
+            'employee_id' => $employee->id,
+
+            // Jadwal reguler bisa tidak tersedia saat lembur.
+            'employee_schedule_id' => $isRegularSchedule
+                ? $schedule->id
+                : null,
+
+            // Shift juga bisa tidak tersedia pada jadwal lembur.
+            'shift_id' => $shiftId,
+
+            'location_id' => $location->id,
+
+            'attendance_date' => $attendanceToday->format('Y-m-d'),
+
+            'scheduled_start' => $scheduledStart,
+            'scheduled_end' => $scheduledEnd,
+
+            'check_in' => $now,
+            'check_out' => null,
+
+            'status' => $status,
+            'late_minutes' => $lateMinutes,
+
+            'work_minutes' => 0,
+            'overtime_minutes' => 0,
+            'approved_overtime_minutes' => 0,
+
+            'is_sunday' => $attendanceToday->isSunday(),
+            'has_sunday_meal_allowance' => false,
+
+            'check_in_latitude' => $gpsLatitude,
+            'check_in_longitude' => $gpsLongitude,
+
+            'check_out_latitude' => null,
+            'check_out_longitude' => null,
+
+            'check_in_distance' => $calculatedDistanceRounded,
+            'check_out_distance' => null,
+
+            'check_in_photo' => $photoPath,
+            'check_out_photo' => null,
+
+            'face_verified' => true,
+
+            'note' => $isRegularSchedule
+                ? 'Absensi masuk menggunakan pengenalan wajah dan geolocation.'
+                : 'Absensi masuk lembur menggunakan pengenalan wajah dan geolocation.',
+        ]);
 
         /**
          * =====================================================
-         * CREATE
+         * COMMIT TRANSACTION
          * =====================================================
          */
-        $attendance =
-            Attendance::create([
-                'employee_id' =>
-                    $employee->id,
-
-                'employee_schedule_id' =>
-                    $schedule->id,
-
-                'shift_id' =>
-                    $shiftId,
-
-                'location_id' =>
-                    $location->id,
-
-                'attendance_date' =>
-                    $attendanceToday
-                        ->format('Y-m-d'),
-
-                'scheduled_start' =>
-                    $scheduledStart,
-
-                'scheduled_end' =>
-                    $scheduledEnd,
-
-                'check_in' =>
-                    $now,
-
-                'check_out' =>
-                    null,
-
-                'status' =>
-                    $status,
-
-                'late_minutes' =>
-                    $lateMinutes,
-
-                'work_minutes' =>
-                    0,
-
-                'overtime_minutes' =>
-                    0,
-
-                'approved_overtime_minutes' =>
-                    0,
-
-                'is_sunday' =>
-                    $attendanceToday->isSunday(),
-
-                'has_sunday_meal_allowance' =>
-                    false,
-
-                'check_in_latitude' =>
-                    $gpsLatitude,
-
-                'check_in_longitude' =>
-                    $gpsLongitude,
-
-                'check_out_latitude' =>
-                    null,
-
-                'check_out_longitude' =>
-                    null,
-
-                'check_in_distance' =>
-                    $calculatedDistanceRounded,
-
-                'check_out_distance' =>
-                    null,
-
-                'check_in_photo' =>
-                    $photoPath,
-
-                'check_out_photo' =>
-                    null,
-
-                'face_verified' =>
-                    true,
-
-                'note' =>
-                    'Absensi masuk menggunakan pengenalan wajah dan geolocation.',
-            ]);
-
         DB::commit();
         $transactionStarted = false;
 
@@ -2440,116 +2431,92 @@ if (
     }
 }
 
+
         /**
          * =====================================================
          * RESPONSE
+         * Absensi reguler dan lembur
          * =====================================================
          */
         return response()->json([
-            'status' =>
-                true,
+            'status' => true,
+            'recognized' => true,
+            'geofence' => true,
+            'attendance_mode' => 'check_in',
 
-            'recognized' =>
-                true,
-
-            'geofence' =>
-                true,
-
-            'attendance_mode' =>
-                'check_in',
-
-            'message' =>
-                $status === 'terlambat'
-                    ? 'Absensi masuk berhasil disimpan. Anda terlambat '
+            'message' => $status === 'terlambat'
+                ? 'Absensi masuk berhasil disimpan. Anda terlambat '
                     . $lateMinutes
                     . ' menit.'
-                    : 'Absensi masuk berhasil disimpan.',
+                : (
+                    $isRegularSchedule
+                        ? 'Absensi masuk berhasil disimpan.'
+                        : 'Absensi masuk lembur berhasil disimpan.'
+                ),
 
             'employee' => [
-                'id' =>
-                    $employee->id,
-
-                'name' =>
-                    $employee->name,
-
-                'nik' =>
-                    $employee->nik,
+                'id' => $employee->id,
+                'name' => $employee->name,
+                'nik' => $employee->nik,
             ],
 
             'location' => [
-                'id' =>
-                    $location->id,
-
-                'name' =>
-                    $location->name,
-
-                'distance' =>
-                    $calculatedDistanceRounded,
-
-                'radius' =>
-                    round(
-                        $location->radius
-                    ),
+                'id' => $location->id,
+                'name' => $location->name,
+                'distance' => $calculatedDistanceRounded,
+                'radius' => round($location->radius),
             ],
 
             'schedule' => [
-                'schedule_id' =>
-                    $schedule->id,
+                'schedule_id' => $isRegularSchedule
+                    ? $schedule->id
+                    : null,
 
-                'shift_id' =>
-                    $shift->id,
+                'overtime_schedule_id' => $overtimeSchedule?->id,
 
-                'shift' =>
-                    $shift->name
-                    ?? $shift->code
+                'shift_id' => $shift?->id,
+
+                'shift' => $shift?->name
+                    ?? $shift?->code
                     ?? null,
 
-                'scheduled_start' =>
-                    $scheduleTime
-                        ->format('H:i'),
+                'scheduled_start' => $scheduleTime->format('H:i'),
 
-                'attendance_deadline' =>
-                    $lateLimit
-                        ->format('H:i'),
+                'scheduled_end' => $scheduledEnd,
 
-                'tolerance_minutes' =>
-                    $lateTolerance,
+                'attendance_deadline' => $lateLimit->format('H:i'),
+
+                'tolerance_minutes' => $lateTolerance,
+
+                'attendance_type' => $isRegularSchedule
+                    ? 'regular'
+                    : 'overtime',
             ],
 
             'attendance' => [
-                'id' =>
-                    $attendance->id,
+                'id' => $attendance->id,
 
-                'date' =>
-                    Carbon::parse(
-                        $attendance->attendance_date
-                    )->format('d-m-Y'),
+                'date' => Carbon::parse(
+                    $attendance->attendance_date
+                )->format('d-m-Y'),
 
-                'check_in' =>
-                    Carbon::parse(
-                        $attendance->check_in
-                    )->format('H:i:s'),
+                'check_in' => Carbon::parse(
+                    $attendance->check_in
+                )->format('H:i:s'),
 
-                'check_out' =>
-                    null,
+                'check_out' => null,
 
-                'status' =>
-                    $attendance->status,
+                'status' => $attendance->status,
 
-                'late_minutes' =>
-                    (int)
-                    $attendance->late_minutes,
+                'late_minutes' => (int) $attendance->late_minutes,
 
-                'work_minutes' =>
-                    0,
+                'work_minutes' => (int) $attendance->work_minutes,
 
-                'overtime_minutes' =>
-                    0,
+                'overtime_minutes' => (int) $attendance->overtime_minutes,
             ],
         ]);
 
     }
-
 
     /**
      * =========================================================
