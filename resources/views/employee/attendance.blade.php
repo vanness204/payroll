@@ -350,10 +350,10 @@
 
     </div>
 
-    
+
 {{-- PANEL ABSENSI LEMBUR --}}
 <div id="overtimePanel"
-     class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+     class="hidden mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5">
 
     <h3 class="text-lg font-bold text-slate-800">
         Absensi Lembur
