@@ -387,11 +387,12 @@ class EmployeeFaceController extends Controller
                 'name' =>
                     $employee->name,
 
-                'photo_url' =>
-                    route(
-                        'admin.employee.photo',
-                        $employee->id
-                    ),
+                'photo_url' => route(
+                $request->routeIs('hr.employee-faces.store')
+                    ? 'hr.employee.photo'
+                    : 'admin.employee.photo',
+                $employee->id
+            ),
             ],
 
             'face' => [

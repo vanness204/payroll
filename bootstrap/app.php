@@ -12,13 +12,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withCommands([
-    __DIR__.'/../app/Console/Commands',
+        __DIR__.'/../app/Console/Commands',
     ])
-
     ->withMiddleware(function (Middleware $middleware): void {
-         $middleware->alias([
-        'role' => \App\Http\Middleware\RoleMiddleware::class,
-            ]);
+        $middleware->alias([
+            'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'kiosk.device' => \App\Http\Middleware\KioskDeviceMiddleware::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

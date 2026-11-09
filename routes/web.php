@@ -62,6 +62,8 @@ Route::get('/dashboard', function () {
 
         'employee' => redirect()->route('employee.dashboard'),
 
+        'standby_tablet' => redirect()->route('admin.dashboard'),
+
         default => abort(
             403,
             'Role pengguna tidak valid.'

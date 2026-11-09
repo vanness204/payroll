@@ -20,6 +20,7 @@
         'manager'  => 'Manager',
         'owner'    => 'Owner',
         'employee' => 'Employee',
+        'standby_tablet' => 'Standby Tablet',
     ];
 
     $roleName = $roleNames[$role] ?? 'Employee';
@@ -37,6 +38,7 @@
         'manager'  => 'manager.dashboard',
         'owner'    => 'owner.dashboard',
         'employee' => 'employee.dashboard',
+        'standby_tablet' => 'admin.dashboard',
         default    => 'employee.dashboard',
     };
 @endphp
@@ -103,7 +105,94 @@
         {{-- =================================================
              ADMIN
         ================================================== --}}
-        @if($role === 'admin')
+                {{-- STANDBY TABLET DESKTOP --}}
+        @if($role === 'standby_tablet')
+
+            <a href="{{ route('admin.dashboard') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
+               {{ request()->routeIs('admin.dashboard') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <div class="pt-5 pb-2 px-3">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Master Data
+                </p>
+            </div>
+
+            <div class="px-3 pt-2 pb-1 text-xs font-semibold text-slate-500">
+                Karyawan
+            </div>
+
+            <a href="{{ route('admin.employees.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.employees.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span>Data Karyawan</span>
+            </a>
+
+            <a href="{{ route('admin.employee-faces.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.employee-faces.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                <i data-lucide="scan-face" class="w-5 h-5"></i>
+                <span>Wajah Karyawan</span>
+            </a>
+
+            <a href="{{ route('admin.departments.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.departments.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                <i data-lucide="building-2" class="w-5 h-5"></i>
+                <span>Departemen</span>
+            </a>
+
+            <a href="{{ route('admin.shifts.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.shifts.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                <i data-lucide="clock-3" class="w-5 h-5"></i>
+                <span>Shift</span>
+            </a>
+
+            <a href="{{ route('admin.employee-schedules.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.employee-schedules.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                <span>Jadwal Karyawan</span>
+            </a>
+
+            <a href="{{ route('admin.work-sections.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.work-sections.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+                <span>Master Bagian Kerja</span>
+            </a>
+
+            <a href="{{ route('admin.work-assignments.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.work-assignments.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                <span>Penugasan Bagian Kerja</span>
+            </a>
+
+            <a href="{{ route('admin.locations.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.locations.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                <i data-lucide="map-pin" class="w-5 h-5"></i>
+                <span>Lokasi</span>
+            </a>
+
+            <div class="pt-5 pb-2 px-3">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Absensi
+                </p>
+            </div>
+
+            <a href="{{ route('admin.attendance.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.attendance.index') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                <span>Monitoring Absensi</span>
+            </a>
+
+            <a href="{{ route('admin.attendance.face') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.attendance.face') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                <i data-lucide="scan-face" class="w-5 h-5"></i>
+                <span>Absensi Wajah</span>
+            </a>
+
+        @endif
+@if($role === 'admin')
 
             {{-- DASHBOARD --}}
             <a
@@ -1437,7 +1526,8 @@
         >
 
             {{-- DASHBOARD --}}
-            <a
+            @if($role !== 'standby_tablet')
+<a
                 href="{{ route($dashboardRoute) }}"
                 @click="mobileSidebar = false"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition
@@ -1448,12 +1538,101 @@
                 <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
                 <span>Dashboard</span>
             </a>
+@endif
 
 
             {{-- =================================================
                  ADMIN MOBILE
             ================================================== --}}
-            @if($role === 'admin')
+
+            {{-- STANDBY TABLET MOBILE --}}
+            @if($role === 'standby_tablet')
+
+                <a href="{{ route('admin.dashboard') }}"
+                   @click="mobileSidebar = false"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.dashboard') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <div class="pt-5 pb-2 px-3">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        Master Data
+                    </p>
+                </div>
+
+                <div class="px-3 pt-2 pb-1 text-xs font-semibold text-slate-500">
+                    Karyawan
+                </div>
+
+                <a href="{{ route('admin.employees.index') }}" @click="mobileSidebar = false"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.employees.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span>Data Karyawan</span>
+                </a>
+
+                <a href="{{ route('admin.employee-faces.index') }}" @click="mobileSidebar = false"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.employee-faces.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i data-lucide="scan-face" class="w-5 h-5"></i>
+                    <span>Wajah Karyawan</span>
+                </a>
+
+                <a href="{{ route('admin.departments.index') }}" @click="mobileSidebar = false"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.departments.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i data-lucide="building-2" class="w-5 h-5"></i>
+                    <span>Departemen</span>
+                </a>
+
+                <a href="{{ route('admin.shifts.index') }}" @click="mobileSidebar = false"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.shifts.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i data-lucide="clock-3" class="w-5 h-5"></i>
+                    <span>Shift</span>
+                </a>
+
+                <a href="{{ route('admin.employee-schedules.index') }}" @click="mobileSidebar = false"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.employee-schedules.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                    <span>Jadwal Karyawan</span>
+                </a>
+
+                <a href="{{ route('admin.work-sections.index') }}" @click="mobileSidebar = false"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.work-sections.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i data-lucide="layers" class="w-5 h-5"></i>
+                    <span>Master Bagian Kerja</span>
+                </a>
+
+                <a href="{{ route('admin.work-assignments.index') }}" @click="mobileSidebar = false"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.work-assignments.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                    <span>Penugasan Bagian Kerja</span>
+                </a>
+
+                <a href="{{ route('admin.locations.index') }}" @click="mobileSidebar = false"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.locations.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i data-lucide="map-pin" class="w-5 h-5"></i>
+                    <span>Lokasi</span>
+                </a>
+
+                <div class="pt-5 pb-2 px-3">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        Absensi
+                    </p>
+                </div>
+
+                <a href="{{ route('admin.attendance.index') }}" @click="mobileSidebar = false"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.attendance.index') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                    <span>Monitoring Absensi</span>
+                </a>
+
+                <a href="{{ route('admin.attendance.face') }}" @click="mobileSidebar = false"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.attendance.face') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i data-lucide="scan-face" class="w-5 h-5"></i>
+                    <span>Absensi Wajah</span>
+                </a>
+
+            @endif
+@if($role === 'admin')
 
                 <div class="pt-5 pb-2 px-3">
                     <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -2451,3 +2630,4 @@
     </aside>
 
 </div>
+

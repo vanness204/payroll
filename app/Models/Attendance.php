@@ -15,6 +15,8 @@ class Attendance extends Model
 
     protected $fillable = [
         'employee_id',
+        'attendance_source',
+        'kiosk_device_id',
         'employee_schedule_id',
         'shift_id',
         'location_id',

@@ -22,6 +22,10 @@
     $routePrefix = request()->routeIs('hr.employee-faces.*')
         ? 'hr.employee-faces'
         : 'admin.employee-faces';
+
+    $employeePhotoRoute = request()->routeIs('hr.employee-faces.*')
+    ? 'hr.employee.photo'
+    : 'admin.employee.photo';
 @endphp
 
 
@@ -345,9 +349,9 @@
                                 ?? $employee->department
                                 ?? '-';
 
-                            $employeePhoto = $employee->photo
-                                ? asset('storage/' . $employee->photo)
-                                : null;
+                           $employeePhoto = !empty($employee->photo_data)
+    ? route($employeePhotoRoute, $employee->id)
+    : null;
 
                         @endphp
 
@@ -387,10 +391,10 @@
                                     class="w-11 h-11 rounded-xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200"
                                 >
 
-                                    @if($employee->photo)
+                                   @if($employee->photo_data)
 
-                                        <img
-                                            src="{{ asset('storage/'.$employee->photo) }}"
+                                 <img
+                                 src="{{ route($employeePhotoRoute, $employee->id) }}"
                                             alt="{{ $employee->name }}"
                                             class="w-full h-full object-cover"
                                         >
@@ -3274,6 +3278,10 @@ function faceRegistration() {
                 this.selectedEmployee.registered =
                     true;
 
+if (data.employee?.photo_url) {
+    this.selectedEmployee.photo =
+        data.employee.photo_url + '?v=' + Date.now();
+}
 
                 this.saving =
                     false;

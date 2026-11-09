@@ -1,4 +1,4 @@
-    <?php
+<?php
 
     return [
 
@@ -123,6 +123,6 @@
             'store' => env('APP_MAINTENANCE_STORE', 'database'),
         ],
 
-        'attendance_test_mode' => env('ATTENDANCE_TEST_MODE', false),
-'attendance_test_datetime' => env('ATTENDANCE_TEST_DATETIME', ''),
+        #'attendance_test_mode' => env('ATTENDANCE_TEST_MODE', false),
+#'attendance_test_datetime' => env('ATTENDANCE_TEST_DATETIME', ''),
     ];

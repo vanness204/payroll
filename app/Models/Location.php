@@ -31,6 +31,15 @@ class Location extends Model
     public const STATUS_ACTIVE = 'active';
     public const STATUS_INACTIVE = 'inactive';
 
+    public function kioskDevices(): HasMany
+{
+    return $this->hasMany(
+        KioskDevice::class,
+        'location_id',
+        'id'
+    );
+}
+
     /**
      * Karyawan yang menggunakan lokasi ini.
      *
