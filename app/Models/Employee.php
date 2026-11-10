@@ -63,6 +63,7 @@ class Employee extends Model
          */
         'photo',
         'photo_data',
+        'ktp_photo_path',
     ];
 
 

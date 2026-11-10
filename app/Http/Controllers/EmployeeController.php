@@ -7,7 +7,9 @@ use App\Models\Employee;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class EmployeeController extends Controller
@@ -235,6 +237,13 @@ class EmployeeController extends Controller
                     'min:8',
                     'confirmed',
                 ],
+
+              'ktp_photo_upload' => [
+    'nullable',
+    'image',
+    'mimes:jpg,jpeg,png',
+    'max:5120',
+],
             ],
             [
                 'nik.required' =>
@@ -440,13 +449,28 @@ class EmployeeController extends Controller
 
         try {
 
+         // Simpan foto KTP ke penyimpanan privat.
+            $ktpPhotoPath = null;
+
+            if ($request->hasFile('ktp_photo_upload')) {
+
+                $file = $request->file('ktp_photo_upload');
+
+                $ktpPhotoPath = $file->storeAs(
+                    'ktp',
+                    Str::uuid() . '.' . $file->extension(),
+                    'local'
+                );
+            }
+
             $result = DB::transaction(
                 function () use (
                     $request,
                     $createAccount,
                     $role,
                     $departmentId,
-                    $department
+                    $department,
+                    $ktpPhotoPath
                 ) {
 
                     // =============================================
@@ -495,6 +519,13 @@ class EmployeeController extends Controller
 
                         'photo_data' =>
                             null,
+
+                        /*
+                         * Lokasi foto KTP disimpan
+                         * secara privat.
+                         */
+                        'ktp_photo_path' =>
+                            $ktpPhotoPath,
                     ]);
 
 
@@ -570,6 +601,13 @@ class EmployeeController extends Controller
                 );
 
         } catch (\Throwable $e) {
+
+            // Hapus foto KTP jika penyimpanan database gagal.
+            if ($ktpPhotoPath) {
+                Storage::disk('local')->delete(
+                    $ktpPhotoPath
+                );
+            }
 
             report($e);
 
@@ -771,6 +809,13 @@ class EmployeeController extends Controller
                     'min:8',
                     'confirmed',
                 ],
+
+                'ktp_photo_upload' => [
+    'nullable',
+    'image',
+    'mimes:jpg,jpeg,png',
+    'max:5120',
+],
             ],
             [
                 'nik.required' =>
@@ -980,18 +1025,46 @@ class EmployeeController extends Controller
         // =========================================================
 
         try {
+            // Simpan lokasi foto KTP lama.
+            $oldKtpPhotoPath = $employee->ktp_photo_path;
 
-            DB::transaction(
-                function () use (
-                    $employee,
-                    $request,
-                    $createAccount,
-                    $hasUser,
-                    $role,
-                    $departmentId,
-                    $department
-                ) {
+            // Jika tidak ada upload baru, gunakan foto lama.
+            $ktpPhotoPath = $oldKtpPhotoPath;
 
+            // Penanda file baru untuk keperluan cleanup.
+            $newKtpPhotoPath = null;
+
+            // Simpan foto KTP baru jika diunggah.
+            if ($request->hasFile('ktp_photo_upload')) {
+
+                $file = $request->file('ktp_photo_upload');
+
+                $newKtpPhotoPath = $file->storeAs(
+                    'ktp',
+                    Str::uuid() . '.' . $file->extension(),
+                    'local'
+                );
+
+                if (!$newKtpPhotoPath) {
+                    throw new \RuntimeException(
+                        'Gagal menyimpan foto KTP.'
+                    );
+                }
+
+                $ktpPhotoPath = $newKtpPhotoPath;
+            }
+
+          DB::transaction(
+    function () use (
+        $employee,
+        $request,
+        $createAccount,
+        $hasUser,
+        $role,
+        $departmentId,
+        $department,
+        $ktpPhotoPath
+    ) {
                     // =============================================
                     // 1. UPDATE DATA EMPLOYEE
                     // =============================================
@@ -1038,6 +1111,13 @@ class EmployeeController extends Controller
 
                         'photo_data' =>
                             $employee->photo_data,
+
+                             /*
+                         * Simpan lokasi foto KTP.
+                         * Foto wajah tetap tidak berubah.
+                         */
+                        'ktp_photo_path' =>
+                            $ktpPhotoPath,
                     ]);
 
 
@@ -1119,6 +1199,16 @@ class EmployeeController extends Controller
                 }
             );
 
+            // Hapus foto KTP lama setelah foto baru berhasil disimpan.
+            if (
+                $newKtpPhotoPath &&
+                $oldKtpPhotoPath &&
+                $oldKtpPhotoPath !== $newKtpPhotoPath
+            ) {
+                Storage::disk('local')->delete(
+                    $oldKtpPhotoPath
+                );
+            }
 
             // =====================================================
             // REDIRECT SESUAI ROUTE YANG DIGUNAKAN
@@ -1134,6 +1224,13 @@ class EmployeeController extends Controller
                 );
 
         } catch (\Throwable $e) {
+
+            // Hapus foto KTP baru jika update database gagal.
+            if ($newKtpPhotoPath) {
+                Storage::disk('local')->delete(
+                    $newKtpPhotoPath
+                );
+            }
 
             report($e);
 
@@ -1181,4 +1278,25 @@ class EmployeeController extends Controller
                 'Data karyawan berhasil dihapus.'
             );
     }
+
+
+    /**
+     * Menampilkan foto KTP karyawan dari penyimpanan privat.
+     */
+    public function ktpPhoto(string $id)
+    {
+        $employee = Employee::findOrFail($id);
+
+        if (
+            empty($employee->ktp_photo_path) ||
+            !Storage::disk('local')->exists($employee->ktp_photo_path)
+        ) {
+            abort(404);
+        }
+
+        return Storage::disk('local')->response(
+            $employee->ktp_photo_path
+        );
+    }
+
 }

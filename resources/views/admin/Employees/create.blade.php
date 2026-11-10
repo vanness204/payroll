@@ -102,6 +102,7 @@
     <form
         action="{{ route($routePrefix . '.store') }}"
         method="POST"
+        enctype="multipart/form-data"
     >
 
         @csrf
@@ -319,6 +320,53 @@
 
                 </div>
 
+
+                {{-- ================================================= --}}
+                {{-- FOTO KTP KARYAWAN --}}
+                {{-- ================================================= --}}
+
+                <div>
+
+                    <label
+                        for="ktp_photo_upload"
+                        class="block text-sm font-medium text-gray-700 mb-2"
+                    >
+                        Foto KTP
+                    </label>
+
+                    <input
+                        type="file"
+                        id="ktp_photo_upload"
+                        name="ktp_photo_upload"
+                        accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                        class="w-full rounded-xl border border-gray-300 p-2 focus:border-indigo-500 focus:ring-indigo-500"
+                        onchange="previewKtpPhoto(event)"
+                    >
+
+                    <p class="mt-1 text-xs text-gray-500">
+                        Format JPG atau PNG. Maksimal 5 MB.
+                    </p>
+
+                    <div id="ktpPreviewContainer" class="hidden mt-3">
+                        <p class="text-sm font-medium text-gray-700 mb-2">
+                            Pratinjau Foto KTP
+                        </p>
+
+                        <img
+                            id="ktpPreview"
+                            src=""
+                            alt="Pratinjau Foto KTP"
+                            class="max-w-sm w-full rounded-xl border border-gray-200 shadow-sm"
+                        >
+                    </div>
+
+                    @error('ktp_photo_upload')
+                        <p class="mt-1 text-sm text-red-600">
+                            {{ $message }}
+                        </p>
+                    @enderror
+
+                </div>
 
                 {{-- ================================================= --}}
                 {{-- DEPARTEMEN --}}
@@ -1083,6 +1131,39 @@ function employeeForm() {
 
     };
 
+}
+
+
+function previewKtpPhoto(event) {
+    const file = event.target.files[0];
+
+    const preview = document.getElementById('ktpPreview');
+    const container = document.getElementById('ktpPreviewContainer');
+
+    if (!file) {
+        preview.src = '';
+        container.classList.add('hidden');
+        return;
+    }
+
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+        alert('Foto KTP harus berformat JPG atau PNG.');
+        event.target.value = '';
+        preview.src = '';
+        container.classList.add('hidden');
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert('Ukuran foto KTP maksimal 5 MB.');
+        event.target.value = '';
+        preview.src = '';
+        container.classList.add('hidden');
+        return;
+    }
+
+    preview.src = URL.createObjectURL(file);
+    container.classList.remove('hidden');
 }
 
 </script>

@@ -384,7 +384,19 @@ Route::middleware([
         EmployeeController::class
     )->names('hr.employees');
 
+        /*
+    |--------------------------------------------------------------------------
+    | FOTO KTP KARYAWAN
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/karyawan/{id}/ktp',
+        [EmployeeController::class, 'ktpPhoto']
+    )->name('employees.ktp-photo');
 });
+
+
 
 
 /*
