@@ -30,6 +30,7 @@ class Employee extends Model
         'name',
         'email',
         'phone',
+        'domicile_address',
 
         /*
          * Kolom department lama tetap dipertahankan

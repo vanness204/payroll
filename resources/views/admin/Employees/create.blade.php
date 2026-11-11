@@ -320,6 +320,33 @@
 
                 </div>
 
+                {{-- ALAMAT DOMISILI SAAT INI --}}
+                <div class="md:col-span-2">
+
+                    <label
+                        for="domicile_address"
+                        class="block text-sm font-medium text-gray-700 mb-2"
+                    >
+                        Alamat Domisili Saat Ini
+                    </label>
+
+                    <textarea
+                        id="domicile_address"
+                        name="domicile_address"
+                        rows="3"
+                        maxlength="5000"
+                        class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+                        placeholder="Masukkan alamat domisili saat ini"
+                    >{{ old('domicile_address') }}</textarea>
+
+                    @error('domicile_address')
+                        <p class="mt-1 text-sm text-red-600">
+                            {{ $message }}
+                        </p>
+                    @enderror
+
+                </div>
+
 
                 {{-- ================================================= --}}
                 {{-- FOTO KTP KARYAWAN --}}

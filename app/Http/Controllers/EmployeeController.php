@@ -204,6 +204,12 @@ class EmployeeController extends Controller
                     'max:30',
                 ],
 
+                'domicile_address' => [
+                    'nullable',
+                    'string',
+                    'max:5000',
+                ],
+
                 'department_id' => [
                     'nullable',
                     'exists:departments,id',
@@ -491,6 +497,9 @@ class EmployeeController extends Controller
                         'phone' =>
                             $request->input('phone'),
 
+                        'domicile_address' =>
+                            $request->input('domicile_address'),
+
                         /*
                          * Kolom department lama tetap
                          * diisi untuk kompatibilitas.
@@ -774,6 +783,12 @@ class EmployeeController extends Controller
                     'nullable',
                     'string',
                     'max:30',
+                ],
+
+                'domicile_address' => [
+                    'nullable',
+                    'string',
+                    'max:5000',
                 ],
 
                 'department_id' => [
@@ -1082,6 +1097,9 @@ class EmployeeController extends Controller
 
                         'phone' =>
                             $request->input('phone'),
+
+                        'domicile_address' =>
+                            $request->input('domicile_address'),
 
                         /*
                          * Kolom lama department tetap
