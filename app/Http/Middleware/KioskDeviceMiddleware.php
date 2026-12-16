@@ -1,3 +1,4 @@
+php -l .\app\Http\Middleware\KioskDeviceMiddleware.php
 <?php
 
 namespace App\Http\Middleware;

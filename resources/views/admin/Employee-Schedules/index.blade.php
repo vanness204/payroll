@@ -295,6 +295,53 @@
 
 
             {{-- ====================================================
+                 PENCARIAN KARYAWAN
+            ==================================================== --}}
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 mb-6">
+                <label for="employee-schedule-search"
+                       class="block text-sm font-semibold text-gray-700 mb-2">
+                    Cari Karyawan
+                </label>
+
+                <div class="relative">
+                    <i data-lucide="search"
+                       class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input
+                        id="employee-schedule-search"
+                        type="search"
+                        autocomplete="off"
+                        placeholder="Cari nama, NIK/ID, atau departemen..."
+                        class="w-full rounded-xl border-gray-300 pl-10 pr-12
+                               focus:border-indigo-500 focus:ring-indigo-500"
+                    >
+                    <button
+                        type="button"
+                        id="clear-employee-schedule-search"
+                        class="hidden absolute right-3 top-1/2 -translate-y-1/2
+                               text-sm font-medium text-indigo-600 hover:text-indigo-800"
+                        aria-label="Hapus pencarian">
+                        Hapus
+                    </button>
+                </div>
+
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+                    <span>Cari berdasarkan nama karyawan, NIK/ID, atau departemen.</span>
+                    <span id="employee-schedule-search-count" aria-live="polite">
+                        Menampilkan {{ $employees->count() }} dari {{ $employees->count() }} karyawan
+                    </span>
+                </div>
+
+                <div id="employee-schedule-no-results"
+                     class="hidden mt-4 rounded-xl border border-dashed border-gray-300
+                            bg-gray-50 px-4 py-6 text-center text-sm text-gray-500"
+                     role="status">
+                    Tidak ada karyawan yang cocok dengan pencarian.
+                </div>
+            </div>
+
+
+            {{-- ====================================================
                  FORM SIMPAN JADWAL
             ==================================================== --}}
 
@@ -426,8 +473,9 @@
                                 @forelse($employees as $employee)
 
                                     <tr
-                                        class="hover:bg-gray-50
+                                        class="employee-schedule-row hover:bg-gray-50
                                                transition"
+                                        data-employee-search="{{ mb_strtolower(trim($employee->name . ' ' . $employee->nik . ' ' . optional($employee->departmentRelation)->name)) }}"
                                     >
 
                                         {{-- ==========================
@@ -682,6 +730,7 @@
                                 Menampilkan
 
                                 <span
+                                    id="employee-schedule-visible-count"
                                     class="font-semibold text-gray-700"
                                 >
                                     {{ $employees->count() }}
@@ -782,6 +831,97 @@
                     typeof lucide !== 'undefined'
                 ) {
                     lucide.createIcons();
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Pencarian karyawan pada tabel jadwal
+                |--------------------------------------------------------------------------
+                */
+
+                const employeeSearch =
+                    document.getElementById('employee-schedule-search');
+
+                const clearEmployeeSearch =
+                    document.getElementById('clear-employee-schedule-search');
+
+                const employeeRows = Array.from(
+                    document.querySelectorAll('.employee-schedule-row')
+                );
+
+                const searchCount =
+                    document.getElementById('employee-schedule-search-count');
+
+                const visibleEmployeeCount =
+                    document.getElementById('employee-schedule-visible-count');
+
+                const noSearchResults =
+                    document.getElementById('employee-schedule-no-results');
+
+                function filterEmployeeScheduleRows() {
+                    if (!employeeSearch) {
+                        return;
+                    }
+
+                    const keyword = employeeSearch.value
+                        .trim()
+                        .toLocaleLowerCase();
+
+                    let visibleCount = 0;
+
+                    employeeRows.forEach(function (row) {
+                        const searchableText =
+                            (row.dataset.employeeSearch || '').toLocaleLowerCase();
+
+                        const matches =
+                            keyword === '' || searchableText.includes(keyword);
+
+                        row.hidden = !matches;
+
+                        if (matches) {
+                            visibleCount++;
+                        }
+                    });
+
+                    if (searchCount) {
+                        searchCount.textContent =
+                            'Menampilkan ' + visibleCount + ' dari ' +
+                            employeeRows.length + ' karyawan';
+                    }
+
+                    if (visibleEmployeeCount) {
+                        visibleEmployeeCount.textContent = visibleCount;
+                    }
+
+                    if (noSearchResults) {
+                        noSearchResults.classList.toggle(
+                            'hidden',
+                            visibleCount > 0 || employeeRows.length === 0
+                        );
+                    }
+
+                    if (clearEmployeeSearch) {
+                        clearEmployeeSearch.classList.toggle(
+                            'hidden',
+                            keyword === ''
+                        );
+                    }
+                }
+
+                if (employeeSearch) {
+                    employeeSearch.addEventListener(
+                        'input',
+                        filterEmployeeScheduleRows
+                    );
+                }
+
+                if (clearEmployeeSearch && employeeSearch) {
+                    clearEmployeeSearch.addEventListener('click', function () {
+                        employeeSearch.value = '';
+                        filterEmployeeScheduleRows();
+                        employeeSearch.focus();
+                    });
                 }
 
 
